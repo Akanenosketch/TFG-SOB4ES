@@ -6,287 +6,287 @@
   width: 100%,
 )
 
-= Marco teórico y práctico <marco-teorico-o-practico>
+= Theoretical and practical framework <marco-teorico-o-practico>
 
-En esta sección se describe el marco teórico y práctico en el que se apoyan y fundamentan nuestras conclusiones: la arquitectura del _pipeline_ de datos y modelado, las tecnologías y herramientas de terceros empleadas, como también los fundamentos teóricos que nos permiten crear, desarrollar, entender e interpretar los resultados que nos proporcionan los diferentes modelos seleccionados.
+This section describes the theoretical and practical framework on which our conclusions are based and grounded: the architecture of the data and modeling _pipeline_, the third-party technologies and tools used, as well as the theoretical foundations that allow us to create, develop, understand, and interpret the results provided by the different selected models.
 
-== Fundamentos del aprendizaje automático <fundamentos-del-aprendizaje-automatico>
+== Machine learning fundamentals <fundamentos-del-aprendizaje-automatico>
 
-El término de aprendizaje automático, también conocido como *_Machine Learning_* (ML) fue acuñado por primera vez por el informático *Arthur Samuel*#sub([@arthurSamuelWikipedia,@geronHandsOnML]) en 1959, conocido por su trabajo en la implementación de un juego de damas que aprendiera de forma autónoma y por dar soporte y colaborar en lo que hoy se conoce como LaTeX#sub([@latexProject]). 
+The term machine learning, also known as *_Machine Learning_* (ML), was first coined by computer scientist *Arthur Samuel*#sub([@arthurSamuelWikipedia,@geronHandsOnML]) in 1959, known for his work implementing a checkers game that learned autonomously and for supporting and collaborating on what is known today as LaTeX#sub([@latexProject]).
 
-Él acuñó el término de ML por primera vez en el artículo “_Some Studies in _Machine Learning_ Using the Game of Checkers_” publicado en el IBM Journal of research and development#sub([@samuelCheckers]), definiéndolo de la siguiente forma: 
+He first coined the term ML in the article "_Some Studies in _Machine Learning_ Using the Game of Checkers_" published in the IBM Journal of Research and Development#sub([@samuelCheckers]), defining it as follows:
 
-#rect[ “_Machine Learning_ es el campo de estudio que le otorga a las computadoras la capacidad de aprender sin explícitamente programarlo.”]
+#rect[ "_Machine Learning_ is the field of study that gives computers the ability to learn without being explicitly programmed."]
 
-Otro personaje relevante dentro del campo de la inteligencia artificial es *Tom Mitchell*#sub([@geronHandsOnML, @tomMitchellWikipedia]), creador del ordenador que es capaz de “leer la mente humana” a partir de imágenes del cerebro humano#sub([@reutersMindImages]). Él lo define de una forma más técnica, siendo la siguiente una de las definiciones más citadas dentro de la literatura académica#sub([@mitchellMachineLearning]):
+Another relevant figure within the field of artificial intelligence is *Tom Mitchell*#sub([@geronHandsOnML, @tomMitchellWikipedia]), creator of the computer capable of "reading the human mind" from images of the human brain#sub([@reutersMindImages]). He defines it in a more technical way, the following being one of the most cited definitions in academic literature#sub([@mitchellMachineLearning]):
 
-#rect[“Se dice que un programa de ordenador aprende de una experiencia E con respecto a una tarea T y una media de rendimiento P, si su rendimiento en T, medido por P, mejora con la experiencia E”]
+#rect["A computer program is said to learn from experience E with respect to some task T and some performance measure P, if its performance on T, as measured by P, improves with experience E"]
 
-Esta definición es la adoptada como referencia en el presente trabajo, al descomponer con claridad los tres elementos presentes dentro del proyecto:
+This definition is the one adopted as a reference in this thesis, as it clearly breaks down the three elements present within the project:
 
-- *Tarea (T):* Predecir los indicadores de biodiversidad del suelo a partir de las diferentes variables ambientales.
-- *Experiencia (E):* El conjunto de datos de campo del proyecto SOB4ES, combinado con variables climáticas y geoespaciales de fuentes remotas.
-- *Medida de rendimiento (P):* Las métricas descritas en la @metricas-de-evaluacion-y-validacion, la cual se encuentra un poco más adelante en este documento.
+- *Task (T):* Predict soil biodiversity indicators from the different environmental variables.
+- *Experience (E):* The SOB4ES project's field dataset, combined with climatic and geospatial variables from remote sources.
+- *Performance measure (P):* The metrics described in @metricas-de-evaluacion-y-validacion, which appears a bit further on in this document.
 
-Estas dos definiciones de _Machine Learning_ se pueden resumir de la siguiente forma #sub([@bergmannMachineLearningIBM]):
+These two definitions of _Machine Learning_ can be summarized as follows #sub([@bergmannMachineLearningIBM]):
 
-#rect[ “El _Machine Learning_ es una rama o subconjunto de la Inteligencia Artificial que se centra en dotar a los algoritmos de la capacidad de «aprender». Este aprendizaje utiliza como base la detección de patrones en los datos de entrenamiento para, posteriormente, hacer predicciones o inferencias sobre nuevos datos.” ]
+#rect[ "_Machine Learning_ is a branch or subset of Artificial Intelligence that focuses on providing algorithms with the ability to "learn." This learning uses pattern detection in training data as a basis in order to subsequently make predictions or inferences on new data."]
 
-Esta capacidad de aprender permite a los modelos de ML realizar predicciones, tomar decisiones y realizar acciones variadas sin que lo tengan estrictamente indicado dentro de su código. También les permite diferenciarse de los sistemas expertos tradicionales, en los que el conocimiento se codifica explícitamente, y los acerca a la estadística, de la que toma buena parte de su base matemática.
+This ability to learn allows ML models to make predictions, take decisions, and perform varied actions without these being strictly specified within their code. It also allows them to differ from traditional expert systems, in which knowledge is explicitly encoded, and brings them closer to statistics, from which they take a good part of their mathematical foundation.
 
 #colbreak()
 
-=== Tipos de aprendizaje automático <tipos-de-aprendizaje-automatico>
+=== Types of machine learning <tipos-de-aprendizaje-automatico>
 
-Dentro del aprendizaje automático, existen muchos algoritmos y múltiples formas de aprendizaje en base al tipo de datos o experiencias de las que aprenden. 
+Within machine learning, there are many algorithms and multiple forms of learning based on the type of data or experiences from which they learn.
 
-Dichas formas de aprendizaje se clasifican en cuatro tipos generales, los cuales se explican a continuación.
+These forms of learning are classified into four general types, which are explained below.
 
-==== Aprendizaje supervisado <aprendizaje-supervisado>
+==== Supervised learning <aprendizaje-supervisado>
 
-Dentro del *aprendizaje supervisado*, el algoritmo aprende a partir de un conjunto de datos en el que cada observación de entrada (las variables predictoras) tiene asociada una salida conocida (la variable a predecir, o _target_). Este tipo de modelos se entrenan haciendo uso de un conjunto de datos etiquetado#sub([@mitchellMachineLearning, @geronHandsOnML]), es decir, un conjunto de pares entrada-salida $(x_i, y_i)$ donde $y_i$ es el valor real que se desea predecir.
+In *supervised learning*, the algorithm learns from a dataset in which each input observation (the predictor variables) has an associated known output (the variable to be predicted, or _target_). This type of model is trained using a labeled dataset#sub([@mitchellMachineLearning, @geronHandsOnML]), that is, a set of input-output pairs $(x_i, y_i)$ where $y_i$ is the actual value that is to be predicted.
 
-El objetivo del algoritmo de aprendizaje es encontrar una función $f$ tal que $f(x_i) approx y_i$, para las muestras de entrenamiento, y que generalice razonablemente sobre muestras nuevas no vistas durante el entrenamiento:
+The goal of the learning algorithm is to find a function $f$ such that $f(x_i) approx y_i$, for the training samples, and that generalizes reasonably well to new samples not seen during training:
 
 $ hat(f) = "arg min"_(f in cal(H)) 1/n sum_(i=1)^n L(y_i, f(x_i)) + Omega(f) $
 
-donde:
+where:
 
-- *$cal(H)$* es el espacio de funciones que el algoritmo puede representar (Hipótesis).
-- *$L$* es la función de pérdida que mide el error de predicción.
-- *$Omega(f)$* es un término de regularización opcional que penaliza la complejidad de $f$ para evitar el sobreajuste.
+- *$cal(H)$* is the space of functions that the algorithm can represent (Hypothesis).
+- *$L$* is the loss function that measures the prediction error.
+- *$Omega(f)$* is an optional regularization term that penalizes the complexity of $f$ to avoid overfitting.
 
-Dentro del aprendizaje supervisado se distinguen dos subtipos según la naturaleza de la salida ($y$):
+Within supervised learning, two subtypes are distinguished according to the nature of the output ($y$):
 
-- *Regresión*: La salida es una variable numérica continua, como lo puede ser, por ejemplo, un índice de biodiversidad expresado como un número real.
-- *Clasificación*: La salida es una categoría discreta, como podrían ser los índices de biodiversidad pero, en vez de usar el valor real, usando un criterio de clasificación como "bajo/medio/alto".
+- *Regression*: The output is a continuous numerical variable, such as, for example, a biodiversity index expressed as a real number.
+- *Classification*: The output is a discrete category, such as biodiversity indices could be but, instead of using the real value, using a classification criterion such as "low/medium/high."
 
-Como se menciona previamente, el aprendizaje supervisado necesita, casi por definición, un conjunto de datos ya etiquetado, lo que suele implicar un coste de recolección considerable. En este caso, el muestreo de campo y el análisis de laboratorio descritos en la #link(<introducción>)[*Introducción*] de este TFG.
+As mentioned previously, supervised learning needs, almost by definition, an already-labeled dataset, which usually implies a considerable collection cost. In this case, the field sampling and laboratory analysis described in the #link(<introducción>)[*Introduction*] of this thesis.
 
-A cambio, es el paradigma que permite una evaluación más objetiva del modelo, al poder comparar directamente la predicción con un valor real conocido, algo que no es posible, o no de forma tan directa, en los otros tres paradigmas de ML que presentaremos más adelante.
+In return, it is the paradigm that allows for a more objective evaluation of the model, since the prediction can be directly compared to a known real value, something that is not possible, or not as directly, in the other three ML paradigms to be presented later.
 
-Algunos modelos representativos de este paradigma son la regresión lineal, los árboles de decisión, los métodos de ensamblado (_Random Forest_#sub([@breimanRandomForests]), XGBoost#sub([@xgboostIBM])) y las redes neuronales entrenadas con ejemplos etiquetados, varios de los cuales se emplean en este propio trabajo (véase #link(<modelos-de-aprendizaje-automatico-empleados>)[*Modelos empleados*]).
+Some representative models of this paradigm are linear regression, decision trees, ensemble methods (_Random Forest_#sub([@breimanRandomForests]), XGBoost#sub([@xgboostIBM])), and neural networks trained with labeled examples, several of which are used in this very thesis (see #link(<modelos-de-aprendizaje-automatico-empleados>)[*Models used*]).
 
-===== Minimización del riesgo empírico y capacidad del modelo <riesgo-y-capacidad>
+===== Empirical risk minimization and model capacity <riesgo-y-capacidad>
 
-La expresión anterior es un caso particular del *principio de minimización del riesgo empírico* (_Empirical Risk Minimization_, ERM)#sub([@mitchellMachineLearning]): como no se conoce la distribución real que generan los datos, se aproxima el riesgo empírico.
+The above expression is a particular case of the *empirical risk minimization principle* (_Empirical Risk Minimization_, ERM)#sub([@mitchellMachineLearning]): since the true distribution generating the data is not known, the empirical risk is approximated instead.
 
-Esta aproximación introduce un problema central dentro del aprendizaje automático: la minimización del riesgo empírico sin ningún control sobre la complejidad de $cal(H)$ puede producir una función que memorice el ruido específico del conjunto de entrenamiento en lugar de aprender el patrón subyacente; este es el fenómeno de *sobreajuste* u *_overfitting_*.
+This approximation introduces a central problem within machine learning: minimizing the empirical risk without any control over the complexity of $cal(H)$ can produce a function that memorizes the specific noise of the training set instead of learning the underlying pattern; this is the phenomenon of *overfitting*.
 
-El término *$Omega(f)$* existe precisamente para mitigar el riesgo de sobreajuste, y es la razón teórica que justifica, por ejemplo, la penalización $alpha norm(w)^2$ de _Ridge_ o el término
+The term *$Omega(f)$* exists precisely to mitigate the risk of overfitting, and is the theoretical reason that justifies, for example, the $alpha norm(w)^2$ penalty of _Ridge_ or the term
 
 $ Omega(h_m) = gamma T + 1/2 lambda sum_(j=1)^T w_j^2 $
 
-de XGBoost (véase #link(<regresion-ridge>)[*Regresión _Ridge_*] y #link(<xgboost>)[*XGBoost*]).
+of XGBoost (see #link(<regresion-ridge>)[*_Ridge_ Regression*] and #link(<xgboost>)[*XGBoost*]).
 
-*Compromiso sesgo-varianza:* El error de generalización de un modelo puede descomponerse, para un punto $x$ cualquiera, en tres términos:
+*Bias-variance tradeoff:* The generalization error of a model can be broken down, for any point $x$, into three terms:
 
 $ EE[(y-hat(f)(x))^2] = (EE[hat(f)(x)] - f(x))^2 + "Var"[hat(f)(x)] + sigma^2_epsilon $
 
-siendo:
+being:
 
-- *$(EE[hat(f)(x)] - f(x))^2$* el sesgo al cuadrado.
-- *$"Var"[hat(f)(x)]$* la varianza.
-- *$sigma_epsilon^2$* el ruido irreducible del error/punto.
+- *$(EE[hat(f)(x)] - f(x))^2$* the squared bias.
+- *$"Var"[hat(f)(x)]$* the variance.
+- *$sigma_epsilon^2$* the irreducible noise of the error/point.
 
-Esto implica las siguientes deducciones/afirmaciones:
+This implies the following deductions/statements:
 
-- Un modelo de *poca capacidad* tiende generalmente a presentar un *sesgo elevado y baja varianza*, haciéndolo incapaz de capturar relaciones reales entre los datos a pesar de ser estable dentro de las diferentes muestras de entrenamiento. A este fenómeno se lo denomina *_underfitting_*.
-- Un modelo de *alta capacidad* tiende a justamente lo contrario: *bajo sesgo, elevada varianza*; esto se debe a que cualquier cambio pequeño en los datos de entrenamiento provoca que se generen modelos muy distintos entre sí, provocando *_overfitting_*.
+- A model with *low capacity* generally tends to present a *high bias and low variance*, making it unable to capture real relationships between the data despite being stable across different training samples. This phenomenon is called *_underfitting_*.
+- A model with *high capacity* tends to exactly the opposite: *low bias, high variance*; this is because any small change in the training data causes very different models to be generated from one another, causing *_overfitting_*.
 
-*Capacidad y dimensión Vapnik-Chervonenkis (VC)*: De manera más formal, la teoría del aprendizaje estadístico acota el riesgo teórico en función del riesgo empírico y de la capacidad del espacio de hipótesis $cal(H)$: a mayor capacidad, mayor es la diferencia potencial entre el error de entrenamiento y el error real, y por tanto mayor es el número de muestras necesario para que el error empírico sea un estimador fiable del error real.
+*Capacity and Vapnik-Chervonenkis (VC) dimension*: More formally, statistical learning theory bounds the theoretical risk as a function of the empirical risk and the capacity of the hypothesis space $cal(H)$: the greater the capacity, the greater the potential difference between the training error and the real error, and therefore the greater the number of samples needed for the empirical error to be a reliable estimator of the real error.
 
-Parte de las decisiones tomadas dentro de este TFG en relación con el control de capacidad y el control de sesgo-varianza, radican en las nociones teóricas dispuestas dentro de este apartado.
+Part of the decisions made within this thesis regarding capacity control and bias-variance control are rooted in the theoretical notions laid out in this section.
 
-===== Caso particular: regresión de salida múltiple <caso-particular-salida-multiple>
+===== Particular case: multi-output regression <caso-particular-salida-multiple>
 
-Un elemento importante del cual se hace uso en este TFG, es utilizar una $y$ que no contiene un único valor, sino un *vector* de varios indicadores de biodiversidad de forma simultánea:
+An important element used in this thesis is using a $y$ that does not contain a single value, but rather a *vector* of several biodiversity indicators simultaneously:
 
 $ y = (y_1, y_2, ..., y_K) $
 
-Esto sitúa el problema dentro del subcampo de la *regresión multisalida*, en el que caben, a grandes rasgos, tres estrategias principales:
+This places the problem within the subfield of *multi-output regression*, within which, broadly speaking, three main strategies fit:
 
-+ *Modelo por _target_*: Consiste en entrenar $K$ modelos de regresión de salida única, uno por cada $y_k$, ignorando cualquier relación entre los diferentes _targets_.
-+ *Multisalida simétrica o nativa*: Consiste en entrenar un único modelo que predice el vector completo $y$ a la vez, compartiendo parámetros o estructura interna entre todos los _targets_.
-+ *Multisalida encadenada o direccional*: Consiste en entrenar una secuencia de modelos donde cada uno usa las predicciones de los modelos anteriores como variables predictoras o _features_ adicionales junto a las ya existentes.
++ *Model per _target_*: Consists of training $K$ single-output regression models, one for each $y_k$, ignoring any relationship between the different _targets_.
++ *Symmetric or native multi-output*: Consists of training a single model that predicts the entire vector $y$ at once, sharing parameters or internal structure across all _targets_.
++ *Chained or directional multi-output*: Consists of training a sequence of models where each one uses the predictions of the previous models as additional predictor variables or _features_ alongside the already existing ones.
 
-Desde la perspectiva del compromiso sesgo-varianza, comentado en el apartado anterior, compartir parámetros entre los _targets_ (estrategias 2 y 3) puede ser visto como una forma adicional de regularización: si los $K$ _targets_ están correlacionados entre sí, forzar al modelo a explicarlos con una representación compartida reduce la varianza efectiva del conjunto de modelos, a costa de introducir un sesgo si algún _target_ concreto se comporta de forma distinta al resto.
+From the perspective of the bias-variance tradeoff discussed in the previous section, sharing parameters between _targets_ (strategies 2 and 3) can be seen as an additional form of regularization: if the $K$ _targets_ are correlated with one another, forcing the model to explain them with a shared representation reduces the effective variance of the model set, at the cost of introducing a bias if any specific _target_ behaves differently from the rest.
 
-Estas tres estrategias, junto con la comparación empírica entre ellas, son precisamente el objeto de estudio de la #link(<comparativa-modelos>)[*Comparación de los modelos empleados*] y los resultados que se obtuvieron en las diferentes pruebas adicionales, las cuales se pueden ver en el #link(<pruebas-llevadas-a-cabo>)[*Anexo V*].
+These three strategies, together with the empirical comparison among them, are precisely the object of study of the #link(<comparativa-modelos>)[*Comparison of the models used*] and the results obtained in the different additional tests, which can be found in #link(<pruebas-llevadas-a-cabo>)[*Appendix V*].
 
 #colbreak()
 
-==== Aprendizaje no supervisado <aprendizaje-no-supervisado>
+==== Unsupervised learning <aprendizaje-no-supervisado>
 
-Dentro del *aprendizaje no supervisado*, el algoritmo recibe únicamente datos de entrada, sin ninguna salida asociada, y su objetivo es encontrar estructura o patrones en los propios datos.
+In *unsupervised learning*, the algorithm receives only input data, with no associated output, and its objective is to find structure or patterns in the data itself.
 
-Los datos que se proporcionan en este tipo de aprendizajes son datos no etiquetados #sub([@geronHandsOnML, @bergmannMachineLearningIBM]). Solo se dispone de las entradas $x_i$, sin ningún valor $y_i$ asociado.
+The data provided in this type of learning are unlabeled data #sub([@geronHandsOnML, @bergmannMachineLearningIBM]). Only the inputs $x_i$ are available, without any associated value $y_i$.
 
-Al no existir una variable objetivo, no hay una noción o una idea directa de lo que puede ser considerado un "error de predicción" que minimizar; por lo tanto, en su lugar, cada familia de métodos define su propio criterio de qué constituye una buena estructura descubierta.
+Since there is no target variable, there is no direct notion or idea of what can be considered a "prediction error" to minimize; therefore, instead, each family of methods defines its own criterion for what constitutes a good discovered structure.
 
-Dentro de este paradigma destacan las siguientes familias de métodos:
+Within this paradigm, the following families of methods stand out:
 
-+ *_Clustering_ o agrupamiento*: Agrupan las observaciones que se determinan como similares entre sí, aunque no exista una categoría predefinida. Esto es común en algoritmos como _k-means_ o el _clustering_ jerárquico.
-+ *Reducción de la dimensionalidad*: Buscan representar los datos originales con el menor número de variables posibles, conservando la mayor parte posible de la información o varianza original. Esto es común en el Análisis de Componentes Principales o PCA.
-+ *Estimación de densidad y detección de anomalías*: Modelan la distribución de probabilidad $p(x)$ subyacente a los datos, de forma que las muestras con baja probabilidad pueden ser señaladas por el modelo aprendido como atípicas o anómalas.
-+ *Modelado generativo*: Aprenden a generar nuevas muestras sintéticas que sigan la misma distribución que los datos de entrenamiento. Son elemento base, entre otras cosas, de los modelos de fundación, los cuales se mencionan en el apartado siguiente. Común en los _autoencoders_ y en los modelos de difusión.
++ *_Clustering_ or grouping*: Group observations that are determined to be similar to one another, even though there is no predefined category. This is common in algorithms such as _k-means_ or hierarchical clustering.
++ *Dimensionality reduction*: Seeks to represent the original data with the smallest possible number of variables, preserving as much of the original information or variance as possible. This is common in Principal Component Analysis or PCA.
++ *Density estimation and anomaly detection*: Models the underlying probability distribution $p(x)$ of the data, such that samples with low probability can be flagged by the learned model as atypical or anomalous.
++ *Generative modeling*: Learns to generate new synthetic samples that follow the same distribution as the training data. It is a base element, among other things, of foundation models, which are mentioned in the following section. Common in _autoencoders_ and diffusion models.
 
-El aprendizaje no supervisado no se ha empleado en este trabajo como técnica de modelado principal, ya que se dispone en todo momento de mediciones reales de biodiversidad que actúan como salida conocida; no obstante, algunas de sus ideas, como la *reducción de variables correlacionadas (reducción de la dimensionalidad)*, están relacionadas con la selección de variables descritas en la #link(<seleccion-de-variables>)[*Selección de variables*].
+Unsupervised learning has not been used in this thesis as the main modeling technique, since real biodiversity measurements are available at all times, acting as a known output; however, some of its ideas, such as *reducing correlated variables (dimensionality reduction)*, are related to the variable selection described in #link(<seleccion-de-variables>)[*Variable selection*].
 
-===== Formalización mediante una función objetivo interna <formalizado-no-supervisado>
+===== Formalization through an internal objective function <formalizado-no-supervisado>
 
-A diferencia del aprendizaje supervisado, donde el objetivo $L(y_i, f(x_i))$ se define por comparación directa con una etiqueta externa $y_i$, dentro del aprendizaje no supervisado se sustituye la señal producida por $y_i$ por un criterio interno, definido únicamente en función de los propios datos de $x_i$, que cada familia de métodos formaliza de maneras distintas:
+Unlike supervised learning, where the objective $L(y_i, f(x_i))$ is defined by direct comparison with an external label $y_i$, in unsupervised learning the signal produced by $y_i$ is replaced by an internal criterion, defined solely as a function of the $x_i$ data themselves, which each family of methods formalizes in different ways:
 
-*_Clustering_ (_K-Means_)*: dado un número de grupos $k$, se buscan centroides $mu_1, ..., mu_k$ que minimicen la suma de distancias al cuadrado dentro de cada grupo (inercia):
+*_Clustering_ (_K-Means_)*: given a number of groups $k$, centroids $mu_1, ..., mu_k$ are sought that minimize the sum of squared distances within each group (inertia):
 
 $ hat(mu) = "arg min"_(mu_1,...,mu_k) sum_(j=1)^k sum_(x_i in C_j) norm(x_i - mu_j)^2 $
 
-*Reducción de dimensionalidad (PCA)*: se buscan las direcciones $w_1, ..., w_d$, con $d$ menor a la dimensión original, que maximizan la varianza de los datos proyectados, lo que equivale a resolver un problema de autovalores sobre la matriz de covarianza $Sigma$ de los datos:
+*Dimensionality reduction (PCA)*: the directions $w_1, ..., w_d$ are sought, with $d$ smaller than the original dimension, that maximize the variance of the projected data, which is equivalent to solving an eigenvalue problem on the covariance matrix $Sigma$ of the data:
 
 $ hat(w) = "arg max"_(norm(w)=1) w^T Sigma w  arrow Sigma w = lambda w $  
 
-*Estimación de densidad*: se busca la distribución de probabilidad $p_theta (x)$, dentro de una familia paramétrica, que maximiza la verosimilitud de los datos observados, para los cuales las muestras con $p_theta (x)$ muy baja se señalan como anómalas.
+*Density estimation*: the probability distribution $p_theta (x)$ is sought, within a parametric family, that maximizes the likelihood of the observed data, for which samples with a very low $p_theta (x)$ are flagged as anomalous.
 
 $ hat(theta) = "arg max"_theta Sigma_i log p_theta (x_i) $
 
-En los tres casos, la ausencia de una variable $y$ externa obliga a sustituir la noción de "error de predicción" por una noción de "calidad de la estructura descubierta", lo cual implica que no existe una forma tan directa como en el aprendizaje supervisado de validar el resultado frente a un conjunto de test independiente.
+In all three cases, the absence of an external $y$ variable forces the replacement of the notion of "prediction error" with a notion of "quality of the discovered structure," which implies that there is no way as direct as in supervised learning to validate the result against an independent test set.
 
-==== Aprendizaje semi-supervisado <aprendizaje-semi-supervisado>
+==== Semi-supervised learning <aprendizaje-semi-supervisado>
 
-El *aprendizaje semi-supervisado*#sub([@geronHandsOnML]) es un punto intermedio entre los dos anteriores: se dispone de una pequeña cantidad de datos etiquetados (con salida conocida) y una cantidad mucho mayor de datos sin etiquetar, y el algoritmo aprovecha ambos para mejorar el modelo, por ejemplo mediante técnicas de *_self-training_*, en las que el propio modelo etiqueta provisionalmente los datos no etiquetados y los incorpora al entrenamiento si su confianza es suficientemente alta.
+*Semi-supervised learning*#sub([@geronHandsOnML]) is a middle ground between the two previous types: a small amount of labeled data (with known output) and a much larger amount of unlabeled data are available, and the algorithm takes advantage of both to improve the model, for example through *_self-training_* techniques, in which the model itself provisionally labels the unlabeled data and incorporates it into training if its confidence is sufficiently high.
 
-Es habitual en dominios donde etiquetar datos es costoso, pero recolectar datos sin etiquetar es barato, como ocurre por ejemplo en visión por ordenador.
+It is common in domains where labeling data is costly, but collecting unlabeled data is cheap, as occurs for example in computer vision.
 
-Los modelos semi-supervisados no funcionan de forma automática por el mero hecho de añadir datos sin etiquetar: su validez depende de que se cumpla alguno de estos supuestos sobre la estructura de los datos#sub([@geronHandsOnML]):
+Semi-supervised models do not work automatically simply by adding unlabeled data: their validity depends on one of the following assumptions about the structure of the data being met#sub([@geronHandsOnML]):
 
-- *Supuesto de suavidad*: Dos puntos cercanos en el espacio de entrada tienden a tener la misma etiqueta o un valor similar, en regresión.
-- *Supuesto de agrupamiento*: Los puntos tienden a formar agrupaciones naturales, y los puntos dentro de un mismo cluster comparten etiqueta.
-- *Supuesto de variedad*: Los datos de alta dimensión se concentran en realidad sobre una variedad de dimensión mucho menor, y es sobre esa variedad donde tiene sentido medir la similitud entre puntos.
+- *Smoothness assumption*: Two points close together in the input space tend to have the same label, or a similar value, in regression.
+- *Clustering assumption*: Points tend to form natural groupings, and points within the same cluster share a label.
+- *Manifold assumption*: High-dimensional data actually concentrates on a manifold of much lower dimension, and it is on that manifold where it makes sense to measure similarity between points.
 
-Dentro de este paradigma destacan las siguientes familias de métodos:
+Within this paradigm, the following families of methods stand out:
 
-- *_Self-training_*: Un modelo se entrena con los datos etiquetados, etiqueta con sus propias predicciones más confiables los datos sin etiquetar, y se reentrena incluyéndolos.
-- *_Co-training_*: Dos modelos entrenados sobre vistas distintas de los datos etiquetan mutuamente los ejemplos sin etiquetar del otro modelo.
-- *Métodos basados en grafos*: Propagan las etiquetas conocidas a través de un grafo de similitud construido sobre todos los puntos, independientemente de que estén etiquetados o sin etiquetar.
+- *_Self-training_*: A model is trained with labeled data, labels the unlabeled data with its own most confident predictions, and is retrained including them.
+- *_Co-training_*: Two models trained on different views of the data mutually label the other model's unlabeled examples.
+- *Graph-based methods*: Propagate known labels through a similarity graph built over all points, regardless of whether they are labeled or unlabeled.
 
-No se ha empleado en este trabajo, dado que el conjunto de datos del proyecto SOB4ES está íntegramente etiquetado: no existe un excedente de observaciones sin medición de biodiversidad que pudiera aprovecharse de esta forma.
+It has not been used in this thesis, given that the SOB4ES project dataset is fully labeled: there is no surplus of observations without a biodiversity measurement that could be leveraged in this way.
 
-===== Formalización del objetivo combinado <semi-supervisado-formalizacion>
+===== Formalization of the combined objective <semi-supervisado-formalizacion>
 
-De forma general, el aprendizaje semi-supervisado optimiza una función objetivo que combina un término supervisado, calculado sólo sobre las $n_l$ muestras etiquetadas, con un término no supervisado o de regularización, calculado sobre las $n_u$ muestras sin etiquetar:
+In general, semi-supervised learning optimizes an objective function that combines a supervised term, calculated only over the $n_l$ labeled samples, with an unsupervised or regularization term, calculated over the $n_u$ unlabeled samples:
 
 $ hat(f) = "arg min"_f 1/n_l sum_(i=1)^(n_l) L(y_i, f(x_i)) + lambda 1/n_u sum_(j=1)^(n_u) R(f, x_j) $
 
-donde:
+where:
 
-- *$1/n_l sum_(i=1)^(n_l) L(y_i, f(x_i))$* es el término supervisado.
-- *$1/n_u sum_(j=1)^(n_u) R(f, x_j)$* es el término no supervisado.
-- *$lambda$* controla el peso relativo del término no supervisado.
-- *$R$* es la instancia de alguno de los siguientes supuestos:
-  - *Regularización por consistencia*: penaliza cuando el modelo hace cambios en las predicciones ante pequeñas perturbaciones de una entrada sin etiquetas, formalizando, en consecuencia, el principio de suavidad.
-  - *Minimización de entropía*: empuja al modelo a hacer predicciones más seguras sobre los datos sin etiquetar, cuando se trabaja con modelos de clasificación, formalizando el principio de agrupamiento.
+- *$1/n_l sum_(i=1)^(n_l) L(y_i, f(x_i))$* is the supervised term.
+- *$1/n_u sum_(j=1)^(n_u) R(f, x_j)$* is the unsupervised term.
+- *$lambda$* controls the relative weight of the unsupervised term.
+- *$R$* is the instantiation of one of the following assumptions:
+  - *Consistency regularization*: penalizes when the model changes its predictions in response to small perturbations of an unlabeled input, thereby formalizing the smoothness principle.
+  - *Entropy minimization*: pushes the model to make more confident predictions on unlabeled data, when working with classification models, formalizing the clustering principle.
 
-==== Aprendizaje por refuerzo <aprendizaje-por-refuerzo>
+==== Reinforcement learning <aprendizaje-por-refuerzo>
 
-En el aprendizaje por refuerzo#sub([@suttonReinforcementLearning, @russellNorvigAIMA]), el algoritmo/agente aprende interactuando con un entorno, recibiendo una recompensa o penalización según las acciones que toma, con el objetivo de maximizar la recompensa acumulada a lo largo del tiempo.
+In reinforcement learning#sub([@suttonReinforcementLearning, @russellNorvigAIMA]), the algorithm/agent learns by interacting with an environment, receiving a reward or penalty depending on the actions it takes, with the goal of maximizing the accumulated reward over time.
 
-Formalmente se suele modelar como un Proceso de Decisión de Markov (MDP), y entre sus algoritmos más conocidos están Q-learning y sus variantes basadas en redes neuronales profundas (_Deep Reinforcement Learning_), popularizadas por sistemas como AlphaGo#sub([@googleDeepMindAlphaGo]).
+It is usually formally modeled as a Markov Decision Process (MDP), and among its best-known algorithms are Q-learning and its variants based on deep neural networks (_Deep Reinforcement Learning_), popularized by systems such as AlphaGo#sub([@googleDeepMindAlphaGo]).
 
-El MDP se define como una tupla de la siguiente forma:
+The MDP is defined as a tuple of the following form:
 
 $ (S, A, P, R, gamma) $
 
-Donde:
+Where:
 
-- *$S$* es un conjunto de estados.
-- *$A$* es un conjunto de acciones.
-- *$P(s'|s,a)$* es una función de transición que da la probabilidad de pasar al estado $s'$ tras ejecutar la acción $a$ en estado $s$.
-- *$R(s,a)$* es una función de recompensa.
-- *$gamma in [0,1)$* es un factor de descuento que pondera las recompensas futuras frente a las inmediatas.
+- *$S$* is a set of states.
+- *$A$* is a set of actions.
+- *$P(s'|s,a)$* is a transition function giving the probability of moving to state $s'$ after executing action $a$ in state $s$.
+- *$R(s,a)$* is a reward function.
+- *$gamma in [0,1)$* is a discount factor that weighs future rewards against immediate ones.
 
-El agente busca una política $pi(a|s)$ que maximice el retorno esperado:
+The agent seeks a policy $pi(a|s)$ that maximizes the expected return:
 
 $ pi^* = "arg max"_pi EE[sum_(t=0)^infinity gamma^t R(s_t, a_t)] $
 
-A diferencia del aprendizaje supervisado, no existe un conjunto fijo de pares entrada-salida que sean totalmente correctos proporcionado de antemano; es decir, el propio agente genera su experiencia de entrenamiento a través de la interacción con el entorno, y debe resolver el llamado *dilema exploración-explotación*.
+Unlike supervised learning, there is no fixed set of fully correct input-output pairs provided in advance; that is, the agent itself generates its training experience through interaction with the environment, and must resolve the so-called *exploration-exploitation dilemma*.
 
-Dicho dilema consiste en decidir en cada paso entre explotar la acción que, según lo aprendido hasta el momento, parece mejor, o explorar acciones distintas que podrían resultar en mejores recompensas a largo plazo pero cuyo valor aún no se conoce con certeza.
+This dilemma consists of deciding, at each step, between exploiting the action that, based on what has been learned so far, seems best, or exploring different actions that could result in better long-term rewards but whose value is not yet known with certainty.
 
-Algoritmos como Q-learning aprenden directamente una función de valor *$Q(s,a)$* que estima el retorno esperado de tomar la acción $a$ en el estado $s$ y seguir después la política óptima, sin necesidad de conocer explícitamente $P$ ni $R$.
+Algorithms such as Q-learning directly learn a value function *$Q(s,a)$* that estimates the expected return of taking action $a$ in state $s$ and thereafter following the optimal policy, without needing to explicitly know $P$ or $R$.
 
-Es el paradigma más cercano al programa original de Samuel de 1959 que dio nombre al campo#sub([@russellNorvigAIMA]). No se ha empleado en este trabajo, ya que no existe un entorno con el que el modelo interactúe de forma secuencial ni una noción de recompensa: se trata de un problema de predicción sobre datos ya recogidos, no de una secuencia de decisiones.
+It is the paradigm closest to Samuel's original 1959 program that gave the field its name#sub([@russellNorvigAIMA]). It has not been used in this thesis, since there is no environment with which the model interacts sequentially, nor any notion of reward: this is a prediction problem over already-collected data, not a sequence of decisions.
 
 #colbreak()
 
-===== Formalización mediante una función objetivo interna <aprendizaje-refuerzo-formalizacion>
+===== Formalization through an internal objective function <aprendizaje-refuerzo-formalizacion>
 
-En lugar de optimizar la política directamente, muchos algoritmos de aprendizaje por refuerzo aprenden primero una *función de valor*, que estima el retorno esperado desde un estado (o un par estado-acción) siguiendo una política dada.
+Instead of optimizing the policy directly, many reinforcement learning algorithms first learn a *value function*, which estimates the expected return from a state (or a state-action pair) following a given policy.
 
-La función de valor de un estado bajo la política $pi$ se define como:
+The value function of a state under policy $pi$ is defined as:
 
 $ V^pi (s) = EE[ sum_(t=0)^infinity gamma^t R(s_t, a_t) | s_0 = s ] $
 
-y satisface la *ecuación de Bellman*, que expresa el valor de un estado de forma recursiva en función del valor de sus posibles estados siguientes:
+and satisfies the *Bellman equation*, which recursively expresses the value of a state in terms of the value of its possible following states:
 
 $ V^pi (s) = sum_a pi(a|s) sum_(s') P(s'|s,a) [ R(s,a) + gamma V^pi (s') ] $
 
-Esta recursividad es la base de los algoritmos _value-based_ como Q-learning, que aprenden iterativamente $Q(s,a)$ sin necesidad de conocer $P$ ni $R$ de antemano, actualizando las estimaciones a partir de la experiencia observada.
+This recursiveness is the basis of _value-based_ algorithms such as Q-learning, which iteratively learn $Q(s,a)$ without needing to know $P$ or $R$ in advance, updating estimates from observed experience.
 
-Existe una familia alternativa de algoritmos, los métodos _policy-based_, que en lugar de aprender una función de valor y derivar la política a partir de ella, parametrizan y optimizan la política $pi(a|s)$ directamente mediante ascenso de gradiente sobre el retorno esperado (teorema del gradiente de la política).
+There is an alternative family of algorithms, _policy-based_ methods, which instead of learning a value function and deriving the policy from it, parameterize and optimize the policy $pi(a|s)$ directly through gradient ascent on the expected return (policy gradient theorem).
 
-La distinción _value-based_ frente a _policy-based_, dentro del aprendizaje por refuerzo, es un paralelismo lejano de la distinción entre modelos discriminativos y modelos con una función objetivo optimizada de forma directa.
+The _value-based_ versus _policy-based_ distinction, within reinforcement learning, is a distant parallel to the distinction between discriminative models and models with a directly optimized objective function.
 
-// 5.2.- Selección de variables
-
-#colbreak()
-
-== Selección de variables <seleccion-de-variables>
-
-Antes de entrenar los modelos descritos en la sección anterior, es habitual reducir el conjunto de variables predictoras candidatas a un subconjunto más manejable y menos redundante. Esto no solo simplifica el modelo, sino que en modelos como_ Ridge_ resulta prácticamente necesario cuando existe colinealidad severa (véase #link(<regresion-ridge>)[*Regresión_ Ridge_*]). 
-
-En la literatura de aprendizaje automático, los métodos de selección de variables se agrupan tradicionalmente en tres familias, según su relación con el modelo predictivo final.
-
-=== Métodos de filtrado <metodos-de-filtrado>
-
-Los *métodos de filtrado o métodos de filtro* evalúan la relevancia de cada variable, o de cada par de ellas, de forma independiente del modelo que se vaya a entrenar después, basándose únicamente en las propiedades estadísticas de los datos. Son computacionalmente baratos y suelen aplicarse como primer paso, antes de cualquier tipo de entrenamiento.
-
-Entre los métodos de filtro se incluyen, entre otros, los siguientes:
-- *Correlación entre pares de variables predictoras:* Permite detectar redundancia directa entre dos variables y descartar una de cada par altamente correlacionado. Se usa Pearson para las correlaciones lineales y Spearman para las relaciones monótonas lineales o no lineales.
-- *Factor de Inflación de la Varianza (VIF):* a diferencia de la correlación por pares, detecta colinealidad multivariante, esto es que una variable puede no estar muy correlacionada con ninguna otra individualmente, pero esta misma puede ser una combinación lineal aproximada de varias de ellas al mismo tiempo. 
-- *Correlación entre cada variable predictora y el _target_:* permite descartar variables con relación prácticamente nula con lo que se quiere predecir con independencia de su relación con el resto de variables predictoras.
-- *Varianza mínima:* permite descartar variables casi constantes, que aportan poca o nula información discriminativa.
-
-La principal limitación de estos métodos de filtrado es que, al ignorar el modelo final, pueden descartar una variable individualmente poco informativa pero que resulte útil en combinación con otras , o conservar variables redundantes desde el punto de vista de un modelo concreto aunque no lo sean estadísticamente en general.
-
-=== Métodos de envoltura <metodos-de-envoltura>
-
-A diferencia de los métodos de filtro, los *métodos de envoltura* evalúan subconjuntos de variables entrenando y validando el modelo real con cada subconjunto candidato, y usando el rendimiento obtenido como criterio de selección.
-
-Son más costosos computacionalmente que los métodos de filtro, pero tienen en cuenta las interacciones entre variables y son específicos del modelo empleado.
-
-Algunos de los métodos de envoltura son los siguientes:
-- *Eliminación recursiva de variables (RFE):* entrena el modelo con todas las variables, elimina la menos importante según algún criterio y se repite el proceso hasta llegar al número deseado de variables.
-- *Selección secuencial hacia adelante/atrás:* parte de un conjunto vacío o completo de variables y va añadiendo/eliminando una variable en cada paso en función de cuál mejora más o empeora menos el rendimiento del modelo.
+// 5.2.- Variable selection
 
 #colbreak()
 
-=== Métodos de embebido <metodos-de-embebido>
+== Variable selection <seleccion-de-variables>
 
-En los *métodos embebidos* la selección de variables ocurre como parte del propio proceso de entrenamiento, sin necesitar de una fase separada antes o después. Son los más eficientes computacionalmente de los tres tipos de métodos que se han mencionado, porque no requieren entrenar el modelos repetidamente con distintos subconjuntos de variables.
+Before training the models described in the previous section, it is common to reduce the set of candidate predictor variables to a more manageable and less redundant subset. This not only simplifies the model, but in models such as _Ridge_, it becomes practically necessary when severe collinearity exists (see #link(<regresion-ridge>)[*_Ridge_ Regression*]).
 
-Los tipos de modelos embebidos más relevantes son los siguientes:
+In the machine learning literature, variable selection methods are traditionally grouped into three families, according to their relationship with the final predictive model.
 
-- *Regularización L1 (Lasso):* a diferencia de la penalización L2 de_ Ridge_ (véase #link(<regresion-ridge>)[*Regresión_ Ridge_*]), la penalización L1 puede llevar coeficientes exactamente a cero, realizando así una selección de variables implícita durante el propio ajuste del modelo lineal. 
+=== Filter methods <metodos-de-filtrado>
 
-  Este tipo de regularización se hace uso en una de las pruebas realizadas con los modelos, las cuales se pueden ver en el Anexo V.
+*Filter methods* evaluate the relevance of each variable, or of each pair of them, independently of the model that will be trained afterward, based solely on the statistical properties of the data. They are computationally cheap and are usually applied as a first step, before any type of training.
 
-- *Importancia de variables de modelos basados en árboles:* _Random Forest_ y XGBoost proporcionan de forma nativa una medida de importancia (impureza media/MDI, o por permutation importance) que, aunque se calcula típicamente después de entrenar el modelo completo, puede usarse de forma iterativa como criterio embebido de selección. Véase #link(<random-forest>)[*_Random Forest_*] y #link(<xgboost>)[*XGBoost*].
+Filter methods include, among others, the following:
+- *Correlation between pairs of predictor variables:* Allows direct redundancy between two variables to be detected, discarding one from each highly correlated pair. Pearson is used for linear correlations and Spearman for monotonic (linear or non-linear) relationships.
+- *Variance Inflation Factor (VIF):* unlike pairwise correlation, it detects multivariate collinearity, that is, a variable may not be highly correlated with any single other variable individually, but it may itself be an approximate linear combination of several of them at the same time.
+- *Correlation between each predictor variable and the _target_:* allows variables with practically no relationship to what is being predicted to be discarded, regardless of their relationship with the rest of the predictor variables.
+- *Minimum variance:* allows near-constant variables to be discarded, as they contribute little or no discriminative information.
 
-=== Variables empleadas <variables>
+The main limitation of these filter methods is that, by ignoring the final model, they can discard a variable that is individually uninformative but turns out to be useful in combination with others, or keep variables that are redundant from the point of view of a specific model even though they are not statistically redundant in general.
 
-A lo largo de la elaboración de los diferentes modelos, los cuales se pueden ver en el repositorio de GitHub del proyecto#sub([@githubTFGRepo]) y también en el #link(<modelos-empleados>)[*Anexo II*], se ha empleado un mismo conjunto de variables predictoras y objetivo, común a todos ellos. 
+=== Wrapper methods <metodos-de-envoltura>
 
-Dentro de todas las posibles variables dentro del _dataset_ final, las variables seleccionadas como predictoras han sido las siguientes, las cuales se pueden ver en la #ref(<tab-1>), el resto de las variables existentes dentro del _dataset_ empleado en la #link(<capa-modelado>)[*Capa de modelado*] se encuentran indicadas en el #link(<informe-eda>)[*Anexo I*].
+Unlike filter methods, *wrapper methods* evaluate subsets of variables by training and validating the actual model with each candidate subset, and using the resulting performance as the selection criterion.
+
+They are computationally more expensive than filter methods, but they take into account interactions between variables and are specific to the model employed.
+
+Some wrapper methods are the following:
+- *Recursive feature elimination (RFE):* trains the model with all the variables, removes the least important one according to some criterion, and repeats the process until reaching the desired number of variables.
+- *Forward/backward sequential selection:* starts from an empty or complete set of variables and adds/removes one variable at each step depending on which one most improves or least worsens the model's performance.
+
+#colbreak()
+
+=== Embedded methods <metodos-de-embebido>
+
+In *embedded methods*, variable selection occurs as part of the training process itself, without needing a separate phase before or after. They are the most computationally efficient of the three types of methods mentioned, because they do not require repeatedly training the model with different subsets of variables.
+
+The most relevant types of embedded models are the following:
+
+- *L1 regularization (Lasso):* unlike the L2 penalty of _Ridge_ (see #link(<regresion-ridge>)[*_Ridge_ Regression*]), the L1 penalty can drive coefficients exactly to zero, thereby performing implicit variable selection during the linear model's own fitting process.
+
+  This type of regularization is used in one of the tests carried out with the models, which can be seen in Appendix V.
+
+- *Variable importance from tree-based models:* _Random Forest_ and XGBoost natively provide a measure of importance (mean decrease impurity/MDI, or permutation importance) which, although typically calculated after training the complete model, can be used iteratively as an embedded selection criterion. See #link(<random-forest>)[*_Random Forest_*] and #link(<xgboost>)[*XGBoost*].
+
+=== Variables used <variables>
+
+Throughout the development of the different models, which can be seen in the project's GitHub repository#sub([@githubTFGRepo]) and also in #link(<modelos-empleados>)[*Appendix II*], the same set of predictor and target variables, common to all of them, has been used.
+
+Among all the possible variables within the final _dataset_, the variables selected as predictors have been the following, which can be seen in #ref(<tab-1>); the rest of the variables existing within the dataset used in the #link(<capa-modelado>)[*Modeling layer*] are indicated in #link(<informe-eda>)[*Appendix I*].
 
 #figure(
   align(center)[
@@ -295,10 +295,10 @@ Dentro de todas las posibles variables dentro del _dataset_ final, las variables
         align: (center + horizon),
         fill: (col, row) => if row == 0 or col == 0 { rgb("d6e3da") },  
     table.header(
-      table.cell(align: center)[*Categoría*],
+      table.cell(align: center)[*Category*],
       table.cell(align: center)[*Variables*],
     ),  
-    table.cell(align: center)[*Cobertura y \ estructura del suelo*], 
+    table.cell(align: center)[*Soil cover and \ structure*], 
       grid(
         columns: (1fr, 1fr),
         align: left,
@@ -314,7 +314,7 @@ Dentro de todas las posibles variables dentro del _dataset_ final, las variables
           soil_moisture_z\
         ]
       ),
-    table.cell(align: center)[*Química y metales del suelo*], 
+    table.cell(align: center)[*Soil chemistry and metals*], 
       grid(
         columns: (1fr, 1fr),
         align: left,
@@ -334,7 +334,7 @@ Dentro de todas las posibles variables dentro del _dataset_ final, las variables
           plot_total_n_z\ 
         ]
       ),
-    table.cell(align: center)[*Clima y teledetección (de Google Earth Engine)*], 
+    table.cell(align: center)[*Climate and remote sensing (from Google Earth Engine)*], 
       grid(
         columns: (1fr, 1fr),
         align: left,
@@ -346,7 +346,7 @@ Dentro de todas las posibles variables dentro del _dataset_ final, las variables
           gee_ndvi_verano_z\ 
         ]
       ),
-    table.cell(align: center)[*Topografía (de DEM)*], 
+    table.cell(align: center)[*Topography (from DEM)*], 
       grid(
         columns: (1fr, 1fr),
         align: left,
@@ -358,7 +358,7 @@ Dentro de todas las posibles variables dentro del _dataset_ final, las variables
           dem_orientacion_deg_z\
         ]
       ),
-    table.cell(align: center)[*Variables europeas de referencia (capas EU)*], 
+    table.cell(align: center)[*European reference variables (EU layers)*], 
       grid(
         columns: (1fr, 1fr),
         align: left,
@@ -378,11 +378,11 @@ Dentro de todas las posibles variables dentro del _dataset_ final, las variables
         ]
       ),
     )],
-     caption: [Variables predictoras empleadas.],
+     caption: [Predictor variables used.],
      kind: table,
 )<tab-1>
 
-Además de la tabla de variables predictoras cuyas definiciones se pueden ver en #link(<informe-eda>)[*Anexo I*], en la #ref(<tab-2>) se muestran las variables seleccionadas como variables objetivo (_targets_) a predecir en los modelos desarrollados.
+In addition to the table of predictor variables whose definitions can be found in #link(<informe-eda>)[*Appendix I*], #ref(<tab-2>) shows the variables selected as target variables (_targets_) to be predicted by the developed models.
 
 #colbreak()
 
@@ -393,480 +393,480 @@ Además de la tabla de variables predictoras cuyas definiciones se pueden ver en
       align: (center + horizon),
       fill: (col, row) => if row == 0 or col == 0 { rgb("d6e3da") }, 
     table.header(
-      table.cell(align: center)[*Categoría*],
+      table.cell(align: center)[*Category*],
       table.cell(align: center)[*Variables*],
     ),  
     table.cell(align: center)[*nematode_shannon_z*], 
-      table.cell(align: left)[Índice de biodiversidad de Shannon de nematodos del suelo.], 
+      table.cell(align: left)[Shannon biodiversity index of soil nematodes.], 
     table.cell(align: center)[*macro_shannon_z*], 
-      table.cell(align: left)[Índice de biodiversidad de Shannon de la macrofauna del suelo.], 
+      table.cell(align: left)[Shannon biodiversity index of soil macrofauna.], 
     table.cell(align: center)[*earthworm_shannon_z*], 
-      table.cell(align: left)[Índice de biodiversidad de Shannon de lombrices de tierra.], 
+      table.cell(align: left)[Shannon biodiversity index of earthworms.], 
     table.cell(align: center)[*orib_shannon_z*], 
-      table.cell(align: left)[Índice de biodiversidad de Shannon de ácaros oribáticos.],
+      table.cell(align: left)[Shannon biodiversity index of oribatid mites.],
     table.cell(align: center)[*meso_shannon_z*], 
-      table.cell(align: left)[Índice de biodiversidad de Shannon de la mesofauna del suelo.], 
+      table.cell(align: left)[Shannon biodiversity index of soil mesofauna.], 
     table.cell(align: center)[*coll_shannon_z*], 
-      table.cell(align: left)[Índice de biodiversidad de Shannon de colémbolos.], 
+      table.cell(align: left)[Shannon biodiversity index of springtails.], 
     table.cell(align: center)[*bac_shannon_z*], 
-      table.cell(align: left)[Índice de biodiversidad de Shannon de la comunidad bacteriana.], 
+      table.cell(align: left)[Shannon biodiversity index of the bacterial community.], 
     table.cell(align: center)[*fun_shannon_z*], 
-      table.cell(align: left)[Índice de biodiversidad de Shannon de la comunidad fúngica.], 
+      table.cell(align: left)[Shannon biodiversity index of the fungal community.], 
     table.cell(align: center)[*euk_shannon_z*], 
-      table.cell(align: left)[Índice de biodiversidad de Shannon de la comunidad eucariota.],
+      table.cell(align: left)[Shannon biodiversity index of the eukaryotic community.],
     table.cell(align: center)[*oomy_shannon_z*], 
-      table.cell(align: left)[Índice de biodiversidad de Shannon de oomicetes (Oomycota).], 
+      table.cell(align: left)[Shannon biodiversity index of oomycetes (Oomycota).], 
     table.cell(align: center)[*cerc_shannon_z*], 
-      table.cell(align: left)[Índice de biodiversidad de Shannon de cercozoos (Cercozoa,protistas).],
+      table.cell(align: left)[Shannon biodiversity index of cercozoans (Cercozoa, protists).],
     table.cell(align: center)[*macro_order_richness_z*], 
-      table.cell(align: left)[Riqueza de órdenes de macrofauna del suelo.], 
+      table.cell(align: left)[Richness of soil macrofauna orders.], 
     table.cell(align: center)[*earthworm_richness_z*], 
-      table.cell(align: left)[Riqueza de especies de lombrices de tierra.], 
+      table.cell(align: left)[Species richness of earthworms.], 
     table.cell(align: center)[*orib_species_richness_z*], 
-      table.cell(align: left)[Riqueza de especies de ácaros oribáticos.],
+      table.cell(align: left)[Species richness of oribatid mites.],
     table.cell(align: center)[*meso_species_richness_z*], 
-      table.cell(align: left)[Riqueza de especies de mesofauna del suelo.], 
+      table.cell(align: left)[Species richness of soil mesofauna.], 
     table.cell(align: center)[*coll_species_richness_z*], 
-      table.cell(align: left)[Riqueza de especies de colémbolos.], 
+      table.cell(align: left)[Species richness of springtails.], 
     table.cell(align: center)[*bac_asv_richness_z*], 
-      table.cell(align: left)[Riqueza de ASV bacterianos.], 
+      table.cell(align: left)[Bacterial ASV richness.], 
     table.cell(align: center)[*fun_asv_richness_z*], 
-      table.cell(align: left)[Riqueza de ASV fúngicos.], 
+      table.cell(align: left)[Fungal ASV richness.], 
     table.cell(align: center)[*euk_asv_richness_z*], 
-      table.cell(align: left)[Riqueza de ASV de eucariotas del suelo.],
+      table.cell(align: left)[Eukaryotic soil ASV richness.],
     table.cell(align: center)[*oomy_asv_richness_z*], 
-      table.cell(align: left)[Riqueza de ASV de oomicetos.], 
+      table.cell(align: left)[Oomycete ASV richness.], 
     table.cell(align: center)[*cerc_asv_richness_z*], 
-      table.cell(align: left)[Riqueza de ASV de cercozoos.],   
+      table.cell(align: left)[Cercozoan ASV richness.],   
     )],
-     caption: [Variables objetivo empleadas.],
+     caption: [Target variables used.],
      kind: table,
 ) <tab-2>
 
 #colbreak()
 
-== Modelos de aprendizaje automático empleados <modelos-de-aprendizaje-automatico-empleados>
+== Machine learning models used <modelos-de-aprendizaje-automatico-empleados>
 
-En las secciones de #link(<herramientas>)[*Herramientas empleadas*] y #link(<arquitectura>)[*Arquitectura general*], un poco más adelante en este documento, se describirán, tanto a nivel teórico como práctico, las tecnologías y herramientas empleadas a lo largo de todo este trabajo, tanto para el desarrollo de los modelos, como también para su evaluación y realización de pruebas y actividades, las cuales se pueden ver en el #link(<modelos-empleados>)[*Anexo II*], #link(<elementos-auxiliares>)[*Anexo IV*] y #link(<pruebas-llevadas-a-cabo>)[*Anexo V*] respectivamente.
+In the #link(<herramientas>)[*Tools used*] and #link(<arquitectura>)[*General architecture*] sections, a bit further on in this document, the technologies and tools used throughout this entire thesis will be described, both at a theoretical and practical level, for the development of the models, as well as for their evaluation and the carrying out of tests and activities, which can be found in #link(<modelos-empleados>)[*Appendix II*], #link(<elementos-auxiliares>)[*Appendix IV*], and #link(<pruebas-llevadas-a-cabo>)[*Appendix V*] respectively.
 
-En esta sección se va a complementar la información, ya proporcionada por las secciones mencionadas previamente, con los fundamentos teóricos de cada modelo entrenado: su funcionamiento base y la correspondiente justificación sobre por qué se han considerado estos modelos y no otros para este trabajo en concreto.
+In this section, the information already provided by the previously mentioned sections will be complemented with the theoretical foundations of each trained model: its basic operation and the corresponding justification for why these models, and not others, have been considered for this particular thesis.
 
-En caso de haberse empleado variantes de los modelos base, estas también se explicarán a continuación.
+In the event that variants of the base models have been used, these will also be explained below.
 
-Además, en el #link(<modelos-empleados>)[*Anexo II*], se podrá ver el código base de todos los modelos empleados.
+Additionally, in #link(<modelos-empleados>)[*Appendix II*], the base code for all the models used can be found.
 
-=== Regresión_ Ridge_ <regresion-ridge>
+=== _Ridge_ Regression <regresion-ridge>
 
-Los modelos de regresión_ ridge_, son una variante de los modelos de regresión base, pero que cuenta con regularización para corregir el sobreajuste de los datos de entrenamiento cuando se están desarrollando modelos de aprendizaje automático o _Machine Learning_.
+_Ridge_ regression models are a variant of base regression models, but which include regularization to correct overfitting of the training data when developing machine learning models.
 
-Esta variante de modelo fue propuesta originalmente por Hoerl y Kennard en 1970#sub([@hoerlRidgeRegression]) como respuesta a los problemas relacionados con la inestabilidad que aparecían cuando las variables predictoras presentaban niveles elevados de colinealidad#sub([@ridgeRegressionIBM]).
+This model variant was originally proposed by Hoerl and Kennard in 1970#sub([@hoerlRidgeRegression]) in response to the instability problems that appeared when predictor variables presented high levels of collinearity#sub([@ridgeRegressionIBM]).
 
-Mientras que la regresión lineal ordinaria busca los coeficientes $w$ que minimizan únicamente el error cuadrático:
+While ordinary linear regression seeks the coefficients $w$ that minimize only the squared error:
 
 $ hat(w) = op("arg min")_w quad parallel y - X w parallel^2 $
 
-_Ridge_ añade una penalización proporcional al cuadrado de la magnitud de los coeficientes, controlada por el hiperparámetro $alpha$:
+_Ridge_ adds a penalty proportional to the square of the magnitude of the coefficients, controlled by the hyperparameter $alpha$:
 
 $ hat(w)_"ridge" = op("arg min")_w quad parallel y - X w parallel^2 + alpha parallel w parallel^2 $
 
-Cuando $alpha = 0$,_ Ridge_ se reduce a la regresión lineal ordinaria, pero a medida que $alpha$ aumenta, los coeficientes se “encogen” hacia cero sin llegar nunca a anularse por completo en comparación con Lasso, reduciendo la varianza del modelo a costa de introducir un pequeño sesgo.
+When $alpha = 0$, _Ridge_ reduces to ordinary linear regression, but as $alpha$ increases, the coefficients "shrink" toward zero without ever reaching zero entirely, unlike Lasso, reducing the model's variance at the cost of introducing a small bias.
 
-A diferencia de la regresión lineal ordinaria, que no tiene una solución estable cuando existe colinealidad perfecta o casi perfecta entre variables,_ Ridge_ sí tiene siempre una solución cerrada única, la cual es la siguiente:
+Unlike ordinary linear regression, which does not have a stable solution when there is perfect or near-perfect collinearity between variables, _Ridge_ always has a unique closed-form solution, which is the following:
 
 $ hat(w) = (X^T X + alpha I)^(-1) X^T y $
 
-#rect[*Nota:* La colinealidad entre variables en_ Ridge_ provoca que la matriz $X^T X$ deje de ser invertible o que quede mal condicionada.]
+#rect[*Note:* Collinearity between variables in _Ridge_ causes the matrix $X^T X$ to become non-invertible or ill-conditioned.]
 
-Esto permite que al sumar $alpha I$ a $X^T X$ se garantice que la matriz sea invertible independientemente del grado de colinealidad entre las diferentes variables predictoras, propiedad relevante para este TFG, donde varias de las variables edáficas y climáticas están correlacionadas entre sí debido a que proceden de fuentes relacionadas (véase #link(<informe-eda>)[*Anexo I*]).
+This means that by adding $alpha I$ to $X^T X$, the matrix is guaranteed to be invertible regardless of the degree of collinearity between the different predictor variables, a property relevant to this thesis, where several of the edaphic and climatic variables are correlated with one another because they come from related sources (see #link(<informe-eda>)[*Appendix I*]).
 
 #colbreak()
 
-*Grados de libertad efectivos y elección de $alpha$:* Una forma útil de entender el efecto de la regularización es a través de los llamados grados de libertad efectivos del modelo:
+*Effective degrees of freedom and choice of $alpha$:* A useful way to understand the effect of regularization is through the so-called effective degrees of freedom of the model:
 
 $ "df"(alpha) = sum_(j=1)^p d_j^2 / (d_j^2 + alpha) $
 
-donde *$d_j$* son los valores singulares de $X$.
+where *$d_j$* are the singular values of $X$.
 
-Cuando $alpha = 0$, df($alpha$) = p. Esto implica que se usan todos los grados de libertad del modelo lineal. A medida que crece $alpha$, df($alpha$) disminuye, reflejando que el modelo efectivamente emplea menos parámetros libres.
+When $alpha = 0$, df($alpha$) = p. This means that all the degrees of freedom of the linear model are used. As $alpha$ increases, df($alpha$) decreases, reflecting that the model effectively uses fewer free parameters.
 
-*Requisito de estandarización:*
+*Standardization requirement:*
 
-La interpretación de los coeficientes de_ Ridge_ en términos de importancia relativa sólo es válida si las variables predictoras están en la misma escala, ya que la penalización $parallel w parallel^2$ trata todos los coeficientes por igual independientemente de la escala original de la variable a la que multiplican.
-  
-Por este motivo, todas las variables predictoras de este TFG se han normalizado (media 0, varianza 1) antes del entrenamiento.
+The interpretation of _Ridge_'s coefficients in terms of relative importance is only valid if the predictor variables are on the same scale, since the penalty $parallel w parallel^2$ treats all coefficients equally regardless of the original scale of the variable they multiply.
 
-Los motivos de su uso en este TFG como uno de los 8 modelos a entrenar y probar son los siguientes:
+For this reason, all predictor variables in this thesis have been normalized (mean 0, variance 1) before training.
 
-+ Los coeficientes son directamente interpretables en términos de la dirección y magnitud del efecto o relevancia que tiene cada variable predictora sobre el índice de diversidad de Shannon H' o la riqueza de los diferentes grupos biológicos, siempre que dichas variables se encuentren normalizadas, el cual es el caso en este trabajo.
-+ Al ser un modelo sencillo y computacionalmente barato sirve como línea base para comparar modelos que requieren de más recursos computacionales y son más complejos, pudiendo probar de esta forma si los datos se predicen bien con modelos sencillos en vez de recurrir a modelos más complejos.
+The reasons for its use in this thesis as one of the 8 models to be trained and tested are the following:
+
++ The coefficients are directly interpretable in terms of the direction and magnitude of the effect or relevance that each predictor variable has on the Shannon biodiversity index H' or the richness of the different biological groups, provided that these variables are normalized, which is the case in this thesis.
++ Being a simple and computationally cheap model, it serves as a baseline for comparing models that require more computational resources and are more complex, allowing us to test in this way whether the data is well predicted by simple models rather than resorting to more complex models.
 
 === _Random Forest_ <random-forest>
 
-_Random Forest_, propuesto por Breiman en 2001#sub([@breimanRandomForests]), es un método de ensamblado de modelos basado en árboles de decisión que combina las predicciones de múltiples árboles entrenados de forma independiente para obtener una predicción más robusta que la de un único árbol. Se apoya en dos fuentes de aleatoriedad, de las que toma su nombre de _Random Forest_:
+_Random Forest_, proposed by Breiman in 2001#sub([@breimanRandomForests]), is a decision-tree-based ensemble method that combines the predictions of multiple independently trained trees to obtain a more robust prediction than that of a single tree. It relies on two sources of randomness, from which it takes its name _Random Forest_:
 
-- _*Bagging (bootstrap aggregating):*_ cada árbol se entrena sobre una muestra aleatoria con reemplazo del conjunto de entrenamiento original, de forma que cada árbol ve una versión ligeramente distinta de los datos.
-- *Selección aleatoria de variables:* En cada división de cada árbol, sólo se considera un subconjunto aleatorio de las variables predictoras disponibles, en lugar de todas.
+- _*Bagging (bootstrap aggregating):*_ each tree is trained on a random sample with replacement from the original training set, so that each tree sees a slightly different version of the data.
+- *Random variable selection:* At each split of each tree, only a random subset of the available predictor variables is considered, rather than all of them.
 
-Para una tarea de regresión como la de este TFG, la predicción final es la media de las predicciones individuales de los N árboles del bosque:
+For a regression task such as this thesis's, the final prediction is the average of the individual predictions of the N trees in the forest:
 
 $ hat(y) = 1/N sum_(i=1)^N hat(y)_i $
 
-Al promediar los árboles que cometen errores distintos entre sí, gracias a la doble aleatoriedad que se introdujo, la varianza del conjunto se reduce sin apenas aumentar el sesgo, lo que hace _Random Forest_ especialmente robusto frente al sobreajuste en comparación con un árbol de decisión individual.
+By averaging trees that make different errors from one another, thanks to the dual randomness introduced, the variance of the set is reduced without hardly increasing the bias, which makes _Random Forest_ especially robust against overfitting compared to a single decision tree.
 
 #colbreak()
 
-*Reducción de varianza y correlación entre árboles:* Si cada árbol individual tiene varianza $sigma^2$ y los árboles del bosque están correlacionados entre sí con coeficiente medio $rho$, la varianza del promedio de N árboles es:
+*Variance reduction and correlation between trees:* If each individual tree has variance $sigma^2$ and the trees in the forest are correlated with one another with a mean coefficient $rho$, the variance of the average of N trees is:
 
 $ "Var"(hat(y)) = rho sigma^2 + frac(1 - rho, N) sigma^2 $
 
-Esta expresión es clave para entender por qué _Random Forest_ introduce la selección aleatoria de variables además del *_bagging_*: el _bagging_ por sí solo ya reduce el segundo término (el que decrece con $N$), pero los árboles resultantes tienden a estar muy correlacionados entre sí (comparten las variables más predictivas en los primeros _splits_); al forzar que cada división considere sólo un subconjunto aleatorio de variables, se reduce $rho$, y por tanto el primer término, que es el que no desaparece por mucho que se aumente $N$.
+This expression is key to understanding why _Random Forest_ introduces random variable selection in addition to *_bagging_*: _bagging_ alone already reduces the second term (the one that decreases with $N$), but the resulting trees tend to be highly correlated with one another (they share the most predictive variables at the first _splits_); by forcing each split to consider only a random subset of variables, $rho$ is reduced, and therefore so is the first term, which is the one that does not disappear no matter how much $N$ is increased.
 
-*Importancia de variables:* _Random Forest_, en su implementación de scikit-learn#sub([@scikitLearn]) proporciona de forma nativa dos formas de estimar la importancia de cada variable predictora: la *importancia por impureza media (MDI)*, calculada como la reducción media de varianza (en regresión) que aporta cada variable en los nodos donde se ha usado para dividir, ponderada por la proporción de muestras que llegan a cada nodo; y la *importancia por permutación (_permutation importance_)*, que mide la caída de rendimiento del modelo al barajar aleatoriamente los valores de una variable en el conjunto de validación, manteniendo el resto intactas. La segunda es más robusta frente a variables con muchos niveles o alta cardinalidad, aunque computacionalmente más costosa.
+*Variable importance:* _Random Forest_, in its scikit-learn#sub([@scikitLearn]) implementation, natively provides two ways of estimating the importance of each predictor variable: *mean decrease impurity (MDI) importance*, calculated as the mean variance reduction (in regression) contributed by each variable at the nodes where it was used to split, weighted by the proportion of samples reaching each node; and *permutation importance*, which measures the drop in model performance when the values of a variable are randomly shuffled in the validation set, keeping the rest intact. The second is more robust against variables with many levels or high cardinality, though computationally more expensive.
 
-Ambas medidas se han empleado en este TFG como complemento a SHAP#sub([@shapDocs]) (véase #link(<capa-evaluacion>)[*Capa de evaluación de modelos*]).
+Both measures have been used in this thesis as a complement to SHAP#sub([@shapDocs]) (see #link(<capa-evaluacion>)[*Model evaluation layer*]).
 
-Se ha considerado este modelo, junto con su variante multisalida, por su buen comportamiento con conjuntos de datos de tamaño reducido como el de este TFG, su tolerancia a variables predictoras correlacionadas entre sí, y por proporcionar de forma nativa una medida de importancia de variables, complementando a SHAP (véase la #link(<capa-evaluacion>)[*Capa de evaluación de modelos*]).
+This model has been considered, together with its multi-output variant, for its good behavior with small datasets such as this thesis's, its tolerance to correlated predictor variables, and for natively providing a variable importance measure, complementing SHAP (see the #link(<capa-evaluacion>)[*Model evaluation layer*]).
 
-==== _Random Forest_ multisalida <random-forest-multisalida>
+==== _Random Forest_ multi-output <random-forest-multisalida>
 
-El módulo `RandomForestRegressor` de scikit-learn, admite de forma nativa una matriz $y$ de salida múltiple permitiendo entrenar todos los árboles para que sean capaces de predecir múltiples indicadores a la vez y a partir del criterio de división de cada nodo se calcule de forma conjunta sobre todas las salidas.
+scikit-learn's `RandomForestRegressor` module natively supports a multi-output $y$ matrix, allowing all trees to be trained to be able to predict multiple indicators at once, and from which each node's splitting criterion is calculated jointly across all outputs.
 
-Esto significa que, a diferencia de entrenar un único modelo independiente por indicador/_target_, la variante multisalida permite que un mismo árbol capture patrones de división que sean simultáneamente informativos para varios _targets_ correlacionados entre sí sin necesidad de un mecanismo explícito de encadenamiento como es RegressorChain, el cual se explica con más detalle en las siguientes secciones.
+This means that, unlike training a single independent model per indicator/_target_, the multi-output variant allows the same tree to capture splitting patterns that are simultaneously informative for several correlated _targets_ without needing an explicit chaining mechanism like RegressorChain, which is explained in more detail in the following sections.
 
-La predicción para el _target_ k-ésimo en la variante multisalida sigue siendo el promedio de las predicciones de los N árboles del bosque para ese _target_ concreto:
+The prediction for the k-th _target_ in the multi-output variant is still the average of the predictions of the N trees in the forest for that specific _target_:
 
 $ hat(y)_k = 1/N sum_(i=1)^N hat(y)_(i,k) $
 
-pero, a diferencia de entrenar $K$ bosques independientes (uno por _target_), aquí los $N$ árboles son compartidos entre todos los _targets_, lo que reduce el coste computacional total y permite comparar directamente si el aprendizaje conjunto aporta ventaja frente a la variante independiente (véase #link(<pruebas-llevadas-a-cabo>)[*Anexo V*]).
+but, unlike training $K$ independent forests (one per _target_), here the $N$ trees are shared among all _targets_, which reduces the total computational cost and allows for a direct comparison of whether joint learning provides an advantage over the independent variant (see #link(<pruebas-llevadas-a-cabo>)[*Appendix V*]).
 
 #colbreak()
 
 === XGBoost <xgboost>
 
-En *XGBoost* o también conocido como _*Gradient Boosting*_, crea y construye los árboles de forma secuencial (a diferencia de _Random Forest_ que los entrena y construye de forma independiente y en paralelo) para que cada árbol nuevo sea entrenado para corregir los errores o residuos cometidos por su conjunto de árboles predecesor ya entrenados.
+In *XGBoost*, also known as _*Gradient Boosting*_, trees are created and built sequentially (unlike _Random Forest_, which trains and builds them independently and in parallel) so that each new tree is trained to correct the errors or residuals made by its already-trained set of predecessor trees.
 
-La predicción tras añadir el árbol m-ésimo se define de forma aditiva:
+The prediction after adding the m-th tree is defined additively:
 
 $ F_m (x) = F_(m-1)(x) + eta h_m (x) $
 
-donde:
+where:
 
-- *$F_(m-1)(x)$* es la predicción acumulada de los árboles anteriores.
-- *$h_m(x)$* es el nuevo árbol entrenado para aproximar el gradiente negativo de la función de pérdida.
-- *$η$* es la tasa de aprendizaje o _learning rate_, que controla cuánto contribuye cada nuevo árbol a la predicción final.
+- *$F_(m-1)(x)$* is the accumulated prediction of the previous trees.
+- *$h_m(x)$* is the new tree trained to approximate the negative gradient of the loss function.
+- *$η$* is the learning rate, which controls how much each new tree contributes to the final prediction.
 
-Este enfoque secuencial permite habitualmente alcanzar un rendimiento superior al de _Random Forest_ con menos árboles, pero también lo hace más sensible al sobreajuste si el número de árboles o la tasa de aprendizaje no se ajustan correctamente.
+This sequential approach usually allows for achieving superior performance to _Random Forest_ with fewer trees, but it also makes it more sensitive to overfitting if the number of trees or the learning rate are not adjusted correctly.
 
-*Objetivo regularizado:* A diferencia del _gradient boosting_ clásico, XGBoost optimiza en cada iteración una aproximación de segundo orden (expansión de Taylor) de la función de pérdida, e incluye un término de regularización explícito sobre la complejidad del árbol añadido#sub([@chenXGBoost]):
+*Regularized objective:* Unlike classic _gradient boosting_, XGBoost optimizes, at each iteration, a second-order approximation (Taylor expansion) of the loss function, and includes an explicit regularization term on the complexity of the added tree#sub([@chenXGBoost]):
 
 $ L^((m)) approx sum_(i=1)^n [ g_i h_m (x_i) + 1/2 l_i h_m (x_i)^2 ] + Omega(h_m), quad Omega(h_m) = gamma T + 1/2 lambda sum_(j=1)^T w_j^2 $
 
-donde:
-- *$g_i$* es la primera derivada de la función de pérdida respecto a la predicción actual.
-- *$l_i$* es la segunda derivada de la función de pérdida respecto a la predicción actual.
-- *$T$* es el número de hojas del árbol hm.
-- *$w_j$* es el valor de predicción de la hoja j.
-- *$lambda, gamma$* son hiperparámetros que penalizan a los árboles con demasiadas hojas o con pesos demasiado grandes.
+where:
+- *$g_i$* is the first derivative of the loss function with respect to the current prediction.
+- *$l_i$* is the second derivative of the loss function with respect to the current prediction.
+- *$T$* is the number of leaves of tree hm.
+- *$w_j$* is the prediction value of leaf j.
+- *$lambda, gamma$* are hyperparameters that penalize trees with too many leaves or with weights that are too large.
 
-Esta regularización explícita, junto con el subsampling de filas y columnas (parámetros `subsample` y `colsample_bytree`), es lo que hace a XGBoost más resistente al sobreajuste que una implementación básica de _gradient boosting_, aun siendo más sensible que _Random Forest_ al número de árboles y a la tasa de aprendizaje si no se ajustan mediante validación cruzada.
+This explicit regularization, together with row and column subsampling (the `subsample` and `colsample_bytree` parameters), is what makes XGBoost more resistant to overfitting than a basic _gradient boosting_ implementation, while still being more sensitive than _Random Forest_ to the number of trees and the learning rate if they are not tuned via cross-validation.
 
-Se ha considerado este modelo, junto con su variante multisalida, por ser uno de los modelos que presenta mejor rendimiento en general en base a los resultados reportados por la literatura revisada en el contexto de los problemas de biodiversidad del suelo con conjuntos de datos reducidos (véase #link(<antecedentes-y-contexto>)[*Antecedentes y contexto*]).
+This model has been considered, together with its multi-output variant, for being one of the models that shows the best overall performance based on the results reported in the literature reviewed in the context of soil biodiversity problems with small datasets (see #link(<antecedentes-y-contexto>)[*Background and context*]).
 
-Este hecho se prueba una vez más con la variante multisalida, como se podrá ver más adelante en #link(<conclusiones>)[*Conclusiones*].
+This fact is confirmed once again with the multi-output variant, as will be seen later in #link(<conclusiones>)[*Conclusions*].
 
 #colbreak()
 
-==== XGBoost multisalida <xgboost-multisalida>
+==== XGBoost multi-output <xgboost-multisalida>
 
-XGBoost no soporta la salida múltiple de forma nativa en todas las versiones de su librería. Para ello es necesario utilizar explícitamente el parámetro `multi_strategy` del módulo XGBRegressor, que admite las siguientes estrategias:
+XGBoost does not natively support multiple output in all versions of its library. For this, it is necessary to explicitly use the `multi_strategy` parameter of the XGBRegressor module, which supports the following strategies:
 
-+ *`one_output_per_tree`:* Opción por defecto, se entrena un conjunto de árboles independiente por cada _target_, de forma equivalente a entrenar K modelos XGBoost por separado, aunque compartiendo la misma llamada de entrenamiento.
-+ *`multi_output_tree`:* Cada árbol se entrena para predecir todos los _targets_ a la vez de forma similar a cómo lo realiza _Random Forest_ en su variante multisalida de forma nativa, permitiendo que las divisiones del árbol capturen relaciones compartidas entre _targets_ correlacionados.
++ *`one_output_per_tree`:* Default option, an independent set of trees is trained for each _target_, equivalent to training K separate XGBoost models, although sharing the same training call.
++ *`multi_output_tree`:* Each tree is trained to predict all _targets_ at once, similarly to how _Random Forest_ does it natively in its multi-output variant, allowing the tree splits to capture shared relationships between correlated _targets_.
 
-En este TFG se ha empleado la estrategia *`multi_output_tree`*, precisamente para poder comparar, en igualdad de condiciones con la variante multisalida de _Random Forest_, si el aprendizaje conjunto de los distintos indicadores de biodiversidad aporta una ventaja real frente al modelado independiente, comparación que en las #link(<conclusiones>)[*Conclusiones*] de este TFG resulta favorable a XGBoost multisalida frente al resto de modelos.
+In this thesis, the *`multi_output_tree`* strategy has been used, precisely to be able to compare, under the same conditions as _Random Forest_'s multi-output variant, whether the joint learning of the different biodiversity indicators provides a real advantage over independent modeling, a comparison that in the #link(<conclusiones>)[*Conclusions*] of this thesis turns out to be favorable to multi-output XGBoost over the rest of the models.
 
 #colbreak()
 
 === RegressorChain <regressorchain>
 
-Los modelos anteriores, en su forma multisalida, tratan todos los _targets_ de forma simétrica dentro del mismo árbol o coeficientes. *RegressorChain*#sub([@scikitLearn]) basado en el concepto de cadena de clasificadores propuesto por Read _et al._#sub([@readClassifierChains]) aborda la regresión multi-salida de una forma distinta: encadenando un modelo base por cada _target_, de forma que cada modelo de la cadena recibe como entrada las variables predictoras originales junto con las predicciones ya generadas por los modelos anteriores de la cadena:
+The previous models, in their multi-output form, treat all _targets_ symmetrically within the same tree or coefficients. *RegressorChain*#sub([@scikitLearn]), based on the classifier chains concept proposed by Read _et al._#sub([@readClassifierChains]), approaches multi-output regression differently: by chaining one base model per _target_, so that each model in the chain receives as input the original predictor variables together with the predictions already generated by the previous models in the chain:
 
 $ hat(y)_k = f_k (X, hat(y)_1, hat(y)2, dots, hat(y)_(k-1)) $
 
-De esta forma, si los indicadores de biodiversidad están relacionados entre sí, el modelo puede aprovechar esa relación de forma explícita y direccional para mejorar la predicción de los _targets_ posteriores de la cadena.
+In this way, if the biodiversity indicators are related to one another, the model can explicitly and directionally take advantage of that relationship to improve the prediction of the later _targets_ in the chain.
 
-Dentro de este TFG se hace uso de *_Random Forest_* como modelo base del *RegressorChain* y los hiperparámetros se ajustan una única vez dentro del modelo base, no se calculan por _target_ ni por posición, sino sobre el conjunto de entrenamiento completo.
+Within this thesis, *_Random Forest_* is used as the base model of the *RegressorChain*, and the hyperparameters are adjusted only once within the base model; they are not calculated per _target_ nor per position, but over the entire training set.
 
-El orden en el que se recorren los _targets_ y las cadenas anteriores es un detalle que determina la salida final del modelo, es decir, el orden de las cadenas tienen un impacto directo sobre el resultado final. Esto se debe a que un _target_ situado al principio de la cadena nunca recibe como entrada las predicciones de los demás, mientras que uno situado al final se beneficia de todos los anteriores.
+The order in which the _targets_ and previous chains are traversed is a detail that determines the model's final output, that is, the order of the chains has a direct impact on the final result. This is because a _target_ placed at the beginning of the chain never receives the predictions of the others as input, while one placed at the end benefits from all the previous ones.
 
-Para decidir el orden de las cadenas, existen diferentes formas de hacerlo:
+To decide the order of the chains, there are different ways to do it:
 
-- *Manual:* Consiste en escoger un criterio, como puede ser la varianza de cada _target_, y ordenar a partir de ese criterio. Es la opción más interpretable, ya que el orden tiene un significado defendible de antemano, pero depende de que el motivo y el conocimiento previo sean correctos.
-- *Basado en los propios datos:* Consiste en calcular algún estadístico de asociación entre _targets_ y encadenar primero los _targets_ más relacionados entre sí. Dentro de la literatura revisada (véase #link(<referencias>)[*Referencias*]) esta estrategia se considera como una estrategia de segundo orden, por modelar relaciones entre _targets_, frente a las estrategia de primer orden y las de nivel superior, que intentan capturar relaciones conjuntas entre dos o más _targets_ a la vez#sub([@readPfahringerReview2021]).
-- *Como problema de búsqueda:* Consiste en hacer uso de técnicas como _beam search_, métodos de Monte Carlo#sub([@readMartino2020]) o algoritmos genéticos#sub([@readPfahringerReview2021]) dado que evaluar todas las posibles combinaciones de un set de _targets_ puede volverse intratable. Estos métodos suelen mejorar el resultado de un orden manual o de uno que sea puramente aleatorio, pero exigen entrenar y evaluar la cadena completa muchas veces antes de llegar al orden final, con el consecuente coste computacional.
-- *A partir de un modelo probabilístico de dependencia:* Consiste en hacer uso de algún modelo probabilístico, como por ejemplo, las redes bayesianas#sub([@sucarBayesianChains]) aprendido sobre los propios _targets_. Los _targets_ que no dependan de otros irán de primeros en la cadena y los que dependan de más _targets_ irán más tarde.
+- *Manual:* Consists of choosing a criterion, such as the variance of each _target_, and ordering based on that criterion. It is the most interpretable option, since the order has a defensible meaning established in advance, but it depends on the reasoning and prior knowledge being correct.
+- *Based on the data itself:* Consists of calculating some association statistic between _targets_ and chaining the most related _targets_ first. Within the reviewed literature (see #link(<referencias>)[*References*]), this strategy is considered a second-order strategy, for modeling relationships between _targets_, as opposed to first-order strategies and higher-level ones, which attempt to capture joint relationships between two or more _targets_ at once#sub([@readPfahringerReview2021]).
+- *As a search problem:* Consists of using techniques such as _beam search_, Monte Carlo methods#sub([@readMartino2020]), or genetic algorithms#sub([@readPfahringerReview2021]) given that evaluating all possible combinations of a set of _targets_ can become intractable. These methods usually improve on a manual order or a purely random one, but require training and evaluating the entire chain many times before reaching the final order, with the consequent computational cost.
+- *From a probabilistic dependency model:* Consists of using some probabilistic model, such as, for example, Bayesian networks#sub([@sucarBayesianChains]), learned over the _targets_ themselves. The _targets_ that do not depend on others go first in the chain, and those that depend on more _targets_ go later.
 
-Cabe indicar que, ninguna de estas estrategias garantiza encontrar un orden verdaderamente óptimo, y todas comparten el mismo riesgo común: que el orden elegido perjudique de forma considerable a los _targets_ que queden peor posicionados en la cadena.
+It should be noted that none of these strategies guarantees finding a truly optimal order, and all share the same common risk: that the chosen order considerably harms the _targets_ that end up worst positioned in the chain.
 
 #colbreak()
 
-=== Redes neuronales <redes-neuronales>
+=== Neural networks <redes-neuronales>
 
-Como alternativa de aprendizaje profundo a los modelos anteriores, se ha entrenado también un *perceptrón multicapa* (_Multi-Layer Perceptron_, MLP), implementado con PyTorch#sub([@pytorchDocs]). Un MLP está formado por una capa de entrada, una o varias capas ocultas y una capa de salida, donde cada capa transforma la salida de la anterior:
+As a deep learning alternative to the previous models, a *multilayer perceptron* (_Multi-Layer Perceptron_, MLP) has also been trained, implemented with PyTorch#sub([@pytorchDocs]). An MLP is made up of an input layer, one or more hidden layers, and an output layer, where each layer transforms the output of the previous one:
 
 $ a^((l)) = f(W^((l)) a^((l-1)) + b^((l))) $
 
-siendo $a^(l)$ la salida de la capa $l$, $W^(l)$ y $b^(l)$ los pesos y sesgos aprendidos de esa capa, y f una función de activación no lineal, que permite al modelo aprender relaciones no lineales entre las variables ambientales y la biodiversidad del suelo.
+with $a^(l)$ being the output of layer $l$, $W^(l)$ and $b^(l)$ the learned weights and biases of that layer, and f a non-linear activation function, which allows the model to learn non-linear relationships between the environmental variables and soil biodiversity.
 
-Dentro de los modelos MLP, se han desarrollado dos variantes, las cuales se van a explicar a continuación en las siguientes subsecciones, pero a nivel común, ambos modelos, dentro de la capa oculta se apila un bloque con la siguiente estructura, la cual termina en una capa lineal de salida con tantas neuronas como _targets_ se tienen seleccionados, sin función de activación:
+Within the MLP models, two variants have been developed, which will be explained below in the following subsections, but at a common level, both models, within the hidden layer, stack a block with the following structure, which ends in a linear output layer with as many neurons as _targets_ are selected, with no activation function:
 
 $ a^((l)) = "Dropout"("ReLU"(W^((l)) a^((l-1)) + b^((l)))), quad hat(y) = W^((L)) a^((L-1)) + b^((L)) $
 
-El entrenamiento, haciendo uso de la función *ReLU*, que introduce la no-linealidad, ajusta los pesos de la red minimizando una función de pérdida mediante retropropagación del gradiente (_backpropagation_)#sub([@rumelhartBackprop]) y el algoritmo de optimización Adam#sub([@kingmaAdam]) que combina momento y una tasa de aprendizaje adaptativa por parámetro para acelerar y estabilizar la convergencia frente al descenso de gradiente estocástico estándar.
+Training, using the *ReLU* function, which introduces non-linearity, adjusts the network's weights by minimizing a loss function through gradient backpropagation (_backpropagation_)#sub([@rumelhartBackprop]) and the Adam optimization algorithm#sub([@kingmaAdam]), which combines momentum and a per-parameter adaptive learning rate to accelerate and stabilize convergence compared to standard stochastic gradient descent.
 
-A pesar de que la literatura revisada en #link(<antecedentes-y-contexto>)[*Antecedentes y contexto*] indica y sugiere que los modelos basados en redes neuronales por regla general no superan a los modelos basados en árboles cuando se trata de entrenar con conjuntos de datos reducidos, se ha incluido este modelo para probar y contrastar esa hipótesis de forma empírica.
+Despite the fact that the literature reviewed in #link(<antecedentes-y-contexto>)[*Background and context*] indicates and suggests that neural-network-based models generally do not outperform tree-based models when training with small datasets, this model has been included to empirically test and contrast that hypothesis.
 
-==== MLP multisalida <mlp-multisalida>
+==== Multi-output MLP <mlp-multisalida>
 
-En esta variante, la capa de salida de la red tiene tantas neuronas como _targets_ a predecir, y la red se entrena minimizando el *error cuadrático medio (MSE) estándar*, calculado y promediado conjuntamente sobre todos los _targets_ a la vez:
+In this variant, the network's output layer has as many neurons as _targets_ to predict, and the network is trained by minimizing the *standard mean squared error (MSE)*, calculated and averaged jointly over all the _targets_ at once:
 
 $ L(y, hat(y)) = 1/K sum_(k=1)^K (y_k - hat(y)_k)^2 $
 
-Al compartir las capas ocultas entre todos los _targets_, esta arquitectura fuerza a la red a aprender una representación interna común de las variables ambientales que sea útil para predecir todos los indicadores de biodiversidad simultáneamente, un enfoque de _multi-task learning_ que puede mejorar la generalización, si los _targets_ comparten estructura, pero que también puede perjudicar a un _target_ concreto si sus patrones difieren mucho de los del resto (efecto conocido como _negative transfer_).
+By sharing the hidden layers among all _targets_, this architecture forces the network to learn a common internal representation of the environmental variables that is useful for predicting all the biodiversity indicators simultaneously, a _multi-task learning_ approach that can improve generalization, if the _targets_ share structure, but that can also harm a specific _target_ if its patterns differ greatly from those of the rest (an effect known as _negative transfer_).
 
 #colbreak()
 
-==== MLP con función de pérdida personalizada <mlp-con-funcion-de-perdida-personalizada>
+==== MLP with custom loss function <mlp-con-funcion-de-perdida-personalizada>
 
-En esta segunda variante, en vez de hacer las relaciones de forma implícita, se hacen de forma explícita, incorporando en esa misma relación una función de pérdida que se minimiza durante el entrenamiento.
+In this second variant, instead of establishing the relationships implicitly, they are established explicitly, incorporating within that same relationship a loss function that is minimized during training.
 
-La función de pérdida implementada para este caso combina MSE estándar con un término que penaliza que la matriz de correlación entre los 21 _targets_ predichos se aleje de la matriz de correlación entre los _targets_ reales del lote de datos de entrenamiento:
+The loss function implemented for this case combines standard MSE with a term that penalizes when the correlation matrix between the 21 predicted _targets_ deviates from the correlation matrix between the real _targets_ of the training data batch:
 
 $ L(y, hat(y)) = "MSE"(y, hat(y)) + lambda_"corr" parallel "Corr"(y) - "Corr"(hat(y)) parallel_F $
 
-donde:
-- *$"Corr"(x)$* es la matriz de correlación de Pearson entre los 21 _targets_ calculada sobre el lote.
-- *$parallel x parallel_F$* es la norma de Frobenius.
-- *$lambda_"corr"$* controla el peso de la penalización, si es igual a 0, el modelo se comportará como la variante multisalida.
+where:
+- *$"Corr"(x)$* is the Pearson correlation matrix between the 21 _targets_ calculated over the batch.
+- *$parallel x parallel_F$* is the Frobenius norm.
+- *$lambda_"corr"$* controls the weight of the penalty; if it equals 0, the model will behave like the multi-output variant.
 
-El objetivo de esta función de pérdida es el de forzar a la red a preservar, además de la precisión punto a punto, la estructura de covariación entre los distintos indicadores de biodiversidad, es decir, que si dos índices tienden a subir o bajar juntos en datos reales, el modelos no rompa esa relación en sus predicciones, aunque prediga cada valor individual con cierto margen de error.
+The goal of this loss function is to force the network to preserve, in addition to point-by-point accuracy, the covariation structure between the different biodiversity indicators, that is, that if two indices tend to rise or fall together in real data, the model does not break that relationship in its predictions, even though it predicts each individual value with some margin of error.
 
-=== Comparación de los modelos empleados <comparativa-modelos>
+=== Comparison of the models used <comparativa-modelos>
 
-En la #ref(<tab-3>) se muestra una comparativa rápida de los modelos descritos en las secciones anteriores.
+#ref(<tab-3>) shows a quick comparison of the models described in the previous sections.
 
 #figure(
   table( 
     columns: (20%, auto, auto, auto, auto, 20%),
     align: horizon, 
     fill: (col, row) => if row == 0 or col == 0 { rgb("d6e3da") }, 
-    table.header([*Criterio*], [*_Ridge_*], [*_Random Forest_*], [*XGBoost*], [*Regressor Chain*], [*MLP*]), 
-      [*Relaciones no \ lineales*], [No], [Sí], [Sí], [Sí (según\  modelo base)], [Sí], 
-      [*Interpretabilidad nativa*], [Alta], [Media], [Media], [Media \ (heredada del modelo base)], [Baja], 
-      [*Robustez a \ colinealidad*], [Requiere \ regularización], [Alta], [Alta], [Alta (según \ modelo base)], [Media], 
-      [*Relaciona los \ _targets_ entre sí*], [No], [Sí (simétrico)], [Sí (simétrico)], [Sí \ (direccional)], [Sí (representación compartida)], 
-      [*Sensibilidad a \ hiperparámetros*], [Baja], [Baja-media], [Media-alta], [Media (según \ modelo base)], [Alta], 
-      [*Riesgo de \ sobreajuste*], [Bajo], [Bajo], [Medio], [Medio (según \ modelo base)], [Alto], 
+    table.header([*Criterion*], [*_Ridge_*], [*_Random Forest_*], [*XGBoost*], [*Regressor Chain*], [*MLP*]), 
+      [*Non-linear \ relationships*], [No], [Yes], [Yes], [Yes (depends\  on base model)], [Yes], 
+      [*Native interpretability*], [High], [Medium], [Medium], [Medium \ (inherited from base model)], [Low], 
+      [*Robustness to \ collinearity*], [Requires \ regularization], [High], [High], [High (depends on \ base model)], [Medium], 
+      [*Relates the \ _targets_ to each other*], [No], [Yes (symmetric)], [Yes (symmetric)], [Yes \ (directional)], [Yes (shared representation)], 
+      [*Sensitivity to \ hyperparameters*], [Low], [Low-medium], [Medium-high], [Medium (depends on \ base model)], [High], 
+      [*Overfitting \ risk*], [Low], [Low], [Medium], [Medium (depends on \ base model)], [High], 
     ),
-    caption: [Comparativa de modelos base.],
+    caption: [Comparison of base models.],
     kind: table
 ) <tab-3>
 
 #colbreak()
 
-== Métricas de evaluación y validación <metricas-de-evaluacion-y-validacion>
+== Evaluation and validation metrics <metricas-de-evaluacion-y-validacion>
 
-Evaluar un modelo de aprendizaje automático consiste en resumir, mediante uno o varios índices numéricos, en qué medida sus predicciones se aproximan a los valores reales sobre datos que el modelo no ha visto durante el entrenamiento.
+Evaluating a machine learning model consists of summarizing, using one or several numerical indices, the extent to which its predictions approximate the actual values on data the model has not seen during training.
 
-Este apartado organiza las métricas relevantes según el tipo de problema al que estos responden. Estos se pueden clasificar en dos categorías generales, las cuales se explican a continuación en las siguientes secciones:
-+ Métricas de regresión.
-+ Métricas de clasificación.
+This section organizes the relevant metrics according to the type of problem to which they respond. These can be classified into two general categories, which are explained below in the following sections:
++ Regression metrics.
++ Classification metrics.
 
-=== Métricas de regresión <metricas-regresion>
+=== Regression metrics <metricas-regresion>
 
-Las *métricas de regresión* evalúan la distancia entre un valor real y un valor predicho, ambos continuos, sin necesidad de traducirlos previamente a categorías, como se hace en las métricas de clasificación.
+*Regression metrics* evaluate the distance between a real value and a predicted value, both continuous, without needing to translate them into categories beforehand, as is done in classification metrics.
 
-Son el tipo de métrica natural cuando el objetivo de los modelos es aproximarse con la mayor fidelidad posible de una magnitud numérica.
+They are the natural type of metric when the goal of the models is to approximate a numerical magnitude with the greatest possible fidelity.
 
-==== Coeficiente de determinación <coeficiente-determinacion>
+==== Coefficient of determination <coeficiente-determinacion>
 
-El coeficiente de determinación mide qué proporción de la varianza de la variable objetivo es explicada por el modelo, en relación con un modelo de referencia trivial que siempre predice la media:
+The coefficient of determination measures what proportion of the variance of the target variable is explained by the model, relative to a trivial baseline model that always predicts the mean:
 
 $ R^2 = 1 - frac(sum_(i=1)^n (y_i - hat(y)i)^2, sum(i=1)^n (y_i - overline(y))^2) = 1 - frac("SS""res", "SS""tot") $
 
-donde:
-- *$"SS"_"res"$* es la suma de cuadrados residual, es decir, el error del modelo.
-- *$"SS"_"tot"$* es la suma de cuadrados total, es decir, la varianza de los datos respecto a su propia media.
+where:
+- *$"SS"_"res"$* is the residual sum of squares, i.e., the model's error.
+- *$"SS"_"tot"$* is the total sum of squares, i.e., the variance of the data with respect to its own mean.
 
-El valor de $R^2$ oscila entre 1 y 0, pero puede llegar a números negativos, indicando que predice peor que el modelo trivial de referencia que sería predecir la media. Si el valor es 0 es que predice la media, mientras que si el valor de $R^2$ es uno o muy cerca de él, eso implica que el modelo predice mucho mejor que haciendo simplemente medias.
+The value of $R^2$ ranges between 1 and 0, but can reach negative numbers, indicating that it predicts worse than the trivial reference model of simply predicting the mean. If the value is 0, it means it predicts the mean, while if the value of $R^2$ is one or very close to it, that implies the model predicts much better than simply using means.
 
-Su limitación principal, es el hecho de que no puede distinguir si su modelo mejora el rendimiento estando dentro del rango central o en los casos extremos y puede ser engañoso en casos en los que se entrena con un _dataset_ reducido, a pesar de eso, es de gran utilidad, debido a que al ser una métrica relativa, nos permite ver un rendimiento a nivel general de modelos y nos facilita la comparación entre los diferentes modelos desarrollados para este TFG.
+Its main limitation is the fact that it cannot distinguish whether its model improves performance within the central range or in extreme cases, and it can be misleading in cases trained with a small _dataset_; despite that, it is very useful, since being a relative metric, it allows us to see general-level performance of models and facilitates comparison between the different models developed for this thesis.
 
-==== Raíz del error cuadrático medio <raiz-error-cuadratico>
+==== Root mean squared error <raiz-error-cuadratico>
 
 $ "RMSE" = sqrt(1/n sum_(i=1)^n (y_i - hat(y)_i)^2) $
 
-A diferencia del $R^2$, el RMSE se expresa en las mismas unidades en las que se representan a las variables objetivo que se empleen, los que facilita su interpretación directa como “magnitud típica del error”. Al elevar al cuadrado cada residuo antes de promediar, el RMSE suele acabar penalizando de forma desproporcionada los errores grandes frente a los errores pequeños.
+Unlike $R^2$, RMSE is expressed in the same units in which the target variables used are represented, which facilitates its direct interpretation as "typical error magnitude." By squaring each residual before averaging, RMSE tends to end up disproportionately penalizing large errors compared to small ones.
 
-Esto quiere decir que un único punto predicho de una forma nefasta puede provocar que el valor de RMSE sea mucho más grande en comparación con el resultado de otras métricas más relativas, dificultando la justificación del resultado de la métrica. Esto hace que el RMSE sea muy sensible a los valores atípicos, lo cual puede ser relevante para los valores de biodiversidad.
+This means that a single very poorly predicted point can cause the RMSE value to be much larger compared to the result of other, more relative metrics, making it harder to justify the metric's result. This makes RMSE very sensitive to outliers, which may be relevant for biodiversity values.
 
-==== Error absoluto medio <error-absoluto-medio>
+==== Mean absolute error <error-absoluto-medio>
 
 $ "MAE" = 1/n sum_(i=1)^n abs(y_i - hat(y)_i) $
 
-El MAE también se expresa en las unidades originales de la variable objetivo, pero, al no elevar al cuadrado los errores, trata todos los errores de forma proporcional a su magnitud, sin tener la penalización extra que presenta el RMSE sobre los errores grandes.
+MAE is also expressed in the original units of the target variable, but, by not squaring the errors, it treats all errors proportionally to their magnitude, without the extra penalty that RMSE applies to large errors.
 
-Esto lo hace más robusto ante los valores atípicos, pero también lo hace menos sensible a errores grandes que pueden ser relevantes para la fiabilidad práctica del modelo.
+This makes it more robust against outliers, but it also makes it less sensitive to large errors that may be relevant for the model's practical reliability.
 
-Generalmente, si se comparan MAE con RMSE, se puede obtener una vista informativa de con cuánta frecuencia hay errores grandes puntuales en base a la diferencia que hay entre ambos valores. Si se mantienen más o menos iguales, esto significa que los errores suelen ser pequeños y homogéneos, mientras que el caso opuesto implica que hay muchos errores grandes dentro de las predicciones. Por lo tanto, reportar ambas métricas juntas suele dar más información que reportarlas por separado.
+Generally, comparing MAE with RMSE can provide an informative view of how frequently there are large occasional errors, based on the difference between the two values. If they remain roughly equal, this means errors tend to be small and homogeneous, while the opposite case implies there are many large errors within the predictions. Therefore, reporting both metrics together usually gives more information than reporting them separately.
 
-=== Métricas de clasificación <metricas-clasificacion>
+=== Classification metrics <metricas-clasificacion>
 
-Las *métricas de clasificación* evalúan la correspondencia entre una etiqueta real y una etiqueta predicha, ambas categóricas y pertenecientes a un conjunto finito de clases.
+*Classification metrics* evaluate the correspondence between a real label and a predicted label, both categorical and belonging to a finite set of classes.
 
-Cuando el problema original es de regresión, se puede optar por hacer una discretización _a posteriori_ para poder aplicar este tipo de métricas, y así disponer también de un punto de vista categórico, además del numérico.
+When the original problem is a regression one, an _a posteriori_ discretization can be chosen in order to apply this type of metric, thereby also having a categorical point of view in addition to the numerical one.
 
-==== Exactitud (_Accuracy_) <accuracy>
+==== Accuracy <accuracy>
 
-La exactitud o el _accuracy_ mide la proporción de muestras cuya clase predicha coincide con la clase real:
+Accuracy measures the proportion of samples whose predicted class matches the real class:
 
 $ "Acc" = 1/n sum_(i=1)^n bb(1)(hat(y)_i^"cls" = y_i^"cls") $
 
-donde:
-- *$bb(1)( · )$* es la función indicadora#sub([@scikitLearn]).
+where:
+- *$bb(1)( · )$* is the indicator function#sub([@scikitLearn]).
 
-La principal limitación de la misma, es que se vuelve engañosa cuando las clases están muy desbalanceadas, ya que un modelo trivial que siempre prediga la clase mayoritaria puede obtener una exactitud alta sin haber aprendido nada. Esta limitación, sin embargo, queda en buena medida mitigada por el propio diseño de la discretización empleada en cada caso.
+Its main limitation is that it becomes misleading when the classes are highly imbalanced, since a trivial model that always predicts the majority class can obtain high accuracy without having learned anything. This limitation, however, is largely mitigated by the design of the discretization used in each case.
 
-Aún así, la exactitud no distingue el tipo de error cometido, por lo tanto se suele recurrir al #link(<kappa-de-cohen>)[*Coeficiente de Kappa de Cohen*], explicado más adelante en el presente documento.
+Even so, accuracy does not distinguish the type of error made, and therefore one usually resorts to the #link(<kappa-de-cohen>)[*Cohen's Kappa Coefficient*], explained later in this document.
 
-==== Precisión, _recall_ y F1 <F1>
+==== Precision, _recall_, and F1 <F1>
 
-Dentro de un problema multiclase, la *precisión* y el _*recall*_ se definen primero por clase, tratando cada clase c como un problema binario:
+Within a multiclass problem, *precision* and _*recall*_ are first defined per class, treating each class c as a binary problem:
 
-$ "Precisión"_c = frac("TP"_c, "TP"_c + "FP"_c) quad quad "_Recall_"_c = frac("TP"_c, "TP"_c + "FN"_c) $
+$ "Precision"_c = frac("TP"_c, "TP"_c + "FP"_c) quad quad "_Recall_"_c = frac("TP"_c, "TP"_c + "FN"_c) $
 
-donde TPc, FPc y FNc son, respectivamente, los verdaderos positivos, los falsos positivos y los falsos negativos de la clase c#sub([@scikitLearn]). La precisión indica “de las muestras que el modelo etiquetó como c, cuántas lo eran realmente”, mientras que el _recall_ indica “de las muestras que realmente eran c, cuántos detectó el modelo”.
+where TPc, FPc, and FNc are, respectively, the true positives, false positives, and false negatives of class c#sub([@scikitLearn]). Precision indicates "of the samples the model labeled as c, how many actually were," while recall indicates "of the samples that were actually c, how many did the model detect."
 
 #colbreak()
 
-El *F1* combina ambas en su media armónica, la cual penaliza con más fuerza que una media aritmética en el caso de que en una de las dos sea muy baja, aunque la otra sea alta.
+*F1* combines both into their harmonic mean, which penalizes more heavily than an arithmetic mean when one of the two is very low, even if the other is high.
 
 $ "F1"_c = 2 dot frac("Precisión"_c dot "_Recall_"_c, "Precisión"_c + "_Recall_"_c) $
 
-==== Coeficiente de Kappa de Cohen <kappa-de-cohen>
+==== Cohen's Kappa Coefficient <kappa-de-cohen>
 
-El coeficiente de Kappa de Cohen#sub([@cohenKappa]) corrige la limitación que presenta el #link(<accuracy>)[*_Accuracy_*] comparando el acuerdo observado con el acuerdo esperado por el azar:
+Cohen's Kappa Coefficient#sub([@cohenKappa]) corrects the limitation presented by #link(<accuracy>)[*_Accuracy_*] by comparing the observed agreement with the agreement expected by chance:
 
 $ kappa = frac(p_0 - p_e, 1 - p_e) $
 
-Un $k = 1$ indica un acuerdo perfecto, mientras que un $k = 0$ indica que el acuerdo es peor que uno escogido al azar. En este TFG al tratarse de clases con un orden natural (Bajo, Medio y Alto) y no meras etiquetas nominales sin relación aparente entre sí, resulta más útil e informativo hacer uso de la variante ponderada del Coeficiente de Kappa, la cual fue propuesta por Cohen#sub([@cohenWeightedKappa]) que penaliza el descuento de forma proporcional a la distancia entre las clases implicadas, es decir, confundir Bajo con Alto, por ejemplo, penalizará más que si se confunde Bajo por Medio, indicando así, de forma cualitativa, que el primer error es mucho más grave que el segundo.
+A $k = 1$ indicates perfect agreement, while a $k = 0$ indicates that the agreement is worse than one chosen at random. In this thesis, since classes have a natural order (Low, Medium, and High) and are not mere nominal labels with no apparent relationship to one another, it turns out to be more useful and informative to use the weighted variant of the Kappa Coefficient, proposed by Cohen#sub([@cohenWeightedKappa]), which penalizes the discount proportionally to the distance between the classes involved, that is, confusing Low with High, for example, will be penalized more heavily than confusing Low with Medium, thus qualitatively indicating that the first error is much more serious than the second.
 
 $ kappa_w = 1 - frac(sum_(i,j) w_(i,j) O_(i,j), sum_(i,j) w_(i,j) E_(i,j)) $
 
-donde:
-- *$O_("ij")$* es la matriz de acuerdo observado entre la clase real $i$ y la predicha $j$.
-- *$E_("ij")$* es la matriz de acuerdo esperado por azar entre la clase real $i$ y la predicha $j$.
-- *$w_("ij")$* son los pesos de penalización, en su variante lineal, de forma que la diagonal principal $(i = j)$ no penaliza y la penalización crece linealmente con la distancia ordinal entre clases.
-El Kappa ponderado ofrece una lectura más adecuada al carácter ordinal de la discretización que la exactitud simple, es decir, dos modelos pueden presentar la misma exactitud, pero pueden presentar coeficientes de Kappa ponderados distintos, dependiendo de cómo se concentren los errores.
+where:
+- *$O_("ij")$* is the observed agreement matrix between the real class $i$ and the predicted class $j$.
+- *$E_("ij")$* is the chance-expected agreement matrix between the real class $i$ and the predicted class $j$.
+- *$w_("ij")$* are the penalty weights, in their linear variant, such that the main diagonal $(i = j)$ does not penalize and the penalty grows linearly with the ordinal distance between classes.
+Weighted Kappa offers a reading more suited to the ordinal nature of the discretization than simple accuracy, that is, two models may present the same accuracy but present different weighted Kappa coefficients, depending on how the errors are concentrated.
 
-==== Matrices de confusión <matrices-de-confusion>
+==== Confusion matrices <matrices-de-confusion>
 
-La matriz de confusión#sub([@scikitLearn]) no es en sí una métrica escalar, sino una tabla de contingencia que desglosa, para cada combinación de clase real y clase predicha, el número de muestras correspondiente. A diferencia de la exactitud, el F1 o el Kappa, que resumen el rendimiento del clasificador derivado en un único número, la matriz de confusión permite identificar el patrón de los errores, es decir, permite ver de forma gráfica las tendencias de confusión que puede presentar un modelo.
+The confusion matrix#sub([@scikitLearn]) is not, in itself, a scalar metric, but rather a contingency table that breaks down, for each combination of real class and predicted class, the corresponding number of samples. Unlike accuracy, F1, or Kappa, which summarize the classifier's performance derived into a single number, the confusion matrix allows the pattern of errors to be identified, that is, it allows a graphic view of the confusion trends a model may present.
 
-Normalizada por filas, la matriz de confusión se puede leer directamente como una tasa de aciertos y de tipos de error por clase, lo que facilita la comparación entre _targets_ con distinto número de muestras y entre modelos con distinta exactitud global.
+Normalized by rows, the confusion matrix can be read directly as a rate of hits and types of error per class, which facilitates comparison between _targets_ with different numbers of samples and between models with different overall accuracy.
 
-// 5.5.- Arquitectura empleadda
+// 5.5.- Architecture used
 
   #colbreak()
 
-== Arquitectura general <arquitectura>
-Para proporcionar una respuesta a los objetivos planteados y permitir la predicción de la biodiversidad del suelo a partir de variables ambientales, se ha diseñado una arquitectura de software basada en un flujo de datos modular y desacoplado, permitiendo de esta forma que cualquier cambio en alguna de las capas no provoque tener que realizar cambios en el resto de las capas.
+== General architecture <arquitectura>
+To provide an answer to the stated objectives and enable the prediction of soil biodiversity from environmental variables, a software architecture has been designed based on a modular and decoupled data flow, thereby allowing any change in one of the layers to not require making changes to the rest of the layers.
 
-El uso de este enfoque garantiza la reproducibilidad del sistema ante la posibilidad de incluir nuevas fuentes de datos o nuevos algoritmos de aprendizaje automático.
+The use of this approach guarantees the system's reproducibility in the face of the possibility of including new data sources or new machine learning algorithms.
 
-La arquitectura explicada previamente se compone de cuatro capas, las cuales transforman los datos brutos en uno o varios modelos predictivos para su futura evaluación y comprobación. Dicha estructura de capas se puede ver en el diagrama de la #ref(<fig-2>).
+The architecture explained previously is made up of four layers, which transform the raw data into one or several predictive models for their future evaluation and verification. This layer structure can be seen in the diagram in #ref(<fig-2>).
 
 #figure(
   image("../diagramas/arquitectura.png"), 
-  caption:[Arquitectura de software del proyecto.],
+  caption:[Software architecture of the project.],
   kind: auto
 )<fig-2>
 
   #colbreak()
 
-=== Capa de ingesta de datos <capa-ingesta>
+=== Data ingestion layer <capa-ingesta>
 
-Esta capa se encarga de la adquisición de datos con las diferentes APIs a emplear, así como de cargar los diferentes archivos de los _datasets_ almacenados en el propio dispositivo. 
+This layer is responsible for acquiring data through the different APIs to be used, as well as loading the different _dataset_ files stored on the device itself.
 
-La adquisición de datos se realiza en dos fases, las cuales están basadas en el origen de los datos que se van a recolectar:
-+ *Ingesta de datos locales:*
+Data acquisition is carried out in two phases, based on the origin of the data to be collected:
++ *Local data ingestion:*
 
-  Se hace la lectura de los datos locales recolectados por el grupo europeo SOB4ES, como otras fuentes de datos europeas almacenados en local, los cuales contienen las capas _raster_ de la ESDAC, CORINE Land Cover, entre otras fuentes de datos que nos proporcionan información fisicoquímica de las zonas en las que se hicieron las diferentes pruebas.
+  Local data collected by the European SOB4ES group are read, as are other European data sources stored locally, which contain the raster layers from ESDAC, CORINE Land Cover, among other data sources that provide us with physicochemical information about the areas where the different tests were carried out.
 
-+ *Ingesta de datos remotos (APIs):*
-  - Se implementa mediante el uso de APIs para obtener otros datos no recogidos dentro de los datos locales como, por ejemplo, datos climáticos y otros datos de interés como la inclinación del terreno.
-  - Para ello se hacen uso de los siguientes servicios:
-    + *Google Earth Engine (GEE)#sub([@googleEarthEngine]):* A través del módulo earthengine-api de Python, para la extracción automatizada de datos como las imágenes satelitales de Sentinel-2 usadas para el cálculo de índices de vegetación y medias de temperatura y humedad.
-    + *Copernicus Climate Data Store (CDS)#sub([@copernicusHomepage, @soilMicrobiomePrediction]):* Mediante el módulo cdsapi de Python para la descarga de datos de reanálisis climático, en los que se incluyen datos sobre las precipitaciones mensuales acumuladas.
-    + *Copernicus DEM (vía AWS)#sub([@copernicusDEM]):* Descarga del DEM (_Digital Elevation Model_), empleado para la obtención de altitudes, pendientes y orientaciones del terreno.
-Además de las fases de la adquisición de datos, destacamos las siguientes bibliotecas empleadas para ello:
-- *pandas#sub([@pandas]):* Librería empleada para la manipulación e ingeniería de datos tabulares. Permite la lectura y la escritura de archivos .csv y .xlsx (Excel). También puede gestionar uniones, filtrados y operaciones vectorizadas sobre múltiples filas de forma no muy compleja y eficaz.
-- *earthengine-api#sub([@googleEarthEngine]):* Librería de desarrollo oficial de Google que permite la conexión remota, la autenticación y la orquestación de _scripts_ de procesamiento geoespacial sobre la API de Google Earth Engine.
-- *cdsapi#sub([@copernicusHomepage]):* Librería que habilita un enlace directo y oficial a la API de CDS, para el envío de solicitudes de extracción de datos parametrizadas y para la descarga automática de los datos meteorológicos solicitados.
++ *Remote data ingestion (APIs):*
+  - It is implemented through the use of APIs to obtain other data not collected within the local data, such as, for example, climate data and other data of interest such as terrain slope.
+  - For this, the following services are used:
+    + *Google Earth Engine (GEE)#sub([@googleEarthEngine]):* Through Python's earthengine-api module, for the automated extraction of data such as Sentinel-2 satellite images used to calculate vegetation indices and temperature and humidity averages.
+    + *Copernicus Climate Data Store (CDS)#sub([@copernicusHomepage, @soilMicrobiomePrediction]):* Through Python's cdsapi module for downloading climate reanalysis data, which includes accumulated monthly precipitation data.
+    + *Copernicus DEM (via AWS)#sub([@copernicusDEM]):* Download of the DEM (_Digital Elevation Model_), used to obtain elevations, slopes, and terrain orientations.
+In addition to the phases of data acquisition, we highlight the following libraries used for it:
+- *pandas#sub([@pandas]):* Library used for the manipulation and engineering of tabular data. Allows the reading and writing of .csv and .xlsx (Excel) files. It can also handle joins, filtering, and vectorized operations over multiple rows without much complexity, and efficiently.
+- *earthengine-api#sub([@googleEarthEngine]):* Google's official development library that enables the remote connection, authentication, and orchestration of geospatial processing _scripts_ on the Google Earth Engine API.
+- *cdsapi#sub([@copernicusHomepage]):* Library that enables direct and official access to the CDS API, for sending parameterized data extraction requests and for automatic downloading of requested meteorological data.
 
-Al final de todo el procesamiento de esta capa se crea un archivo requirements.txt cuyo objetivo es almacenar todas las dependencias de Python para que lo realizado pueda ser reproducido en nuevos entornos.
+At the end of all the processing of this layer, a requirements.txt file is created whose purpose is to store all Python dependencies so that what has been done can be reproduced in new environments.
 
 #rect[
-  *Nota:* A la hora de realizar la ingesta de datos remotos, tomamos como referencia las coordenadas obtenidas a través de la ingesta de datos locales. Esto permite la obtención de los datos necesarios de forma eficiente y evitar obtener datos innecesarios o crear muchos más datos faltantes.
+  *Note:* When carrying out remote data ingestion, we take as a reference the coordinates obtained through local data ingestion. This allows for the efficient retrieval of the necessary data and avoids obtaining unnecessary data or creating many more missing data points.
 ]
   
 #colbreak()
 
-=== Capa de procesamiento de datos <capa-procesamiento>
+=== Data processing layer <capa-procesamiento>
 
-Esta capa tiene como objetivo unificar las diferentes fuentes de datos bajo un marco de coordenadas común y resolver las diferentes discrepancias entre los datos, estandarizándolos y armonizándolos para poder emplearlos en futuras capas.
+This layer aims to unify the different data sources under a common coordinate framework and resolve the different discrepancies between the data, standardizing and harmonizing them so they can be used in future layers.
 
-Este proceso se hace dividiéndolo en tres subprocesos o fases:
-+ *Procesado de datos de ficheros:* En este subproceso nos centramos en los datos que se tienen ya tanto del proyecto SOB4ES, como de otros _datasets_ ya existentes, tanto a nivel UVIGO, como a nivel europeo.
+This process is done by dividing it into three subprocesses or phases:
++ *File data processing:* In this subprocess we focus on the data already available both from the SOB4ES project and from other already-existing _datasets_, both at the UVIGO level and at the European level.
 
-  Este procesamiento de datos da como resultado varios elementos, que serán utilizados en el tercer subproceso. Dichos elementos son los siguientes:
+  This data processing results in several elements, which will be used in the third subprocess. These elements are the following:
   + *Datasets:*
-      - *model_ready.csv:* _Dataset_ optimizado ya para su uso e introducción en los diferentes modelos que se desarrollen a futuro.
-      - *clean.csv:* _Dataset_ intermedio con todos los datos limpios, empleado en las siguientes fases del procesamiento de datos como referencia y para la armonización de sus datos con los datos obtenidos por consultas remotas a bases de datos en la red.
-      - *imputation_flags.csv:* _Dataset_ que contiene únicamente flags que indican en qué celdas faltan datos de cada tipo de dato introducido en clean.csv.
-  + *scaler.pkl:* Archivo pickle que guarda la media y la desviación estándar calculadas en la preparación de los datos y usadas para la normalización de cualquier otro dato nuevo de forma idéntica a como se normalizaron los datos originales.
-  + *label_encoders.pkl:* Archivo pickle que guarda el mapeo de categorías a números aprendido durante la preparación de datos, para codificar de la misma forma cualquier otro dato nuevo.
-+ *Procesado de datos de consultas remotas a bases de datos:* En este subproceso nos centramos en los datos obtenidos a partir de la realización de solicitudes en remoto para obtener _datasets_ o datos provenientes de los diferentes servicios web que se emplean dentro de este trabajo.\ 
-  Como consecuencia, este procesamiento de datos da como resultado un segundo _dataset_ y un scaler.pkl intermedios con todos los datos relevantes obtenidos de _datasets_ online, que será usado en el tercer subproceso.
-+ *Combinación y armonización de ambas fuentes:* En este último subproceso, hacemos uso de los _datasets_ intermedios comentados previamente para combinarlos y armonizar sus datos.\
-  Como resultado de este último subproceso, obtendremos un _dataset_ final con todos los datos preparados para ser usados en los diferentes modelos que se desarrollen en la siguiente capa.
-Además de los subprocesos, a lo largo de procesamiento de esta datos se hace uso de las siguientes bibliotecas:
-- *pandas#sub([@pandas]):* #link(<capa-ingesta>)[Véase el punto anterior].
-- *numpy#sub([@numpy]):* Librería especializada en computación numérica que es generalmente empleada para el manejo de datos numéricos complejos, así como para dar soporte matemático a otras bibliotecas como pandas.
-- *rasterio#sub([@rasterio]):* Herramienta geoespacial destinada a la lectura de archivos matriciales con formato GeoTIFF, procedentes de las diferentes fuentes de datos europeas. También sirven para la realización de consultas directamente a las URLs correspondientes al DEM de Copernicus.
-- *xarray#sub([@xarrayDocs]):* Librería diseñada para la manipulación de conjuntos de datos multidimensionales, los cuales se encuentran distribuidos en múltiples archivos .nc (NetCDF).
-- *dbfread#sub([@dbfread]):* Librería ligera de bajo nivel capaz de leer de forma nativa y eficiente archivos con formato `.dbf`, facilitando la extracción de la información tabular contenida en ciertos conjuntos de datos vectoriales del catálogo europeo.
-- *netCDF4#sub([@netcdf4]):* Librería que permite la lectura, escritura y manipulación de archivos con formatos netCDF y HDF5.
+      - *model_ready.csv:* Optimized _dataset_ already ready for use and input into the different models to be developed in the future.
+      - *clean.csv:* Intermediate _dataset_ with all the clean data, used in the following phases of data processing as a reference and for harmonizing its data with the data obtained from remote queries to online databases.
+      - *imputation_flags.csv:* _Dataset_ that contains only flags indicating in which cells data is missing for each type of data entered in clean.csv.
+  + *scaler.pkl:* Pickle file that stores the mean and standard deviation calculated during data preparation and used for normalizing any other new data identically to how the original data was normalized.
+  + *label_encoders.pkl:* Pickle file that stores the category-to-number mapping learned during data preparation, in order to encode any other new data in the same way.
++ *Processing of data from remote database queries:* In this subprocess we focus on the data obtained from making remote requests in order to obtain _datasets_ or data from the different web services used within this thesis.\ 
+  As a result, this data processing produces a second intermediate _dataset_ and an intermediate scaler.pkl with all the relevant data obtained from online _datasets_, which will be used in the third subprocess.
++ *Combination and harmonization of both sources:* In this final subprocess, we use the intermediate _datasets_ previously discussed to combine them and harmonize their data.\
+  As a result of this last subprocess, we will obtain a final _dataset_ with all the data prepared for use in the different models to be developed in the next layer.
+In addition to the subprocesses, throughout the processing of this data, the following libraries are used:
+- *pandas#sub([@pandas]):* #link(<capa-ingesta>)[See the previous point].
+- *numpy#sub([@numpy]):* Library specialized in numerical computation, generally used for handling complex numerical data, as well as providing mathematical support to other libraries such as pandas.
+- *rasterio#sub([@rasterio]):* Geospatial tool aimed at reading matrix files in GeoTIFF format, coming from the different European data sources. Also used for making direct queries against the URLs corresponding to the Copernicus DEM.
+- *xarray#sub([@xarrayDocs]):* Library designed for handling multidimensional datasets, which are distributed across multiple .nc (NetCDF) files.
+- *dbfread#sub([@dbfread]):* Lightweight, low-level library capable of natively and efficiently reading files in `.dbf` format, facilitating the extraction of tabular information contained in certain vector datasets from the European catalog.
+- *netCDF4#sub([@netcdf4]):* Library that allows reading, writing, and manipulating files in netCDF and HDF5 formats.
 
 #colbreak()
 
-=== Capa de modelado predictivo <capa-modelado>
+=== Predictive modeling layer <capa-modelado>
 
-El objetivo principal de esta capa es el desarrollo de los diferentes modelos predictivos como también la preparación de los sets de aprendizaje y pruebas y su consecuente entrenamiento.
+The main objective of this layer is the development of the different predictive models as well as the preparation of the training and test sets and their corresponding training.
 
-Antes de comenzar a trabajar en esta capa es recomendable tener el _dataset_ con los datos finales preparado y armonizado para que el proceso pueda, de esta forma, ser mucho más lineal y sencillo de seguir. 
+Before starting to work on this layer, it is advisable to have the final, prepared, and harmonized _dataset_ ready so that the process can, in this way, be much more linear and easier to follow.
 
-Esta capa y la siguiente, van a estar comunicadas entre sí debido a que el _feedback_ que se reciba de la *Capa de evaluación de modelos* va a ser usado para mejorar los modelos que se desarrollen en esta capa. De esta forma se pueden obtener múltiples modelos predictivos de mayor calidad, el cual es el quinto sub objetivo de este trabajo de fin de grado.
+This layer and the next one will be connected to each other because the _feedback_ received from the *Model evaluation layer* will be used to improve the models developed in this layer. In this way, multiple higher-quality predictive models can be obtained, which is the fifth sub-objective of this thesis.
 
-De la misma forma que las capas anteriores, esta capa va a estar dividida en varias fases o subprocesos:
-+ *Fase de partición de datos:* Esta fase consiste en coger el _dataset_ final con los datos ya normalizados y armonizarlos y dividirlos en tres sets de menor tamaño para emplearlos cada uno para una de las siguientes funciones#sub([@setsEntrenamiento1, @setsEntrenamiento2]).
+Like the previous layers, this layer will be divided into several phases or subprocesses:
++ *Data partitioning phase:* This phase consists of taking the final _dataset_ with the already normalized data and harmonizing and dividing them into three smaller sets, each to be used for one of the following functions#sub([@setsEntrenamiento1, @setsEntrenamiento2]).
   
-  + *Set de Entrenamiento:* Conjunto inicial, el cual será empleado para que los modelos que se desarrollen aprendan los patrones que haya ocultos entre los datos mediante el ajuste de los parámetros de los modelos.
+  + *Training set:* Initial set, which will be used so that the developed models learn the patterns hidden among the data through the adjustment of the models' parameters.
   
-  + *Set de Validación:* Conjunto usado para el ajuste de los hiperparámetros de los modelos y seleccionar cuáles funcionan mejor de forma objetiva sin contaminar en proceso. En esta parte también se hará uso del _feedback_ obtenido de la #link(<capa-evaluacion>)[*Capa de evaluación de modelos*].
+  + *Validation set:* Set used to adjust the models' hyperparameters and to objectively select which ones work best without contaminating the process. This part will also use the _feedback_ obtained from the #link(<capa-evaluacion>)[*Model evaluation layer*].
   
-  + *Set de Evaluación:* Conjunto de datos no incluídos en ninguno de los sets mencionados previamente, se usa para estimar la eficacia del modelo en condiciones reales y con datos con los cuales nunca ha trabajo.
-  La división de los datos se ha hecho teniendo en cuenta el origen de las muestras tomadas y a partir de la realización de esta fase obtenemos los _datasets_ indicados en la #ref(<tab-4>):
+  + *Evaluation set:* Dataset not included in either of the previously mentioned sets, used to estimate the model's effectiveness under real conditions and with data it has never worked with.
+  The data split was made taking into account the origin of the collected samples, and from carrying out this phase we obtain the _datasets_ indicated in #ref(<tab-4>):
 
   #figure(
     align(center)[
@@ -875,7 +875,7 @@ De la misma forma que las capas anteriores, esta capa va a estar dividida en var
           align: (center,center,center),
           fill: (col, row) => if row == 0 or col == 0 { rgb("d6e3da") },  
       table.header(
-        table.cell(align: center)[*Nombre CSV*], [*Porcentaje de datos*], [*Nº de entradas*]),  
+        table.cell(align: center)[*CSV Name*], [*Percentage of data*], [*Number of entries*]),  
       table.cell(align: center)[*train.csv*], 
         table.cell(align: center)[70%],
         table.cell(align: center)[299], 
@@ -886,30 +886,30 @@ De la misma forma que las capas anteriores, esta capa va a estar dividida en var
         table.cell(align: center)[15%],
         table.cell(align: center)[65], 
       )],
-      caption: [Tabla de los _datasets_ resultantes de la fase 1.],
+      caption: [Table of the _datasets_ resulting from phase 1.],
       kind: table,
   )<tab-4>
 
-+ *Fase de investigación de posibles modelos predictivos:* El objetivo de esta fase es tener una lista de modelos predictivos que se puedan desarrollar y emplear teniendo en cuenta los requisitos de este trabajo, como también condicionantes como el formato de datos y el número de estos mismos.
++ *Predictive model research phase:* The objective of this phase is to have a list of predictive models that can be developed and used, taking into account the requirements of this thesis, as well as conditioning factors such as data format and their number.
 
-  También en esta fase, además del listado de modelos predictivos a desarrollar, se elaborará un listado de parámetros a utilizar como variables para que el modelo tenga ya cierta calidad a la hora de hacer el primer aprendizaje y evaluación.
+  Also in this phase, in addition to the list of predictive models to be developed, a list of parameters to use as variables will be prepared so that the model already has a certain level of quality when performing its first training and evaluation.
 
-+ *Fase de configuración del entorno:* El objetivo de esta fase es tener el entorno con las bibliotecas y todos los componentes necesarios para poder ejecutar sin problemas los diferentes modelos que se desarrollen a lo largo de la siguiente fase.
++ *Environment configuration phase:* The objective of this phase is to have the environment with the libraries and all the necessary components to be able to run the different models developed throughout the following phase without any issues.
 
-  El resultado de esta fase es una versión actualizada del archivo requirements.txt con todas las bibliotecas empleadas en esta capa.
+  The result of this phase is an updated version of the requirements.txt file with all the libraries used in this layer.
   
   #colbreak()
 
-+ *Fase de desarrollo de modelos:* El objetivo de esta fase es disponer una cantidad reducida inicial de modelos desarrollados y contenidos dentro de múltiples Jupyter Notebooks. De este modo, los procesos de pueden efectuar dentro de un entorno cerrado y seguro.
++ *Model development phase:* The objective of this phase is to have an initial reduced quantity of models developed and contained within multiple Jupyter Notebooks. In this way, the processes can be carried out within a closed and secure environment.
 
-  El resultado de esta fase son múltiples _notebooks_ con cada uno de los modelos desarrollados para su futuro entrenamiento.
+  The result of this phase is multiple _notebooks_, each with a developed model, ready for their future training.
 
-+ *Fase de entrenamiento de los modelos:* El objetivo de esta fase es, una vez creados los diferentes modelos a emplear, ejecutarlos uno a uno y entrenarlos para posteriormente evaluarlos y realizar las correcciones correspondientes.
++ *Model training phase:* The objective of this phase is, once the different models to be used have been created, to run them one by one and train them so that they can subsequently be evaluated and the corresponding corrections made.
 
-  Los resultados de la fase son múltiples archivos *.pkl* con todos los modelos entrenados para su futuro uso.
+  The results of the phase are multiple *.pkl* files with all the trained models, ready for their future use.
 
-A lo largo del desarrollo de esta capa, se hace uso de las siguientes bibliotecas:
-- *sklearn/scikit-learn#sub([@scikitLearn]):* Librería principalmente creada para _Machine Learning_ y para análisis de datos. Dentro de la propia librería hacemos uso de las funciones/submódulos que se muestran en la #ref(<tab-5>):
+Throughout the development of this layer, the following libraries are used:
+- *sklearn/scikit-learn#sub([@scikitLearn]):* Library primarily created for _Machine Learning_ and data analysis. Within the library itself we use the functions/submodules shown in #ref(<tab-5>):
 
   #figure(
     align(center)[
@@ -918,37 +918,37 @@ A lo largo del desarrollo de esta capa, se hace uso de las siguientes biblioteca
         align: (horizon),
         fill: (col, row) => if row == 0 or col == 0 { rgb("d6e3da") },  
       table.header(
-        table.cell(align: center)[*Submódulo*], [*Descripción*]),  
+        table.cell(align: center)[*Submodule*], [*Description*]),  
       table.cell(align: center)[*linear_model._Ridge_*], 
-        table.cell(align: left)[Implementa la regresión lineal con regularización L2, siendo este el algoritmo base para_ Ridge_ Regression.],
+        table.cell(align: left)[Implements linear regression with L2 regularization, this being the base algorithm for _Ridge_ Regression.],
       table.cell(align: center)[*ensemble.RandomForest*], 
-        table.cell(align: left)[Implementación del algoritmo de _Random Forest_ para regresión.],
+        table.cell(align: left)[Implementation of the _Random Forest_ algorithm for regression.],
       table.cell(align: center)[*multioutput.\ RegressorChain*], 
-        table.cell(align: left)[Permite envolver un modelo base (en nuestro caso _Random Forest_) para, durante el entrenamiento, replicar el modelo base una vez por cada _target_. De esta forma se pueden encadenar las predicciones de los _targets_ anteriores como entrada adicional para poder predecir los siguientes valores.],
+        table.cell(align: left)[Allows wrapping a base model (in our case _Random Forest_) so that, during training, the base model is replicated once for each _target_. This allows the predictions of previous _targets_ to be chained as additional input for predicting the following values.],
       table.cell(align: center)[*model_selection.\ RandomizedSearchCV*], 
-        table.cell(align: left)[Realiza la búsqueda de hiperparámetros, probando todas las posibles combinaciones del grid de parámetros establecido por el usuario/desarrollador. Se escoge el mejor set de hiperparámetros haciendo uso de la validación cruzada (CV).],
+        table.cell(align: left)[Performs hyperparameter search, testing all possible combinations of the parameter grid set by the user/developer. The best set of hyperparameters is chosen using cross-validation (CV).],
       table.cell(align: center)[*model_selection.\ cross_validate*], 
-        table.cell(align: left)[Ejecuta la validación cruzada repetida para medir la robustez del modelo y poder detectar sobreajustes.],
+        table.cell(align: left)[Runs repeated cross-validation to measure the model's robustness and detect overfitting.],
       table.cell(align: center)[*model_selection.\ RepeatKFold*], 
-        table.cell(align: left)[Permite aplicar la estrategia de partición en pliegues para la validación, obteniendo así lo siguiente:\
-          *_$ x "pliegues" times y "repeticiones" = "xy" "evaluaciones" $_*
+        table.cell(align: left)[Allows applying the fold-partitioning strategy for validation, thereby obtaining the following:\
+          *_$ x "folds" times y "repetitions" = "xy" "evaluations" $_*
       ],
       table.cell(align: center)[*model_selection.KFold*], 
-        table.cell(align: left)[Variante simple de *RepeatKFold*.],
+        table.cell(align: left)[Simple variant of *RepeatKFold*.],
       )],
-      caption: [Tabla de submódulos empleados de la librería scikit-learn.],
+      caption: [Table of scikit-learn submodules used.],
       kind: table,
   )<tab-5>
 
-- *XGBoost#sub([@xgboostDocs, @xgboostIBM]):* Librería que implementa algoritmos de ML bajo el _framework_ de _Gradient Boosting_. Su aprendizaje se basa en árboles de decisión potenciados por el _framework_ mencionado previamente.\
-  Además de hacer uso de la propia librería destacamos el siguiente submódulo o función:
+- *XGBoost#sub([@xgboostDocs, @xgboostIBM]):* Library implementing ML algorithms under the _Gradient Boosting_ framework. Its learning is based on decision trees boosted by the aforementioned framework.\
+  In addition to using the library itself, we highlight the following submodule or function:
   
-  - *XGBRegressor:* Implementa el algoritmo de _gradient boosting_ sobre los árboles de decisión. Además, de que permite trabajar con múltiples salidas haciendo uso del argumento `multi_strategy=multi_output_tree`.
+  - *XGBRegressor:* Implements the _gradient boosting_ algorithm on decision trees. It also allows working with multiple outputs using the `multi_strategy=multi_output_tree` argument.
   #colbreak()
 
-- *PyTorch#sub([@pytorchDocs]):* Librería que se emplea principalmente para actividades de ML, y para la creación de redes neuronales. Actualmente es una de las más empleadas dentro del entorno académico e investigador.
+- *PyTorch#sub([@pytorchDocs]):* Library mainly used for ML activities and for creating neural networks. It is currently one of the most widely used in academic and research settings.
 
-  De esta librería destacamos los siguientes elementos en la #ref(<tab-6>):
+  From this library we highlight the following elements in #ref(<tab-6>):
 
   #figure(
     align(center)[
@@ -957,64 +957,64 @@ A lo largo del desarrollo de esta capa, se hace uso de las siguientes biblioteca
         align: (center,center),
         fill: (col, row) => if row == 0 or col == 0 { rgb("d6e3da") },  
       table.header(
-        table.cell(align: center)[*Submódulo/Módulo*], [*Descripción*]),  
+        table.cell(align: center)[*Submodule/Module*], [*Description*]),  
       table.cell(align: center)[*torch*], 
-        table.cell(align: left)[Librería principal de PyTorch, proporcionando los tensores, el cálculo de gradientes (autograd) y el optimizador Adam usado para entrenar a las redes neuronales.],
+        table.cell(align: left)[PyTorch's main library, providing tensors, gradient computation (autograd), and the Adam optimizer used to train the neural networks.],
       table.cell(align: center)[*torch.nn*], 
-        table.cell(align: left)[Módulo de torch encargado de la definición y construcción de redes neuronales. En términos de definición se pueden definir las capas, el modo de activación, la regularización y la función de pérdida, entre otros elementos.],
+        table.cell(align: left)[torch module responsible for defining and building neural networks. In terms of definition, layers, activation mode, regularization, and the loss function can be defined, among other elements.],
       table.cell(align: center)[*torch.utils.data.\ DataLoader*], 
-        table.cell(align: left, rowspan: 2)[Se encargan de gestionar la división del conjunto de entrenamiento en lotes de trabajo (_batches_) y su iteración aleatoria durante cada período de entrenamiento.],
+        table.cell(align: left, rowspan: 2)[Responsible for managing the division of the training set into work batches (_batches_) and their random iteration during each training epoch.],
       table.cell(align: center)[*torch.utils.data.\ TensorDataset*], 
       )],
-      caption: [Tabla de submódulos empleados de la librería PyTorch.],
+      caption: [Table of PyTorch submodules used.],
       kind: table,
   )<tab-6>
 
-- *joblib#sub([@joblib]):* Librería que permite la serialización de las funciones como también la computación paralela. Esto es de gran utilidad a la hora de entrenar y trabajar con los diferentes modelos, especialmente para manejar la concurrencia y la persistencia de los modelos creados haciendo uso de scikit-learn y XGBoost.
+- *joblib#sub([@joblib]):* Library that allows serializing functions as well as parallel computing. This is very useful when training and working with the different models, especially for handling concurrency and the persistence of the models created using scikit-learn and XGBoost.
 
 #colbreak()
 
-=== Capa de evaluación de modelos <capa-evaluacion>
+=== Model evaluation layer <capa-evaluacion>
 
-El objetivo principal de esta capa final es evaluar los diferentes modelos desarrollados en la #link(<capa-modelado>)[*Capa de modelado predictivo*] y a partir de las evaluaciones realizadas, hacer las siguientes acciones:
+The main objective of this final layer is to evaluate the different models developed in the #link(<capa-modelado>)[*Predictive modeling layer*] and, based on the evaluations carried out, to take the following actions:
 
-+ Escoger los modelos que presentan una mayor utilidad y funcionalidad para el proyecto.
++ Choose the models that present the greatest usefulness and functionality for the project.
 
-+ Mejorar los modelos escogidos en múltiples iteraciones.
++ Improve the chosen models over multiple iterations.
 
-Una vez más, de forma similar a las capas anteriores, esta capa se divide en las siguientes fases:
+Once again, similarly to the previous layers, this layer is divided into the following phases:
 
-+ *Fase de validación individual:* Durante el desarrollo de los modelos, en cada _notebook_ se han integrado varias celdas que tienen como objetivo realizar la validación cruzada para cada modelo antes de generar todos los modelos resultantes.
++ *Individual validation phase:* During model development, several cells have been integrated into each _notebook_ aimed at performing cross-validation for each model before generating all the resulting models.
 
-  Esto se realiza para comprobar ya en la construcción de los modelos si los parámetros escogidos son los más efectivos o si estos, por otro lado, están provocando un sobreajuste en el modelo. También permite prevenir la fuga de datos originada por un entrenamiento deficiente o mal preparado.
+  This is done to check, already during model construction, whether the chosen parameters are the most effective ones, or whether they are, on the other hand, causing overfitting in the model. It also helps prevent data leakage caused by deficient or poorly prepared training.
 
-  De esta fase se obtienen datos que figuran en los _outputs_ de los _notebooks_ de cada uno de los modelos diseñados, además de los modelos resultantes que serán usados en la siguiente fase.
+  From this phase, data is obtained that appears in the _outputs_ of the _notebooks_ of each of the designed models, in addition to the resulting models that will be used in the next phase.
 
-+ *Fase de validación en conjunto de los modelos generados:* Para el correcto desarrollo de esta fase se van a crear dos _notebooks_ más que se van a encargar de realizar la evaluación y validación de los modelos con dos puntos de vista distintos, los cuales son:
++ *Joint validation phase of the generated models:* For the proper development of this phase, two additional _notebooks_ will be created, responsible for carrying out the evaluation and validation of the models from two different points of view, which are the following:
 
-  - *Punto de vista numérico:* En este _notebook_ nos centramos en cargar todos los modelos desarrollados y evaluar el rendimiento de cada uno de los modelos contra el _dataset_ creado para las pruebas.\
-    Dentro de este punto de vista nos centramos en las siguientes métricas, cuyas definiciones se pueden encontrar en #link(<metricas-de-evaluacion-y-validacion>)[*Métricas de evaluación y validación*]:
-    - *$R^2$ global.*
-    - *$R^2$ por _target_.*
+  - *Numerical point of view:* In this _notebook_ we focus on loading all the developed models and evaluating the performance of each of them against the _dataset_ created for testing.\
+    Within this point of view we focus on the following metrics, whose definitions can be found in #link(<metricas-de-evaluacion-y-validacion>)[*Evaluation and validation metrics*]:
+    - *Global $R^2$.*
+    - *$R^2$ per _target_.*
     - *RMSE.*
     - *MAE.*
-    A partir de la ejecución del _notebook_ se podrán ver los resultados de las pruebas tanto en las celdas de salida del _notebook_, como en los archivos de resultado que se exportan en la última fase de ejecución. Estos archivos contienen los resultados de la comparación entre modelos y el $R^2$ por cada _target_ de todos los modelos probados.
+    From running the _notebook_, the test results can be seen both in the _notebook_'s output cells and in the result files exported in the final execution phase. These files contain the results of the comparison between models and the $R^2$ for each _target_ of all models tested.
 
-  - *Punto de vista discreto:* Este _notebook_ sigue una metodología similar para la realización de pruebas a la del _notebook_ anterior, pero en este caso se realiza una clasificación para poder ver los resultados, no tanto como números, sino como aciertos y fallos.
+  - *Discrete point of view:* This _notebook_ follows a similar testing methodology to the previous _notebook_, but in this case a classification is carried out to view the results, not so much as numbers, but as hits and misses.
 
-    Dentro de este punto de vista nos podemos centrar en otras métricas, cuyas definiciones también se pueden encontrar en #link(<metricas-de-evaluacion-y-validacion>)[*Métricas de evaluación y validación*]:
-      - *Matrices de confusión.*
-      - *Kappa de Cohen.*
+    Within this point of view we can focus on other metrics, whose definitions can also be found in #link(<metricas-de-evaluacion-y-validacion>)[*Evaluation and validation metrics*]:
+      - *Confusion matrices.*
+      - *Cohen's Kappa.*
       - *F1.*
-+ *Análisis de resultados y aplicación de mejoras:* El objetivo principal de esta fase es analizar los resultados obtenidos en la fase anterior, en la primera vuelta escoger los modelos que presentan el mejor funcionamiento y, a partir de la segunda vuelta, aplicar mejoras para intentar aumentar el rendimiento.
++ *Results analysis and application of improvements:* The main objective of this phase is to analyze the results obtained in the previous phase, in the first round selecting the models with the best performance, and, starting from the second round, applying improvements in an attempt to increase performance.
   
-  Esta fase no requiere de desarrollo de código, consiste en ver los resultados obtenidos, analizarlos y mejorarlos en la medida de lo posible en base a las capacidades y limitaciones que se tienen.
+  This phase does not require code development; it consists of viewing the results obtained, analyzing them, and improving them as much as possible based on the capabilities and limitations available.
 
 #colbreak()  
 
-A lo largo del desarrollo de esta capa, se hace uso de las siguientes bibliotecas:
+Throughout the development of this layer, the following libraries are used:
 
-- *scikit-learn:* Véase definición anterior. Para esta capa hacemos uso de los siguientes submódulos de scikit-learn, los cuales se pueden ver en la #ref(<tab-7>):
+- *scikit-learn:* See previous definition. For this layer we use the following scikit-learn submodules, which can be seen in #ref(<tab-7>):
 
   #figure(
     align(center)[
@@ -1023,115 +1023,115 @@ A lo largo del desarrollo de esta capa, se hace uso de las siguientes biblioteca
         align: (horizon),      
         fill: (col, row) => if row == 0 or col == 0 { rgb("d6e3da") }, 
       table.header(
-        table.cell(align: center)[*Submódulo*], [*Descripción*]),  
+        table.cell(align: center)[*Submodule*], [*Description*]),  
       table.cell(align: center)[*metrics.r2_score*], 
-        table.cell(align: left)[Calcula el coeficiente de determinación $R^2$, la métrica principal para medir qué proporción de la varianza real consigue explicar el modelo.],
+        table.cell(align: left)[Calculates the coefficient of determination $R^2$, the main metric for measuring what proportion of the real variance the model manages to explain.],
       table.cell(align: center)[*metrics.\ mean_squared_error*], 
-        table.cell(align: left)[Calcula el error cuadrático medio, empleado para medir el error de predicción penalizando más de esa forma los errores grandes.],
+        table.cell(align: left)[Calculates the mean squared error, used to measure the prediction error, thereby penalizing large errors more heavily.],
       table.cell(align: center)[*metrics.\ mean_absolute_error*], 
-        table.cell(align: left)[Calcula el error absoluto medio (MAE).],
+        table.cell(align: left)[Calculates the mean absolute error (MAE).],
       table.cell(align: center)[*inspection.\ permutation_importance*], 
-        table.cell(align: left)[Mide la importancia de cada variable predictora mediante el barajeo de sus valores y observando en cuánto cae el rendimiento del modelo. Se emplea en los modelos que presentan compatibilidad son SHAP (modelos que no son de árbol) y también para complementar a SHAP.],
+        table.cell(align: left)[Measures the importance of each predictor variable by shuffling its values and observing how much the model's performance drops. It is used on models that are compatible with SHAP (non-tree-based models) and also to complement SHAP.],
       table.cell(align: center)[*base.BaseEstimator*], 
-        table.cell(align: left, rowspan: 2)[Clases empleadas para envolver un modelo creado con PyTorch en una interfaz compatible con scikit-learn. Es necesario para poder hacer uso de permutation_importance sobre redes neuronales, ya que por defecto son incompatibles.],
+        table.cell(align: left, rowspan: 2)[Classes used to wrap a model created with PyTorch in a scikit-learn-compatible interface. It is necessary in order to use permutation_importance on neural networks, since they are incompatible by default.],
       table.cell(align: center)[*base.RegressorMixin*], 
       )],
-      caption: [Tabla de submódulos empleados de la librería scikit-learn (para evaluación).],
+      caption: [Table of scikit-learn submodules used (for evaluation).],
       kind: table,
   )<tab-7>
 
-  También se hacen uso de los submódulos *RepeatedKFold* y *cross_validate*, los cuales ya se han explicado en la parte de bibliotecas empleadas de la #link(<capa-modelado>)[*Capa de modelado predictivo*].
+  The *RepeatedKFold* and *cross_validate* submodules are also used, which have already been explained in the part on libraries used in the #link(<capa-modelado>)[*Predictive modeling layer*].
 
 
-- *SHAP#sub([@shapDocs]):* Librería que calcula los valores de Shapley haciendo uso de TreeExplainer para determinar la contribución exacta de cada variable a cada predicción realizada. Esto nos permite ver de forma gráfica cómo funciona el modelo y también ver cuánto impacto tiene cada una de las variables en los diferentes _targets_ establecidos.
+- *SHAP#sub([@shapDocs]):* Library that computes Shapley values using TreeExplainer to determine the exact contribution of each variable to each prediction made. This allows us to see graphically how the model works and also see how much impact each of the variables has on the different established _targets_.
 
-- *matplotlib#sub([@matplotlib]):* Librería creada para la generación de visualizaciones de diferentes tipos en Python, permitiendo mostrar datos de forma gráfica y crear ilustraciones complejas de forma intuitiva y sencilla. También funciona como motor subyacente para otras bibliotecas como shap y seaborn.
+- *matplotlib#sub([@matplotlib]):* Library created for generating visualizations of different types in Python, allowing data to be shown graphically and enabling the creation of complex illustrations intuitively and simply. It also serves as the underlying engine for other libraries such as shap and seaborn.
 
-- *seaborn#sub([@seabornDocs, @waskomSeaborn]):* Librería basada en matplotlib, que permite la creación de gráficas de datos con una interfaz de mayor nivel en comparación con matplotlib. Está integrada de forma más cercana con otras bibliotecas empleadas en este trabajo, como pandas.
+- *seaborn#sub([@seabornDocs, @waskomSeaborn]):* Library based on matplotlib, which allows the creation of data charts with a higher-level interface compared to matplotlib. It is more closely integrated with other libraries used in this thesis, such as pandas.
 
 #colbreak()
 
-== Herramientas empleadas <herramientas>
+== Tools used <herramientas>
 
-En esta sección se justifican las herramientas, servicios y programas de terceros empleados a lo largo de este trabajo. Parte de estos elementos se encuentran mencionados en #link(<arquitectura>)[*Arquitectura general*], vista ya anteriormente, donde se describió cómo se integran dentro del flujo de datos.
+This section justifies the third-party tools, services, and programs used throughout this thesis. Some of these elements are mentioned in #link(<arquitectura>)[*General architecture*], already seen previously, where it was described how they are integrated into the data flow.
 
-Aquí se explica, para cada uno, por qué se ha elegido frente a las alternativas disponibles.
+Here it is explained, for each one, why it was chosen over the available alternatives.
 
-=== Lenguaje de programación, control de versiones y bibliotecas <lenguaje-de-programacion-control-de-versiones-y-librerias>
+=== Programming language, version control, and libraries <lenguaje-de-programacion-control-de-versiones-y-librerias>
 
-*Lenguaje de programación:*
+*Programming language:*
 
-Como lenguaje principal de desarrollo de los modelos se ha empleado *Python*#sub([@pythonOrg]). Su elección se justifica por su amplia adopción dentro de los campos de la ciencia de datos y del aprendizaje automático, así como por la disponibilidad de un ecosistema maduro y consolidado de bibliotecas específicas y especializadas en estas tareas, lo que le ha permitido cubrir todas las necesidades del proyecto sin recurrir a herramientas externas al lenguaje.
+*Python*#sub([@pythonOrg]) has been used as the main development language for the models. Its choice is justified by its wide adoption within the fields of data science and machine learning, as well as by the availability of a mature and consolidated ecosystem of libraries specific and specialized in these tasks, which has allowed it to cover all the project's needs without resorting to tools external to the language.
 
-Dentro de este mismo lenguaje, el desarrollo de todos los modelos y los distintos _notebooks_ de pruebas se han realizado principalmente sobre *Jupyter Notebook*#sub([@projectJupyter]), dado que el formato encaja de forma natural con el flujo de trabajo experimental e iterativo descrito en #link(<resumen-de-la-solucion-propuesta>)[*Resumen de la solución propuesta*]. 
+Within this same language, the development of all the models and the different test _notebooks_ has been carried out mainly on *Jupyter Notebook*#sub([@projectJupyter]), given that the format fits naturally with the experimental and iterative workflow described in #link(<resumen-de-la-solucion-propuesta>)[*Summary of the proposed solution*]. 
   
-El entrenamiento, incluido el de los modelos que se benefician y pueden hacer uso de aceleración por GPU, se ha realizado en local, en un equipo con GPU dedicado facilitado por el tutor de este trabajo.
+Training, including that of the models that benefit from and can make use of GPU acceleration, was carried out locally, on a machine with a dedicated GPU provided by the supervisor of this thesis.
 
-*Control de versiones:*
+*Version control:*
 
-Para el control de versiones, como también el almacenamiento de todo el trabajo, se ha hecho uso de *Git#sub([@git])* y de *GitHub#sub([@github])*. Esta elección permite mantener un historial completo de cambios, poder trabajar de forma aislada en cada prueba mediante ramas independientes (véase #link(<dist-ramas-y-notebooks>)[*Anexo VI*]), y facilitar la trazabilidad entre el código y los resultados obtenidos en cada iteración del trabajo.
+For version control, as well as for storing all the work, *Git#sub([@git])* and *GitHub#sub([@github])* have been used. This choice allows maintaining a complete change history, being able to work in isolation on each test through independent branches (see #link(<dist-ramas-y-notebooks>)[*Appendix VI*]), and facilitating traceability between the code and the results obtained in each iteration of the work.
 
-Estas herramientas son de especial utilidad dado el enfoque exploratorio de este TFG, en el que distintas configuraciones de un mismo modelo se han probado en paralelo y pueden proporcionar resultados variados.
+These tools are especially useful given the exploratory approach of this thesis, in which different configurations of the same model have been tested in parallel and can provide varied results.
 
-*Bibliotecas:*
+*Libraries:*
 
-Todas las bibliotecas empleadas, junto a los correspondientes submódulos/funciones empleadas indican en la sección anterior, cada una de ellas dentro de la capa de arquitectura en la que se usara.
+All the libraries used, along with the corresponding submodules/functions used, are indicated in the previous section, each within the architecture layer in which it was used.
 
-=== Servicios de obtención de datos remotos <servicios-de-obtencion-de-datos-remotos>
+=== Remote data acquisition services <servicios-de-obtencion-de-datos-remotos>
 
-A pesar de existir una gran cantidad de fuentes de datos abiertas disponibles, se han escogido las siguientes por su mayor facilidad de integración con Python y por estar centradas a nivel europeo, coherente con el ámbito del proyecto SOB4ES:
-- *Google Earth Engine (GEE)#sub([@googleEarthEngine]):* Elegido como fuente de imágenes satelitales (Sentinel-2) frente a otras alternativas por los siguientes motivos:
+Despite there being a large number of available open data sources, the following were chosen for their greater ease of integration with Python and for being focused at the European level, consistent with the scope of the SOB4ES project:
+- *Google Earth Engine (GEE)#sub([@googleEarthEngine]):* Chosen as the source of satellite images (Sentinel-2) over other alternatives for the following reasons:
 
 
-  - Su acceso es gratuito para actividades de investigación y uso no comercial.
+  - Its access is free for research and non-commercial use activities.
 
-  - Presenta un catálogo de más de 900 _datasets_ públicos, entre ellos Sentinel-2 ya en formato Level-2A (reflectancia de superficie, con corrección atmosférica aplicada), listo para el análisis sin necesidad de descargar los archivos ni de realizar preprocesamiento en local.
+  - It presents a catalog of more than 900 public _datasets_, including Sentinel-2 already in Level-2A format (surface reflectance, with atmospheric correction applied), ready for analysis without needing to download the files or carry out local preprocessing.
 
-  - Tiene integración con la API oficial de Python a través de la librería earthengine-api, que permite ejecutar el procesamiento geoespacial directamente sobre la infraestructura de Google en vez de tener que hacerlo en local.
+  - It has integration with the official Python API through the earthengine-api library, which allows geospatial processing to be run directly on Google's infrastructure instead of having to do it locally.
   
   #colbreak()
 
-- *Copernicus Climate Data Store (CDS)#sub([@climateDataStore]):* Elegido como fuente de datos de reanálisis climático (ERA5) por los siguientes motivos:
+- *Copernicus Climate Data Store (CDS)#sub([@climateDataStore]):* Chosen as the source of climate reanalysis data (ERA5) for the following reasons:
 
-  - Su cobertura europea es consistente con el ámbito del proyecto SOB4ES.
+  - Its European coverage is consistent with the scope of the SOB4ES project.
 
-  - Dispone de un cliente oficial en Python mediante la librería cdsapi, que se configura con un _token_ de acceso personal y permite la automatización de las descargas directamente desde los _scripts_ de Python.
+  - It has an official Python client through the cdsapi library, which is configured with a personal access token and allows the automation of downloads directly from Python _scripts_.
 
-  - Es un servicio gratuito tras el registro en la plataforma y proporciona los datos en formatos estándar (NetCDF/GRIB), que cuentan con bibliotecas maduras para procesarlos con facilidad dentro de Python.
+  - It is a free service after registering on the platform and provides data in standard formats (NetCDF/GRIB), which have mature libraries for processing them easily within Python.
 
-- *Copernicus DEM#sub([@copernicusDEM]):* Elegido para la obtención del modelo de elevación digital por los siguientes motivos:  
+- *Copernicus DEM#sub([@copernicusDEM]):* Chosen for obtaining the digital elevation model for the following reasons:  
 
-  - Ofrece resolución de 30 metros a escala global (GLO-30), distribuida como _Cloud Optimized GeoTIFF_ y disponible de forma gratuita al público general.
+  - It offers 30-meter resolution at global scale (GLO-30), distributed as _Cloud Optimized GeoTIFF_ and freely available to the general public.
 
-  - Conexión mediante un _bucket_ público de AWS S3, sin necesidad de autenticación ni registro previo.
+  - Connection via a public AWS S3 bucket, with no authentication or prior registration required.
 
-  - La estructura del servidor de AWS S3 simplifica notablemente la integración en el flujo de trabajo, en comparación con otras fuentes de DEM que exigen credenciales o portales de descarga manual.
+  - The structure of the AWS S3 server notably simplifies integration into the workflow, compared to other DEM sources that require credentials or manual download portals.
 
-=== Programas de redacción y documentación <programas-de-redaccion-y-documentacion>
+=== Writing and documentation programs <programas-de-redaccion-y-documentacion>
 
-Para la redacción de la memoria y la gestión de las referencias bibliográficas de este TFG se han empleado las siguientes herramientas:
+The following tools have been used for writing the report and managing the bibliographic references of this thesis:
 
-- *Google Docs#sub([@googleDocsWikipedia]):* Programa de redacción de documentos de texto online, empleado para redactar una versión preliminar (borrador) de la memoria. Se eligió por facilitar el trabajo colaborativo y las revisiones del borrador en las reuniones con los tutores (véase #link(<seguimiento>)[*Seguimiento*]): la herramienta de comentarios permite señalar directamente sobre el texto qué partes corregir y en qué aspectos mejorar.
+- *Google Docs#sub([@googleDocsWikipedia]):* Online text document writing program, used to write a preliminary version (draft) of the report. It was chosen for facilitating collaborative work and draft reviews during meetings with the supervisors (see #link(<seguimiento>)[*Monitoring*]): the comments tool allows corrections and improvement points to be marked directly on the text.
 
-- *Typst#sub([@typstHomepage]):* Herramienta de redacción de documentos técnicos, similar y compatible con LaTeX. Existe tanto en versión web como mediante un plugin de compilación local, empleado en este trabajo para la maquetación de la versión final del documento a partir del borrador redactado en Google Docs.
+- *Typst#sub([@typstHomepage]):* Technical document writing tool, similar to and compatible with LaTeX. It exists both as a web version and via a local compilation plugin, used in this thesis for the layout of the final version of the document based on the draft written in Google Docs.
 
-- *Scribbr#sub([@scribbrCitationGenerator]):* Empleado para la generación del formato de citas y referencias bibliográficas siguiendo el estándar IEEE. Se eligió por su facilidad de uso, al disponer de un generador de citas accesible desde el navegador que agiliza la organización de las fuentes consultadas mientras se redacta el borrador de la memoria.
+- *Scribbr#sub([@scribbrCitationGenerator]):* Used to generate the citation and bibliographic reference format following the IEEE standard. It was chosen for its ease of use, having a citation generator accessible from the browser that streamlines the organization of consulted sources while writing the report draft.
 
-=== Programas de desarrollo de código <programas-de-desarrollo-de-codigo>
+=== Code development programs <programas-de-desarrollo-de-codigo>
 
-Para el desarrollo de los _notebooks_, como también de _script_ de automatización para la ejecución de los mismos (véase #link(<elementos-auxiliares>)[*Anexo IV*]) se ha trabajado alternando entre *Visual Studio Code (VSCode)#sub([@vscode])* y *Code - OSS#sub([@vscodeOSS])* según la máquina empleada.
+For the development of the _notebooks_, as well as of automation _scripts_ for running them (see #link(<elementos-auxiliares>)[*Appendix IV*]), work has alternated between *Visual Studio Code (VSCode)#sub([@vscode])* and *Code - OSS#sub([@vscodeOSS])* depending on the machine used.
 
-Esta alternancia responde a haber trabajado desde distintos equipos a lo largo del desarrollo del TFG, para lo cual ambos IDEs ofrecen una experiencia equivalente y compatible con el resto del entorno (Python, terminal y git), permitiendo continuar el trabajo indistintamente desde cualquiera de las máquinas empleadas.
+This alternation is due to having worked from different computers throughout the development of the thesis, for which both IDEs offer an equivalent experience compatible with the rest of the environment (Python, terminal, and git), allowing work to continue indistinctly from any of the machines used.
 
 #colbreak()
 
-=== Programas de creación de diagramas e ilustraciones <programas-de-creacion-de-diagramas-e-ilustraciones>
+=== Diagram and illustration creation programs <programas-de-creacion-de-diagramas-e-ilustraciones>
 
-*Diagramas de Gantt:*
-- *gantt-web#sub([@ganttWeb]):* Herramienta ligera disponible en GitHub, desarrollada específicamente para la creación del diagrama de Gantt, se optó por el desarrollo de una herramienta externa a emplear las ya existentes al no ajustarse a los estilos y diseños deseados para la representación de la planificación de este TFG.
+*Gantt charts:*
+- *gantt-web#sub([@ganttWeb]):* Lightweight tool available on GitHub, developed specifically for creating the Gantt chart; the decision was made to develop an external tool rather than use existing ones, since they did not fit the styles and designs desired for representing this thesis's planning.
 
-El resto de diagramas/gráficas se han hecho con las siguientes herramientas:
+The rest of the diagrams/charts were made with the following tools:
 
-- *draw.io#sub([@drawio]):* Herramienta de acceso gratuito y online de creación de diagramas. Ofrece soporte nativo para la exportación de imágenes y fue seleccionado por su facilidad de acceso e intuitividad a la hora de crear todos los diagramas de este TFG.
+- *draw.io#sub([@drawio]):* Free, online diagram creation tool. It offers native support for image export and was selected for its ease of access and intuitiveness when creating all the diagrams for this thesis.
 
-- Las gráficas de carácter analítico se han generado de forma programática con *Matplotlib#sub([@matplotlib])* y *seaborn#sub([@seabornDocs, @waskomSeaborn])* las mismas bibliotecas empleadas dentro de la #link(<capa-evaluacion>)[*Capa de evaluación de modelos*]. Frente a una gráfica de creación de diagramas manuales, el uso de estas bibliotecas permite generar gráficas directamente a partir de los resultados numéricos que se obtienen en los modelos, garantizando la reproducibilidad y evitando errores de transcripción al representarlos.
+- Analytical charts were generated programmatically with *Matplotlib#sub([@matplotlib])* and *seaborn#sub([@seabornDocs, @waskomSeaborn])*, the same libraries used within the #link(<capa-evaluacion>)[*Model evaluation layer*]. Compared to manually created diagrams, the use of these libraries allows charts to be generated directly from the numerical results obtained in the models, ensuring reproducibility and avoiding transcription errors when representing them.

@@ -1,45 +1,45 @@
-== _Scripts_ y _notebooks_ auxiliares (Anexo IV) <elementos-auxiliares>
+== Auxiliary _scripts_ and _notebooks_ (Appendix IV) <elementos-auxiliares>
 
-En este anexo se muestra el código de todos los _scripts_ y _notebooks_ auxiliares empleados para la facilitación de las tareas de ejecución y comparación de resultados.
+This appendix shows the code of all the auxiliary _scripts_ and _notebooks_ used to facilitate the execution and comparison-of-results tasks.
 
-=== _Script_ de automatización de _notebooks_ <autom-notebooks>
+=== Notebook automation _script_ <autom-notebooks>
 
 #show raw.where(block: true): set text(size: 7.5pt)
 
 ```python
 """
-Ejecuta de principio a fin varios notebooks (todos los .ipynb de una carpeta, o los
-que le indiques) y deja constancia de si cada uno terminó bien o falló.
+Runs several notebooks from start to finish (all the .ipynb files in a folder, or the
+ones you specify) and records whether each one finished successfully or failed.
 
-Qué hace por cada notebook:
-  1. Ejecuta todas las celdas en orden (jupyter nbconvert --execute --inplace), sin
-     límite de tiempo por celda.
-  2. Guarda el resultado sobre el propio notebook (con las tablas/graficas ya
-     generadas dentro).
-  3. Si un notebook falla (una celda lanza una excepción), no interrumpe el resto:
-     sigue con el siguiente y lo apunta en el resumen final (output/report/resumen_ejecucion.txt).
-  4. Si terminó bien, hace commit del notebook con git automáticamente.
-     Usa --no-git para desactivar esto.
+What it does for each notebook:
+  1. Executes all cells in order (jupyter nbconvert --execute --inplace), with no
+     time limit per cell.
+  2. Saves the result over the notebook itself (with the tables/charts already
+     generated inside).
+  3. If a notebook fails (a cell raises an exception), it does not interrupt the rest:
+     it continues with the next one and notes it in the final summary (output/report/resumen_ejecucion.txt).
+  4. If it finished successfully, it automatically commits the notebook with git.
+     Use --no-git to disable this.
 
-Uso:
+Usage:
     python ejecutar_pruebas.py
-        -> ejecuta TODOS los .ipynb del directorio actual (no busca en subcarpetas)
+        -> runs ALL the .ipynb files in the current directory (does not search subfolders)
 
     python ejecutar_pruebas.py --recursive
-        -> ejecuta TODOS los .ipynb del directorio actual y sus subcarpetas
+        -> runs ALL the .ipynb files in the current directory and its subfolders
 
     python ejecutar_pruebas.py prueba4_ensamblado_corregido.ipynb prueba5_ensamblado_stacking.ipynb
-        -> ejecuta solo los notebooks que le pases (ignora --pattern/--recursive)
+        -> runs only the notebooks you pass in (ignores --pattern/--recursive)
 
     python ejecutar_pruebas.py --pattern "prueba*.ipynb"
-        -> vuelve al comportamiento anterior: solo los que empiecen por "prueba"
+        -> reverts to the previous behavior: only the ones starting with "prueba"
 
-Requisitos: jupyter y nbconvert instalados (pip install jupyter nbconvert ipykernel),
-y el kernel de Python que usan los notebooks disponible (el que se ve en
-"kernelspec" -> "name" dentro del .ipynb; por defecto "python3").
+Requirements: jupyter and nbconvert installed (pip install jupyter nbconvert ipykernel),
+and the Python kernel used by the notebooks available (the one seen in
+"kernelspec" -> "name" inside the .ipynb; "python3" by default).
 
-AVISO: al ejecutar in-place, el notebook original se sobrescribe con los resultados
-de la ejecución. Si quieres conservar el original sin ejecutar, haz una copia antes.
+WARNING: since it runs in-place, the original notebook is overwritten with the results
+of the run. If you want to keep the unexecuted original, make a copy first.
 """
 
 import argparse
@@ -49,15 +49,15 @@ import time
 from pathlib import Path
 
 def buscar_notebooks(directorio: Path, pattern: str, recursive: bool) -> list:
-    """Busca notebooks según el patrón."""
+    """Searches for notebooks matching the pattern."""
     buscador = directorio.rglob(pattern) if recursive else directorio.glob(pattern)
     return sorted(buscador)
 
 
 def ejecutar_notebook(nb_path: Path) -> dict:
-    """Ejecuta un notebook de principio a fin, sobrescribiéndolo con el resultado,
-    y devuelve un resumen. No aplica timeout: cada celda puede tardar lo que
-    necesite."""
+    """Runs a notebook from start to finish, overwriting it with the result,
+    and returns a summary. No timeout is applied: each cell can take as long as
+    it needs."""
     inicio = time.time()
     cmd = [
         sys.executable, "-m", "jupyter", "nbconvert",
@@ -80,55 +80,55 @@ def ejecutar_notebook(nb_path: Path) -> dict:
     }
 
 def _extraer_error(stderr: str) -> str:
-    """Se queda con las últimas líneas del stderr, que suelen tener el traceback útil
-    (el principio de la salida de nbconvert suele ser solo progreso, no el error)."""
+    """Keeps the last lines of stderr, which usually contain the useful traceback
+    (the beginning of nbconvert's output is usually just progress, not the error)."""
     lineas = [l for l in stderr.strip().split("\n") if l.strip()]
-    return "\n".join(lineas[-15:]) if lineas else "Error desconocido (nbconvert no generó stderr)."
+    return "\n".join(lineas[-15:]) if lineas else "Unknown error (nbconvert produced no stderr)."
 
 def git_commit(paths: list, mensaje: str) -> bool:
-    """Hace 'git add' de los paths indicados y un commit con el mensaje dado.
-    Devuelve True si el commit se creó, False si falló o no había nada que commitear
-    (por ejemplo, si el notebook ya estaba igual que en el último commit)."""
+    """Runs 'git add' on the given paths and a commit with the given message.
+    Returns True if the commit was created, False if it failed or there was nothing to commit
+    (for example, if the notebook was already identical to the last commit)."""
     paths_str = [str(p) for p in paths if p is not None]
     if not paths_str:
         return False
 
     add = subprocess.run(["git", "add", *paths_str], capture_output=True, text=True)
     if add.returncode != 0:
-        print(f"      [git] falló 'git add': {add.stderr.strip()}")
+        print(f"      [git] 'git add' failed: {add.stderr.strip()}")
         return False
 
     commit = subprocess.run(
         ["git", "commit", "-m", mensaje], capture_output=True, text=True
     )
     if commit.returncode != 0:
-        # Suele ser porque no hay cambios que commitear; no es un error grave.
+        # Usually because there is nothing to commit; not a serious error.
         if "nothing to commit" in commit.stdout.lower():
             return False
-        print(f"      [git] falló 'git commit': {commit.stdout.strip()} {commit.stderr.strip()}")
+        print(f"      [git] 'git commit' failed: {commit.stdout.strip()} {commit.stderr.strip()}")
         return False
 
     return True
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Ejecuta notebooks Jupyter de principio a fin, uno detras de otro."
+        description="Runs Jupyter notebooks from start to finish, one after another."
     )
     parser.add_argument(
         "notebooks", nargs="*",
-        help="Notebooks a ejecutar. Si no se indica ninguno, se buscan con --pattern.",
+        help="Notebooks to run. If none is specified, they are searched via --pattern.",
     )
     parser.add_argument(
         "--pattern", default="*.ipynb",
-        help="Patrón para buscar notebooks si no se pasan explícitamente (default: *.ipynb, es decir, todos)",
+        help="Pattern to search for notebooks if none are passed explicitly (default: *.ipynb, i.e. all of them)",
     )
     parser.add_argument(
         "--recursive", action="store_true",
-        help="Busca también en subcarpetas (por defecto solo mira el directorio actual)",
+        help="Also search in subfolders (by default only looks in the current directory)",
     )
     parser.add_argument(
         "--no-git", action="store_true",
-        help="No hace commit automático tras cada notebook (por defecto SÍ se commitea)",
+        help="Do not automatically commit after each notebook (by default it DOES commit)",
     )
     args = parser.parse_args()
 
@@ -137,16 +137,16 @@ def main():
         notebooks_existentes = [nb for nb in notebooks if nb.exists()]
         notebooks_faltantes = [nb for nb in notebooks if not nb.exists()]
         for nb in notebooks_faltantes:
-            print(f"[AVISO] No existe: {nb} (se omite)")
+            print(f"[WARNING] Does not exist: {nb} (skipped)")
     else:
         notebooks_existentes = buscar_notebooks(Path("."), args.pattern, args.recursive)
 
     if not notebooks_existentes:
-        print(f"No se encontró ningún notebook (patrón: {args.pattern}, recursive={args.recursive}). "
-              f"Nada que ejecutar.")
+        print(f"No notebook found (pattern: {args.pattern}, recursive={args.recursive}). "
+              f"Nothing to run.")
         sys.exit(1)
 
-    print(f"Ejecutando {len(notebooks_existentes)} notebook(s) in-place, sin timeout...\n")
+    print(f"Running {len(notebooks_existentes)} notebook(s) in-place, with no timeout...\n")
 
     resultados = []
     for nb_path in notebooks_existentes:
@@ -160,15 +160,15 @@ def main():
                 if git_commit([nb_path], mensaje):
                     print(f"      [git] commit: {mensaje}")
                 else:
-                    print("      [git] sin cambios que commitear")
+                    print("      [git] nothing to commit")
         else:
-            print(f"FALLO ({r['duracion_s']}s)")
+            print(f"FAILED ({r['duracion_s']}s)")
 
     print("\n" + "=" * 70)
-    print("RESUMEN")
+    print("SUMMARY")
     print("=" * 70)
     for r in resultados:
-        estado = "OK   " if r["ok"] else "FALLO"
+        estado = "OK   " if r["ok"] else "FAILED"
         print(f"{estado} | {r['notebook']:45s} | {r['duracion_s']:6.1f}s")
         if not r["ok"]:
             print("      " + r["error"].replace("\n", "\n      "))
@@ -178,16 +178,16 @@ def main():
     resumen_path = resumen_dir / "resumen_ejecucion.txt"
     with open(resumen_path, "w", encoding="utf-8") as f:
         for r in resultados:
-            estado = "OK" if r["ok"] else "FALLO"
+            estado = "OK" if r["ok"] else "FAILED"
             f.write(f"{estado} | {r['notebook']} | {r['duracion_s']}s\n")
             if not r["ok"]:
                 f.write(r["error"] + "\n")
             f.write("-" * 70 + "\n")
-    print(f"\nResumen guardado en {resumen_path}")
+    print(f"\nSummary saved to {resumen_path}")
 
     n_fallos = sum(1 for r in resultados if not r["ok"])
     if n_fallos:
-        print(f"\n{n_fallos} de {len(resultados)} notebook(s) fallaron.")
+        print(f"\n{n_fallos} of {len(resultados)} notebook(s) failed.")
     sys.exit(1 if n_fallos else 0)
 
 if __name__ == "__main__":
@@ -195,17 +195,17 @@ if __name__ == "__main__":
 
 ```
 
-El objetivo principal de este _script_ es el de automatizar la ejecución de todos los _notebooks_ (o los que se indiquen) localizados dentro de una misma rama, permitiendo así no tener que ejecutarlos uno a uno.
+The main objective of this _script_ is to automate the execution of all the _notebooks_ (or the ones specified) located within the same branch, thereby avoiding having to run them one by one.
 
 #colbreak()
 
-El _script_ también cuenta con las siguientes capacidades:
-+ Capacidad de hacer _commits_ en local al terminar de ejecutar correctamente cada _notebook_.
-+ Al final de la ejecución de cada _notebook_, genera un archivo de texto en el que se muestra si hubo algún error en alguno de los _notebooks_.
-+ En caso de que ocurra un error en uno de los _notebooks_, se registra para añadirlo en el reporte final (archivo de texto) y se sigue con el siguiente _notebook_, es decir, la ejecución de los _notebooks_ no se para en el caso de que uno de los _notebooks_ a ejecutar devuelva un error.
-+ Si hay un _notebook_ que no exista dentro de la rama en la que se ejecuta, el _script_ lo omite y ejecuta los que se hayan indicado y encontrado.
+The _script_ also has the following capabilities:
++ Ability to make local _commits_ upon successfully finishing the execution of each _notebook_.
++ At the end of each _notebook_'s execution, generates a text file showing whether any error occurred in any of the _notebooks_.
++ In case an error occurs in one of the _notebooks_, it is logged to be added to the final report (text file) and continues with the next _notebook_, that is, the execution of the _notebooks_ does not stop if one of the _notebooks_ being run returns an error.
++ If there is a _notebook_ that does not exist within the branch it is running on, the _script_ skips it and runs the ones that were specified and found.
 
-=== _Script_ de automatización general <autom-general>
+=== General automation _script_ <autom-general>
 
 ```bash
 echo "AUTOMATED WORK STARTED DO NOT TOUCH"
@@ -238,37 +238,37 @@ git switch model-prep # o la rama en la que se quiera dejar post ejecución
 echo "Trabajo terminado..."
 ```
 
-Este _script_ permite la automatización de la ejecución de todos los _notebooks_ o de los _notebooks_ indicados dentro de distintas ramas.
+This _script_ allows the automation of running all the _notebooks_, or the specified _notebooks_, across different branches.
 
-El _script_ cuenta con las siguientes capacidades:
-+ Capacidad de realizar _commits_ en local y subirlos a remoto cuando se completa la ejecución de una rama completa. Esto solo funciona si se ejecuta dentro de un IDE con el _plugin_ de GitHub instalado; en caso contrario, subir a remoto será imposible.
-+ Capacidad de saltar entre ramas del mismo repositorio y actualizarlas en el caso de que haya _commits_ previos.
+The _script_ has the following capabilities:
++ Ability to make local _commits_ and push them to remote once a full branch's execution completes. This only works if run inside an IDE with the GitHub _plugin_ installed; otherwise, pushing to remote will be impossible.
++ Ability to switch between branches of the same repository and update them if there are prior remote _commits_.
 
 #rect[
-  *Nota:* Si se crean conflictos a partir de la recuperación de _commits_ en remoto, el _script_ no podrá hacer nada.\ El _script_ no tiene la capacidad de resolver conflictos ni hacer _merges_ a las ramas remotas debido a que es una tarea que debería ser realizada por un humano, no un _script_.
+  *Note:* If conflicts arise from pulling remote _commits_, the _script_ will not be able to do anything about it.\ The _script_ does not have the ability to resolve conflicts or perform _merges_ on the remote branches, since this is a task that should be carried out by a human, not a _script_.
 ]
 
-=== _Notebooks_ para la comparación de modelos <model-comp>
+=== Model comparison _notebooks_ <model-comp>
 
-==== Comparador de regresión <reg-comp>
+==== Regression comparator <reg-comp>
 
-===== Fundamentos y configuración
+===== Fundamentals and configuration
 
-Este es el _notebook_ central de la #link(<capa-evaluacion>)[*Capa de evaluación de modelos*] desde el punto de vista numérico. 
+This is the central _notebook_ of the #link(<capa-evaluacion>)[*Model evaluation layer*] from the numerical point of view. 
 
-Carga los `.pkl` de los ocho modelos ya entrenados y produce, además de la comparación de `R²/RMSE/MAE` ya vista en el #link(<modelos-empleados>)[*Anexo II*], un _score_ compuesto que combina el rendimiento de regresión con una discretización de las predicciones en tres niveles ordinales.
+It loads the `.pkl` files of the eight already-trained models and produces, in addition to the `R²/RMSE/MAE` comparison already seen in #link(<modelos-empleados>)[*Appendix II*], a composite _score_ that combines regression performance with a discretization of the predictions into three ordinal levels.
 
-===== Metodología
+===== Methodology
 
-Para cada uno de los 21 _targets_, se calculan los umbrales del percentil 33 y 66 sobre la unión de `train.csv + eval.csv`, y se discretiza tanto la predicción como el valor real en tres niveles (Bajo/Medio/Alto). Sobre esa discretización se calculan _precision_, _recall_ y _f1-score_ para cada modelo. El _score_ compuesto de cada modelo se define como:
+For each of the 21 _targets_, the 33rd and 66th percentile thresholds are calculated over the union of `train.csv + eval.csv`, and both the prediction and the real value are discretized into three levels (Low/Medium/High). Based on this discretization, _precision_, _recall_, and _f1-score_ are calculated for each model. Each model's composite _score_ is defined as:
 
-$ "Score" = frac(max(0, R^2) + "Precisión" + "Recall" + "F1"_"macro", 4) $
+$ "Score" = frac(max(0, R^2) + "Precision" + "Recall" + "Macro" "F1", 4) $
 
-El R² se recorta a 0 en caso de ser negativo (max(0, R²)) para evitar que los _targets_ con peor ajuste distorsionen la escala 0-1 compartida con el resto de métricas, todas ellas ya acotadas entre 0 y 1 por construcción.
+$R^2$ is clipped to 0 if it is negative (max(0, R²)) to prevent the worst-fitting _targets_ from distorting the 0-1 scale shared with the rest of the metrics, all of which are already bounded between 0 and 1 by construction.
 
-===== Resultados
+===== Results
 
-En la #ref(<tab-36>) se pueden ver los resultados obtenidos por modelo tras la ejecución del comparador por regresión. Dichos resultados se pueden ver de forma más gráfica en la #ref(<fig-18>).
+#ref(<tab-36>) shows the per-model results obtained after running the regression comparator. These results can be seen more graphically in #ref(<fig-18>).
 
 #figure(
     align(center)[
@@ -276,17 +276,17 @@ En la #ref(<tab-36>) se pueden ver los resultados obtenidos por modelo tras la e
             columns: (auto, auto, auto, auto, auto, auto, auto), 
             align: (center, center, center, center, center, center, center), 
             fill: (col, row) => if row == 0 or col == 0 { rgb("d6e3da") }, 
-            table.header([*Puesto*], [*Modelo*], [*_Score_ compuesto*], [*R²*], [*Precisión*], [*_Recall_*], [*F1*]), 
-                [*1*], [*XGBoost multisalida*],  [0.3549], [0.0835],  [0.4664], [0.4598], [0.4101], 
+            table.header([*Rank*], [*Model*], [*Composite _score_*], [*R²*], [*Precision*], [*_Recall_*], [*F1*]), 
+                [*1*], [*Multi-output XGBoost*],  [0.3549], [0.0835],  [0.4664], [0.4598], [0.4101], 
                 [*2*], [*RegressorChain*],       [0.3263], [0.0809],  [0.4433], [0.4246], [0.3564], 
                 [*3*], [*MLP Custom*],           [0.3248], [-0.1316], [0.4911], [0.4292], [0.3789], 
                 [*4*], [*RF Individual*],        [0.3169], [0.0904],  [0.4125], [0.4203], [0.3443], 
                 [*5*], [*XGBoost*],              [0.3044], [0.0670],  [0.3894], [0.4198], [0.3413], 
-                [*6*], [*MLP multisalida*],      [0.3017], [-0.0380], [0.4213], [0.4253], [0.3603], 
-                [*7*], [*RF multisalida*],       [0.2968], [0.0964],  [0.3834], [0.4073], [0.3002], 
+                [*6*], [*MLP multi-output*],      [0.3017], [-0.0380], [0.4213], [0.4253], [0.3603], 
+                [*7*], [*RF multi-output*],       [0.2968], [0.0964],  [0.3834], [0.4073], [0.3002], 
                 [*8*], [*Ridge*],                [0.2706], [-0.0164], [0.3839], [0.3952], [0.3034], )
     ],
-    caption: [_Ranking_ final del comparador de modelos de regresión.],
+    caption: [Final ranking of the regression model comparator.],
     kind: table
 )<tab-36>
 
@@ -294,7 +294,7 @@ En la #ref(<tab-36>) se pueden ver los resultados obtenidos por modelo tras la e
     align(center)[
         #image("../media/box-plot-1.png", height: 27.5%)
     ],
-    caption: [Resultados gráficos del comparador de modelos de regresión.],
+    caption: [Graphical results of the regression model comparator.],
     kind: image
 )<fig-18>
 
@@ -309,19 +309,19 @@ En la #ref(<tab-36>) se pueden ver los resultados obtenidos por modelo tras la e
   )[]
 }
 
-==== Comparador de clasificación <clas-comp>
+==== Classification comparator <clas-comp>
 
-===== Fundamentos y configuración
+===== Fundamentals and configuration
 
-Complementa al _notebook_ anterior desde el punto de vista puramente ordinal: en vez de un _score_ compuesto que mezcla regresión y clasificación, aquí se reportan directamente las métricas de clasificación estándar descritas en la #link(<capa-evaluacion>)[*Capa de evaluación de modelos*] y explicadas en #link(<metricas-clasificacion>)[*Métricas de clasificación*] (_Accuracy_, Kappa de Cohen y F1-macro) sobre la misma discretización en tres niveles (Bajo/Medio/Alto) usada por `comparador_modelos`.
+Complements the previous _notebook_ from a purely ordinal point of view: instead of a composite _score_ that mixes regression and classification, here the standard classification metrics described in the #link(<capa-evaluacion>)[*Model evaluation layer*] and explained in #link(<metricas-clasificacion>)[*Classification metrics*] (_Accuracy_, Cohen's Kappa, and macro-F1) are reported directly on the same three-level discretization (Low/Medium/High) used by `comparador_modelos`.
 
-===== Metodología
+===== Methodology
 
-Idéntica discretización por terciles (percentiles 33/66 sobre train+eval) que en `comparador_modelos`, pero aquí las métricas se calculan y reportan de forma independiente, sin combinarlas en un único _score_, y además se desglosan por cada uno de los 21 _targets_ (no solo a nivel global), lo que permite identificar en qué grupos taxonómicos concretos destaca o falla cada modelo.
+Identical tercile discretization (33rd/66th percentiles over train+eval) as in `comparador_modelos`, but here the metrics are calculated and reported independently, without combining them into a single _score_, and are also broken down for each of the 21 _targets_ (not just at the global level), which allows identifying in which specific taxonomic groups each model stands out or falls short.
 
-===== Resultados
+===== Results
 
-En la #ref(<tab-37>) se pueden ver los resultados obtenidos tras la ejecución del comparador de clasificación.
+#ref(<tab-37>) shows the results obtained after running the classification comparator.
 
 #figure(
     align(center)[
@@ -329,39 +329,39 @@ En la #ref(<tab-37>) se pueden ver los resultados obtenidos tras la ejecución d
             columns: (auto, auto, auto, auto, auto, auto), 
             align: (center, center, center, center, center, center), 
             fill: (col, row) => if row == 0 or col == 0 { rgb("d6e3da") }, 
-            table.header([*Puesto (por R²)*], [*Modelo*], [*R²*], [*_Accuracy_*], [*Kappa*], [*F1*]), 
-                [*1*], [*RF Multisalida*],      [0.0964],  [0.3824], [0.1331], [0.3002], 
+            table.header([*Rank (by R²)*], [*Model*], [*R²*], [*_Accuracy_*], [*Kappa*], [*F1*]), 
+                [*1*], [*RF Multi-output*],      [0.0964],  [0.3824], [0.1331], [0.3002], 
                 [*2*], [*RF Individual*],       [0.0904],  [0.3971], [0.1644], [0.3443], 
-                [*3*], [*XGBoost Multisalida*], [0.0835],  [0.4403], [0.2341], [0.4101], 
+                [*3*], [*XGBoost Multi-output*], [0.0835],  [0.4403], [0.2341], [0.4101], 
                 [*4*], [*RegressorChain*],      [0.0809],  [0.4022], [0.1827], [0.3564], 
                 [*5*], [*XGBoost Individual*],  [0.0670],  [0.3978], [0.1576], [0.3413], 
                 [*6*], [*Ridge*],               [-0.0164], [0.3744], [0.1124], [0.3034], 
-                [*7*], [*MLP Estándar*],        [-0.0380], [0.4037], [0.1726], [0.3603], 
+                [*7*], [*MLP Standard*],        [-0.0380], [0.4037], [0.1726], [0.3603], 
                 [*8*], [*MLP Custom*],          [-0.1316], [0.4103], [0.1864], [0.3789] 
         )
     ],
-    caption: [_Ranking_ final del comparador de modelos de clasificación.],
+    caption: [Final ranking of the classification model comparator.],
     kind: table
 )<tab-37>
 
-El propio _notebook_ resume el resultado de forma explícita: 
-- *Mejor modelo por R²:* RF Multisalida. 
-- *Mejor modelo por Kappa:* XGBoost Multisalida.
-- *Mejor modelo por F1-macro:* XGBoost Multisalida. 
+The _notebook_ itself explicitly summarizes the result: 
+- *Best model by R²:* RF Multi-output. 
+- *Best model by Kappa:* Multi-output XGBoost.
+- *Best model by macro-F1:* Multi-output XGBoost. 
 
-XGBoost multisalida no tiene el mejor R² medio, pero sí el mejor Kappa (0.234, el único por encima de 0.2, el resto se mueven entre 0.11 y 0.19, un nivel de acuerdo "leve" según la escala habitual de interpretación de Kappa) y el mejor F1-macro con una diferencia notable sobre el resto (0.410 frente a 0.36 del segundo mejor).
+Multi-output XGBoost does not have the best mean R², but it does have the best Kappa (0.234, the only one above 0.2, the rest range between 0.11 and 0.19, a "slight" level of agreement according to the usual Kappa interpretation scale) and the best macro-F1 by a notable margin over the rest (0.410 versus 0.36 for the second best).
 
 #colbreak()
 
-Sobre el desglose por _target_ destaca que, incluso para el _target_ más problemático de todo el trabajo (`coll_species_richness_z`, con R² negativo en los ocho modelos), varios modelos logran un Kappa positivo pequeño, lo que indica que, aunque ningún modelo predice bien el valor continuo exacto de este _target_, algunos sí consiguen distinguir con un acuerdo por encima del azar entre sus niveles Bajo/Medio/Alto.
+Regarding the breakdown by _target_, it stands out that, even for the most problematic _target_ of the entire thesis (`coll_species_richness_z`, with negative R² across all eight models), several models achieve a small positive Kappa, which indicates that, although no model predicts the exact continuous value of this _target_ well, some do manage to distinguish, with above-chance agreement, between its Low/Medium/High levels.
 
-En la #ref(<fig-19>) se pueden ver las matrices de confusión de los modelos entrenados, permitiendo ver a simple vista que el modelo XGBoost multisalida es el que mejor se comporta dentro de problemas de clasificación.
+#ref(<fig-19>) shows the confusion matrices of the trained models, allowing us to see at a glance that the multi-output XGBoost model performs best on classification problems.
 
 #figure(
     align(center)[
         #image("../media/box-conf-1.png")
     ],
-    caption: [Matrices de confusión.],
+    caption: [Confusion matrices.],
     kind: image
 )<fig-19>
 
@@ -376,37 +376,37 @@ En la #ref(<fig-19>) se pueden ver las matrices de confusión de los modelos ent
   )[]
 }
 
-==== Comparador entre ramas <branch-comp>
+==== Comparator between branches <branch-comp>
 
-==== Fundamentos y configuración
+==== Fundamentals and configuration
 
-A diferencia del resto de _notebooks_ de este anexo, `extractor_resultados` no es un análisis en sí mismo sino una herramienta reutilizable que automatiza la extracción de métricas (`R²`, `RMSE`, `MAE`, `random_state`, `número de variables activas`) directamente desde el contenido de los _notebooks_ tal y como están guardados en una rama concreta de git, sin necesidad de hacer _checkout_ de esa rama ni de reejecutar ningún _notebook_. Se apoya en git show <rama>:<archivo> para leer el JSON de cada `.ipynb` de forma aislada.
+Unlike the rest of the _notebooks_ in this appendix, `extractor_resultados` is not an analysis in itself but a reusable tool that automates the extraction of metrics (`R²`, `RMSE`, `MAE`, `random_state`, `number of active variables`) directly from the content of the _notebooks_ as they are stored on a specific git branch, with no need to check out that branch nor rerun any _notebook_. It relies on git show <branch>:<file> to read the JSON of each `.ipynb` in isolation.
 
-==== Metodología
+==== Methodology
 
-Dado un `GIT_REPO_PATH` y una lista de ramas a comparar (`BRANCHES` para la prueba de eliminación de variables, `BRANCHES_BARRIDO` para la de barrido de `random_state`), el _notebook_, para cada combinación de rama y _notebook_ de modelo:
+Given a `GIT_REPO_PATH` and a list of branches to compare (`BRANCHES` for the variable elimination test, `BRANCHES_BARRIDO` for the `random_state` sweep test), the _notebook_, for each branch/model-_notebook_ combination:
 
-+ Localiza el bloque de texto que sigue al marcador "Evaluacion final sobre eval.csv" dentro de las celdas de salida, y extrae mediante expresiones regulares el `R²`, `RMSE` y `MAE` de cada uno de los 21 _targets_.
-+ Extrae la lista de variables activas de `FEATURES_AUTORIZADAS` (distinguiendo las comentadas, es decir, excluidas, de las activas), para verificar que el número de columnas de `X_train` es coherente con lo esperado en cada prueba.
-+ Extrae el `random_state` empleado, buscando primero una constante `RANDOM_STATE = N` y, si no existe, la primera aparición de `random_state=N` en el código.
-+ Ejecuta el siguiente conjunto de validaciones automáticas: 
-    + El número de variables no cambia entre ramas cuando la prueba en cuestión no debería eliminar ninguna. 
-    + Las celdas se ejecutaron en orden (`execution_count` creciente, para detectar resultados obsoletos de una reejecución parcial).
-    + Todos los _notebooks_ de una misma rama comparten el mismo `random_state`.
-    + El `random_state` coincide con el que sugiere el propio nombre de la rama (por ejemplo, que model-prep-rs-group-1 no use por error el mismo `random_state` que model-prep-rs-group). Esto a la hora de comparar las ramas de las variables da _warning_, pero las comparaciones se realizan correctamente.
-    + El R² de los _targets_ prioritarios no sean idénticos entre dos ramas que deberían ser distintas (señal de que una rama no se reejecutó realmente).
++ Locates the block of text following the "Evaluacion final sobre eval.csv" marker within the output cells, and extracts, via regular expressions, the `R²`, `RMSE`, and `MAE` for each of the 21 _targets_.
++ Extracts the list of active variables from `FEATURES_AUTORIZADAS` (distinguishing commented-out, i.e. excluded, variables from active ones), in order to verify that the number of columns in `X_train` is consistent with what is expected in each test.
++ Extracts the `random_state` used, first looking for a `RANDOM_STATE = N` constant and, if it does not exist, the first occurrence of `random_state=N` in the code.
++ Runs the following set of automatic validations: 
+    + The number of variables does not change between branches when the test in question should not remove any. 
+    + Cells were executed in order (increasing `execution_count`, to detect stale results from a partial re-run). 
+    + All the _notebooks_ in the same branch share the same `random_state`. 
+    + The `random_state` matches what the branch's own name suggests (for example, that model-prep-rs-group-1 does not accidentally use the same `random_state` as model-prep-rs-group). This does give a _warning_ when comparing the variable-elimination branches, but the comparisons are still carried out correctly. 
+    + The R² of the priority _targets_ is not identical between two branches that should be different (a sign that a branch was not actually rerun).
 
-==== Resultados
+==== Results
 
-*Validaciones automáticas:* La única salvedad es que el aviso de "el nombre de la rama sugiere `random_state = N`" produce *falsos positivos sistemáticos* sobre las 7 ramas de eliminación de variables que terminan en dígito (`model-prep-var-1`, `-2`, `-1-2`...): la expresión regular que extrae ese dígito del nombre de la rama se diseñó pensando en las ramas de barrido (`model-prep-rs-group-1`), y al aplicarse también a las de eliminación de variables interpreta el sufijo como si fuera un `random_state` esperado, cuando en realidad identifica qué variable se elimina. 
+*Automatic validations:* The only caveat is that the warning about "the branch name suggests `random_state = N`" produces *systematic false positives* on the 7 variable-elimination branches ending in a digit (`model-prep-var-1`, `-2`, `-1-2`...): the regular expression that extracts that digit from the branch name was designed with the sweep branches in mind (`model-prep-rs-group-1`), and when applied to the variable-elimination branches too, it interprets the suffix as if it were an expected `random_state`, when it actually identifies which variable is being removed. 
 
-El resto de validaciones no señalan ningún aviso real: los 8 _notebooks_ se leyeron correctamente en las 8 ramas, y el `random_state` es consistente (42) en las 8 ramas y los 8 _notebooks_.
+The rest of the validations do not flag any real warnings: all 8 _notebooks_ were read correctly across the 8 branches, and the `random_state` is consistent (42) across all 8 branches and 8 _notebooks_.
 
-*Coherencia de variables:* El criterio detectado automáticamente para las 8 ramas de eliminación de variables es `n_vars`, con la cascada esperada: 34 variables en la rama base, 33 al eliminar una sola variable (`var-1`, `var-2`, `var-3`), 32 al eliminar dos (`var-1-2`, `var-1-3`, `var-2-3`) y 31 al eliminar las tres (`var-1-2-3`), confirmando que la prueba de eliminación de variables se ejecutó correctamente en las 8 ramas.
+*Variable consistency:* The criterion automatically detected for the 8 variable-elimination branches is `n_vars`, with the expected cascade: 34 variables in the base branch, 33 when removing a single variable (`var-1`, `var-2`, `var-3`), 32 when removing two (`var-1-2`, `var-1-3`, `var-2-3`), and 31 when removing all three (`var-1-2-3`), confirming that the variable-elimination test was executed correctly across the 8 branches.
 
 #colbreak()
 
-*_Ranking_ global (8 ramas de eliminación de variables):*
+*Global ranking (8 variable-elimination branches):*
 
 #figure(
     align(center)[
@@ -415,29 +415,29 @@ El resto de validaciones no señalan ningún aviso real: los 8 _notebooks_ se le
           align: (left, center, center),
           fill: (col, row) => if row == 0 or col == 0{ rgb("d6e3da") },
           table.header(
-            table.cell(align:center)[*Modelo*], 
-            [*_Ranking_ medio (8 ramas)*], [*Desviación*]),
-          [*RF multisalida*],      [*1.25*], [0.46],
+            table.cell(align:center)[*Model*], 
+            [*Mean rank (8 branches)*], [*Std. deviation*]),
+          [*RF multi-output*],      [*1.25*], [0.46],
           [*RF individual*],       [1.75], [0.46],
-          [*XGBoost multisalida*], [3.31], [0.46],
+          [*Multi-output XGBoost*], [3.31], [0.46],
           [*RegressorChain*],      [3.69], [0.46],
           [*XGBoost*],             [5.00], [0.00],
-          [*MLP multisalida*],     [6.38], [0.52],
+          [*MLP multi-output*],     [6.38], [0.52],
           [*Ridge*],               [6.62], [0.52],
           [*MLP _custom loss_*],   [8.00], [0.00],
         )
     ], 
-    caption: [Resultados del extractor de resultados en las ramas de la #link(<prueba-1>)[*prueba de eliminación de variables*].],
+    caption: [Results of the results extractor on the branches of the #link(<prueba-1>)[*variable elimination test*].],
     kind: table
 )<tab-38>
 
-Como se puede ver en la #ref(<tab-38>), el _ranking_ por R² medio global (21 _targets_) es *estable en las 8 ramas de eliminación de variables*: _Random Forest_ multisalida y _Random Forest_ quedan siempre en 1ª/2ª posición (desviación 0.46, es decir, como mucho intercambian el puesto entre sí de una rama a otra) y MLP _custom loss_ queda siempre último (desviación 0.00, sin ninguna excepción en las 8 ramas). 
+As can be seen in #ref(<tab-38>), the ranking by mean global R² (21 _targets_) is *stable across the 8 variable-elimination branches*: multi-output _Random Forest_ and _Random Forest_ always remain in 1st/2nd place (deviation 0.46, i.e. they only swap places with each other from one branch to another) and Custom Loss MLP always comes last (deviation 0.00, no exception across the 8 branches). 
 
-Ningún modelo cambia de mitad de la tabla (`top-4` frente a `bottom-4`) al eliminar `cu_z`, `ni_z` y/o `mo_z`, lo que indica que la prueba de eliminación de variables no altera el _ranking_ de modelos, solo su rendimiento absoluto.
+No model changes half of the table (`top-4` versus `bottom-4`) when removing `cu_z`, `ni_z`, and/or `mo_z`, which indicates that the variable-elimination test does not alter the model ranking, only its absolute performance.
 
-*Barrido de `random_state` (_ranking_ global, 21 _targets_):* 
+*`random_state` sweep (global ranking, 21 _targets_):* 
 
-A diferencia de `comparador_barrido_rs`, que solo consideraba el R² medio de los dos _targets_ prioritarios, aquí se calcula también el _ranking_ medio sobre el *R² medio de los 21 _targets_*, y sobre un barrido ampliado: la rama `model-prep-rs-group-1` pasó de 101 a *491 semillas* evaluadas.
+Unlike `comparador_barrido_rs`, which only considered the mean R² of the two priority _targets_, here the mean rank is also calculated over the *mean R² of the 21 _targets_*, and over an expanded sweep: the `model-prep-rs-group-1` branch went from 101 to *491 seeds* evaluated.
 
 #figure(
     align(center)[
@@ -446,31 +446,31 @@ A diferencia de `comparador_barrido_rs`, que solo consideraba el R² medio de lo
           align: (left, center, center, center, center),
           fill: (col, row) => if row == 0 or col == 0 { rgb("d6e3da") },
           table.header(
-            table.cell(align: center)[*Modelo*], 
-            [*_Ranking_ medio \ (101 semillas)*], 
-            [*_Ranking_ medio \ (491 semillas)*], 
-            [*R² medio global \ (491 semillas)*], 
-            [*Desv. R² global*]
+            table.cell(align: center)[*Model*], 
+            [*Mean rank \ (101 seeds)*], 
+            [*Mean rank \ (491 seeds)*], 
+            [*Global mean R² \ (491 seeds)*], 
+            [*R² global std. dev.*]
             ),
-          [*RF multisalida*],      [*1.11*], [*1.12*], [0.0953],  [0.0033],
+          [*RF multi-output*],      [*1.11*], [*1.12*], [0.0953],  [0.0033],
           [*RF individual*],       [1.96],   [1.95],   [0.0892],  [0.0042],
-          [*XGBoost multisalida*], [3.04],   [3.08],   [0.0786],  [0.0049],
+          [*Multi-output XGBoost*], [3.04],   [3.08],   [0.0786],  [0.0049],
           [*RegressorChain*],      [3.90],   [3.85],   [0.0643],  [0.0116],
           [*Ridge*],               [5.48],   [5.25],   [-0.0164], [0.0000],
           [*MLP _custom loss_*],   [6.87],   [6.77],   [-0.0588], [0.0348],
-          [*MLP multisalida*],     [6.02],   [6.92],   [-0.0678], [0.0516],
+          [*MLP multi-output*],     [6.02],   [6.92],   [-0.0678], [0.0516],
           [*XGBoost*],             [7.62],   [7.06],   [-0.0636], [0.0000],
         )
     ],
-    caption: [Resultados del extractor de resultados en las ramas de la #link(<prueba-3>)[*prueba de barrido de `random_state`*].],
+    caption: [Results of the results extractor on the branches of the #link(<prueba-3>)[*`random_state` sweep test*].],
     kind: table
 )<tab-43>
 
-Como se puede ver en la #ref(<tab-43>), ampliar el barrido de 101 a 491 semillas *no cambia el _ranking_ medio de forma apreciable*. 
+As can be seen in #ref(<tab-43>), expanding the sweep from 101 to 491 seeds *does not noticeably change the mean ranking*. 
 
-La mayor variación es la de XGBoost, que pasa del puesto 7.62 al 7.06, sin llegar a adelantar a ningún otro modelo, lo que confirma que 101 semillas ya eran suficientes para una estimación estable. 
+The biggest change is for XGBoost, which goes from rank 7.62 to 7.06, without overtaking any other model, which confirms that 101 seeds was already enough for a stable estimate. 
 
-Este resultado, centrado en el R² medio de los *21 _targets_*, es coherente con el de `comparador_barrido_rs`: *_Random Forest_ multisalida* domina de forma robusta el _ranking_ global (los 21 _targets_ a la vez), mientras que *XGBoost multisalida* domina de forma igualmente robusta el _ranking_ restringido a los dos _targets_ prioritarios, hecho ya visto en múltiples ocasiones.
+This result, focused on the mean R² of the *21 _targets_*, is consistent with that of `comparador_barrido_rs`: *multi-output _Random Forest_* robustly dominates the global ranking (all 21 _targets_ at once), while *multi-output XGBoost* equally robustly dominates the ranking restricted to the two priority _targets_, a fact already seen multiple times.
 
 
 #let file = "../media/anexos/extractor_resultados.pdf"
@@ -484,23 +484,23 @@ Este resultado, centrado en el R² medio de los *21 _targets_*, es coherente con
   )[]
 }
 
-=== _Notebook_ para la comparación de variables (Prueba I) <notebook-p1>
+=== Variable comparison _notebook_ (Test I) <notebook-p1>
 
-===== Fundamentos y configuración
+===== Fundamentals and configuration
 
-Cada _notebook_ de modelado dentro de la primera prueba (véase #link(<prueba-1>)[*Eliminación de variables*]) exporta, como parte de su análisis de explicabilidad, un archivo `variables_menos_relevantes_<modelo>.csv` con las 10 variables que ese modelo concreto considera menos influyentes (el "bottom-10"). 
+Each modeling _notebook_ within the first test (see #link(<prueba-1>)[*Variable elimination*]) exports, as part of its explainability analysis, a `variables_menos_relevantes_<modelo>.csv` file with the 10 variables that specific model considers least influential (the "bottom-10"). 
 
-Este _notebook_ carga los ocho archivos, uno por modelo, y calcula un consenso sobre qué variables aparecen recurrentemente como poco relevantes independientemente del modelo empleado, con el objetivo de fundamentar la selección de variables a eliminar en la #link(<prueba-1>)[*Eliminación de variables*].
+This _notebook_ loads the eight files, one per model, and calculates a consensus on which variables recurrently appear as low-relevance regardless of the model used, with the aim of grounding the variable selection to be removed in the #link(<prueba-1>)[*Variable elimination*] test.
 
-===== Metodología
+===== Methodology
 
-Para cada variable que aparece en al menos un `bottom-10`, se calcula su frecuencia (en cuántos de los 8 modelos aparece) y su posición media dentro del `bottom-10` (1 = la variable considerada menos relevante de todas, 10 = la décima menos relevante). 
+For each variable that appears in at least one `bottom-10`, its frequency (in how many of the 8 models it appears) and its mean position within the `bottom-10` are calculated (1 = the variable considered least relevant of all, 10 = the tenth least relevant). 
 
-El _ranking_ final se ordena primero por frecuencia (descendente) y, en caso de empate, por posición media (ascendente, priorizando las que son consistentemente de las peores). Se establece como "candidata fuerte a eliminar" cualquier variable que aparezca en al menos la mitad de los modelos utilizables ($"umbral" = max(2, ("n_modelos"+1)div 2)$, es decir, 4 de 8 en este caso).
+The final ranking is sorted first by frequency (descending) and, in case of a tie, by mean position (ascending, prioritizing those consistently among the worst). Any variable appearing in at least half of the usable models ($"threshold" = max(2, ("n_models"+1)div 2)$, i.e. 4 of 8 in this case) is set as a "strong candidate for removal."
 
-===== Resultados
+===== Results
 
-En la #ref(<tab-39>) se puede ver el _ranking_ de consenso resultante tras realizar la comparación con los 8 modelos base.
+#ref(<tab-39>) shows the resulting consensus ranking after carrying out the comparison across the 8 base models.
 
 #figure(
     align(center)[
@@ -510,10 +510,10 @@ En la #ref(<tab-39>) se puede ver el _ranking_ de consenso resultante tras reali
             fill: (col, row) => if row == 0 or col == 0{ rgb("d6e3da") }, 
             table.header(
                 table.cell(align: center)[*Variable*], 
-                [*Frecuencia*], [*Posición media*], 
-                table.cell(align: center)[*Modelos*]), 
-                [*cu_z*],                   [8/8], [4.9], [Todos], 
-                [*ni_z*],                   [7/8], [4.4], [Todos salvo RegressorChain], 
+                [*Frequency*], [*Mean position*], 
+                table.cell(align: center)[*Models*]), 
+                [*cu_z*],                   [8/8], [4.9], [All], 
+                [*ni_z*],                   [7/8], [4.4], [All except RegressorChain], 
                 [*dem_orientacion_deg_z*],  [6/8], [6.8], [MLP Custom, RF Multi, RF, RegressorChain, Ridge, XGBoost], 
                 [*mo_z*],                   [5/8], [5.0], [MLP Multi, RF Multi, RF, RegressorChain, Ridge], 
                 [*eu_sand_content_z*],      [5/8], [5.6], [MLP Multi, MLP Custom, Ridge, XGB Multi, XGBoost], 
@@ -522,17 +522,17 @@ En la #ref(<tab-39>) se puede ver el _ranking_ de consenso resultante tras reali
                 [*as_z*],                   [4/8], [5.0], [MLP Multi, MLP Custom, RF, Ridge], 
                 [*dem_pendiente_deg_z*],    [4/8], [6.0], [RF Multi, RF, RegressorChain, XGBoost], )
     ],
-    caption: [_Ranking_ de variables menos relevantes.],
+    caption: [Ranking of least relevant variables.],
     kind: table
 )<tab-39>
 
-*`cu_z`* (cobre) aparece en el bottom-10 de los 8/8 modelos, y `ni_z` (níquel) en 7/8, siendo las dos candidatas más consistentes de todo el _ranking_. Ambas coinciden, además, con dos de las tres variables efectivamente probadas en el #link(<prueba-1>)[*Eliminación de variables*] (`cu_z`, `ni_z`, `mo_z`). 
+*`cu_z`* (copper) appears in the bottom-10 of all 8/8 models, and `ni_z` (nickel) in 7/8, making them the two most consistent candidates in the entire ranking. Both, moreover, coincide with two of the three variables actually tested in the #link(<prueba-1>)[*Variable elimination*] test (`cu_z`, `ni_z`, `mo_z`). 
 
-La tercera variable de esa prueba, `mo_z`, aparece también entre las candidatas fuertes (5/8, posición media 5.0), aunque por detrás de `dem_orientacion_deg_z` (6/8), que no llegó a probarse pese a tener mayor consenso, esto fue para comprobar como afectaría la eliminación de una variable algo más relevante a los modelos. 
+The third variable in that test, `mo_z`, also appears among the strong candidates (5/8, mean position 5.0), although behind `dem_orientacion_deg_z` (6/8), which was not tested despite having greater consensus; this was in order to check how removing a somewhat more relevant variable would affect the models. 
 
 #colbreak()
 
-En la #ref(<fig-20>) se pueden ver varias gráficas que muestran de diferentes formas la frecuencia de aparición que tienen las diferentes variables dentro del `bottom-10`.
+#ref(<fig-20>) shows several charts displaying, in different ways, the appearance frequency of the different variables within the `bottom-10`.
 
 #figure(
   grid(
@@ -541,7 +541,7 @@ En la #ref(<fig-20>) se pueden ver varias gráficas que muestran de diferentes f
     row-gutter: 1em,
     image("../media/barras-frec.png"), image("../media/heat-frec.png"),
   ),
-  caption: [Gráfico de barras y _heatmap_ de la frecuencia de los modelos relevantes.],
+  caption: [Bar chart and _heatmap_ of the relevant models' frequency.],
   kind: image,
 ) <fig-20>
 
@@ -557,24 +557,24 @@ En la #ref(<fig-20>) se pueden ver varias gráficas que muestran de diferentes f
   )[]
 }
 
-=== _Notebook_ para la comparación de barrido de random_state (Prueba III) <notebook-p3>
+=== `random_state` sweep comparison _notebook_ (Test III) <notebook-p3>
 
-==== Fundamentos y configuración
+==== Fundamentals and configuration
 
-Todas las comparativas anteriores se basan en una única semilla de entrenamiento (`random_state=42`). Este _notebook_ responde a la pregunta de si el _ranking_ de modelos se mantiene estable al cambiar la semilla, cargando los resultados de la #link(<prueba-3>)[*Barrido de random_state*]: un barrido de 101 semillas (`random_state` de 0 a 100) para cada uno de los 8 modelos, calculado sobre los dos _targets_ prioritarios.
+All the previous comparisons are based on a single training seed (`random_state=42`). This _notebook_ answers the question of whether the model ranking remains stable when the seed changes, loading the results of the #link(<prueba-3>)[*random_state sweep*]: a sweep of 101 seeds (`random_state` from 0 to 100) for each of the 8 models, calculated on the two priority _targets_.
 
 #rect[
-    *Nota:*\
-    El _notebook_ exportado forma parte de la primera iteración de la #link(<prueba-3>)[*Prueba de barrido de random_state*], la segunda iteración genera más modelos.
+    *Note:*\
+    The exported _notebook_ is part of the first iteration of the #link(<prueba-3>)[*random_state sweep test*]; the second iteration generates more models.
 ]
 
-==== Metodología
+==== Methodology
 
-Para cada semilla y modelo se calcula `r2_medio_prioritarios`, la media del R² sobre `earthworm_shannon_z` y `earthworm_richness_z`. Con las $101 times 8 = 808$ combinaciones resultantes se construye, para cada semilla, un _ranking_ de los 8 modelos (posición 1 = mejor R² medio de esa semilla), y se agregan estadísticos de estabilidad: media, desviación estándar, mínimo, máximo y el porcentaje de semillas en las que cada modelo queda dentro del `top-1`, `top-2`, `top-3` y `top-5`.
+For each seed and model, `r2_medio_prioritarios` is calculated, the average R² over `earthworm_shannon_z` and `earthworm_richness_z`. With the resulting $101 times 8 = 808$ combinations, a ranking of the 8 models is built for each seed (position 1 = best mean R² for that seed), and stability statistics are aggregated: mean, standard deviation, minimum, maximum, and the percentage of seeds in which each model falls within `top-1`, `top-2`, `top-3`, and `top-5`.
 
-==== Resultados
+==== Results
 
-En la #ref(<tab-40>) se pueden ver, para cada modelo, el R² medio y las dos estadísticas de estabilidad más representativas (`top-1` y `top-3`) obtenidas tras ejecutar el _notebook_ comparador creado para la prueba de barrido de rs (véase #link(<prueba-3>)[*Prueba de barrido de `random_state`*]); las cuatro estadísticas completas (`top-1`, `top-2`, `top-3` y `top-5`) se muestran de forma gráfica en la #ref(<fig-21>).
+#ref(<tab-40>) shows, for each model, the mean R² and the two most representative stability statistics (`top-1` and `top-3`) obtained after running the comparator _notebook_ created for the random_state sweep test (see #link(<prueba-3>)[*random_state sweep test*]); the four complete statistics (`top-1`, `top-2`, `top-3`, and `top-5`) are shown graphically in #ref(<fig-21>).
 
 #figure(
     align(center)[
@@ -583,33 +583,33 @@ En la #ref(<tab-40>) se pueden ver, para cada modelo, el R² medio y las dos est
             align: (left, center, center, center, center), 
             fill: (col, row) => if row == 0 or col == 0 { rgb("d6e3da") }, 
             table.header(
-                table.cell(align: center)[*Modelo*], 
-                [*R² medio (101 semillas)*], [*Desv. estándar*], [*% en top-1*], [*% en top-3*]), 
-                [*XGBoost Multisalida*],      [0.5605], [0.0076], [100.0%], [100.0%], 
+                table.cell(align: center)[*Model*], 
+                [*Mean R² (101 seeds)*], [*Std. dev.*], [*% in top-1*], [*% in top-3*]), 
+                [*Multi-output XGBoost*],      [0.5605], [0.0076], [100.0%], [100.0%], 
                 [*RF Individual*],            [0.5316], [0.0074], [0.0%],   [100.0%], 
                 [*RegressorChain*],           [0.5030], [0.0111], [0.0%],   [100.0%], 
-                [*RandomForest Multisalida*], [0.4317], [0.0086], [0.0%],   [0.0%], 
+                [*RandomForest Multi-output*], [0.4317], [0.0086], [0.0%],   [0.0%], 
                 [*XGBoost Individual*],       [0.4397], [0.0000], [0.0%],   [0.0%], 
-                [*MLP Estándar*],             [0.3903], [0.0330], [0.0%],   [0.0%], 
-                [*MLP Pérdida Custom*],       [0.3677], [0.0422], [0.0%],   [0.0%], 
-                [*Regresión Individual*],     [0.2592], [0.0000], [0.0%],   [0.0%]
+                [*MLP Standard*],             [0.3903], [0.0330], [0.0%],   [0.0%], 
+                [*MLP Custom Loss*],       [0.3677], [0.0422], [0.0%],   [0.0%], 
+                [*Individual Regression*],     [0.2592], [0.0000], [0.0%],   [0.0%]
             )
     ],
-    caption: [Resultados de la ejecución del comparador de la prueba de barrido.],
+    caption: [Results of running the sweep test comparator.],
     kind: table,
 )<tab-40>
 
-Este es, de todos los análisis de este anexo, el que ofrece la evidencia más contundente: *XGBoost multisalida* queda en primera posición en las 101 de 101 semillas evaluadas (100%), sobre el R² medio de los dos _targets_ prioritarios. 
+This is, of all the analyses in this appendix, the one that offers the most compelling evidence: *multi-output XGBoost* remains in first place in 101 of the 101 seeds evaluated (100%), on the mean R² of the two priority _targets_. 
 
-Le siguen, siempre dentro del top-3 (aunque nunca del top-1), _Random Forest_ individual y RegressorChain. 
+It is followed, always within the top-3 (although never top-1), by individual _Random Forest_ and RegressorChain. 
 
-La desviación estándar de XGBoost multisalida (0.0076) es además una de las más bajas del conjunto, lo que indica que su ventaja no solo es consistente en _ranking_ sino también estable en magnitud, sin depender de haber tenido "suerte" con la semilla 42 usada en el resto de anexos.
+Multi-output XGBoost's standard deviation (0.0076) is also one of the lowest in the set, indicating that its advantage is not only consistent in ranking but also stable in magnitude, without depending on having had "luck" with the seed 42 used in the rest of the appendices.
 
-Nótese que Ridge y XGBoost Individual muestran una desviación estándar de 0.0000: al ser modelos deterministas frente a la semilla de partición de datos en esta prueba concreta (la búsqueda de hiperparámetros no se repite por semilla en el barrido), su R² no varía entre iteraciones.
+Note that Ridge and Individual XGBoost show a standard deviation of 0.0000: being deterministic models with respect to the data-partition seed in this particular test (hyperparameter search is not repeated per seed in the sweep), their R² does not vary between iterations.
 
 #colbreak()
 
-En la #ref(<fig-21>) se pueden ver las gráficas de porcentaje de veces en la que los modelos han estado dentro de los tops 1, 2, 3 y 5 respectivamente.
+#ref(<fig-21>) shows the charts of the percentage of times the models have been within tops 1, 2, 3, and 5 respectively.
 
 #figure(
   grid(
@@ -620,7 +620,7 @@ En la #ref(<fig-21>) se pueden ver las gráficas de porcentaje de veces en la qu
     image("../media/top1.png"), image("../media/top2.png"),
     image("../media/top3.png"), image("../media/top5.png"),
   ),
-  caption: [Gráficas de top 1, 2, 3 y 5 en base al porcentaje de veces que un modelos se encuentra dentro de ese top.],
+  caption: [Charts of top 1, 2, 3, and 5 based on the percentage of times a model is within that top.],
   kind: image,
 ) <fig-21>
 
@@ -636,29 +636,29 @@ En la #ref(<fig-21>) se pueden ver las gráficas de porcentaje de veces en la qu
   )[]
 }
 
-=== _Notebooks_ para la prueba de ensamblado (Prueba IV) <notebooks-p4>
+=== Ensembling test _notebooks_ (Test IV) <notebooks-p4>
 
-==== _Notebook_ de ensamblado de predicciones sin meta-modelos (Prueba IV.I) <notebook-p4-1>
+==== Prediction ensembling _notebook_ without meta-models (Test IV.I) <notebook-p4-1>
 
-===== Fundamentos y configuración
+===== Fundamentals and configuration
 
-Este _notebook_ explora si combinar las predicciones de los ocho modelos base, mediante métodos de combinación fijos y predefinidos (sin entrenar ningún modelo adicional sobre ellas), mejora el resultado obtenido por el mejor modelo individual. Corresponde a la rama `model-prep-mixin` (véase #link(<dist-ramas-y-notebooks>)[*Anexo VI*]).
+This _notebook_ explores whether combining the predictions of the eight base models, using fixed, predefined combination methods (without training any additional model on them), improves upon the result obtained by the best individual model. It corresponds to the `model-prep-mixin` branch (see #link(<dist-ramas-y-notebooks>)[*Appendix VI*]).
 
-===== Metodología
+===== Methodology
 
-Sobre las 65 filas de `eval.csv`, se reserva un subconjunto de calibración (`meta-train`, 45 filas) para calcular los pesos de las combinaciones que los necesitan, y un subconjunto de _holdout_ (20 filas) sobre el que se evalúa el resultado final, evitando así que la propia combinación se beneficie de haber "visto" los datos con los que se evalúa. 
+Over the 65 rows of `eval.csv`, a calibration subset is reserved (`meta-train`, 45 rows) to calculate the weights of the combinations that need them, and a _holdout_ subset (20 rows) on which the final result is evaluated, thereby avoiding the combination itself benefiting from having "seen" the data used for evaluation. 
 
-Se prueban cinco métodos de combinación, por cada uno de los 21 _targets_:
+Five combination methods are tested, for each of the 21 _targets_:
 
-+ *Media simple:* Promedio aritmético de las predicciones de los 8 modelos.
-+ *Media ponderada por R²:* Cada modelo pesa en proporción a su R² en `meta-train` (recortado a 0 si es negativo).
-+ *_Top-k_:* Promedio simple de únicamente los k modelos con mejor R² en `meta-train`.
-+ *Mediana:* Mediana de las 8 predicciones, más robusta frente a un modelo con una predicción muy desviada.
-+ *_Stacking_ convexo:* Pesos $ w_i >= 0 "con" sum_i w_i = 1 $ que minimizan el MSE en `meta-train`, obtenidos mediante optimización numérica (`scipy.optimize.minimize`, método SLSQP).
++ *Simple average:* Arithmetic mean of the predictions of the 8 models.
++ *R²-weighted average:* Each model's weight is proportional to its R² on `meta-train` (clipped to 0 if negative).
++ *_Top-k_:* Simple average of only the k models with the best R² on `meta-train`.
++ *Median:* Median of the 8 predictions, more robust against a model with a very skewed prediction.
++ *Convex _stacking_:* Weights $ w_i >= 0 "with" sum_i w_i = 1 $ that minimize the MSE on `meta-train`, obtained through numerical optimization (`scipy.optimize.minimize`, SLSQP method).
 
-===== Resultados
+===== Results
 
-En la #ref(<tab-41>) se puede ver un resumen de los resultados obtenidos tras ejecutar la primera parte de la #link(<prueba-4>)[*Prueba de ensamblado de predicciones*].
+#ref(<tab-41>) shows a summary of the results obtained after running the first part of the #link(<prueba-4>)[*Prediction ensembling test*].
 
 #figure(
     align(center)[
@@ -667,20 +667,20 @@ En la #ref(<tab-41>) se puede ver un resumen de los resultados obtenidos tras ej
             align: (left, center), 
             fill: (col, row) => if row == 0 or col == 0 { rgb("d6e3da") }, 
             table.header(
-                table.cell(align: center)[*Métrica*], [*Valor*]), 
-                [*_Targets_ evaluados*],                                                  [21], 
-                [*_Targets_ donde alguna combinación supera al mejor modelo individual*], [4/21 (19%)], 
-                [*_Targets_ con señal predictiva real (mejor R² > 0)*],                   [15/21 (71%)], 
-                [*_Targets_ sin señal predictiva en ningún método*],                      [6/21] 
+                table.cell(align: center)[*Metric*], [*Value*]), 
+                [*_Targets_ evaluated*],                                                  [21], 
+                [*_Targets_ where some combination beats the best individual model*], [4/21 (19%)], 
+                [*_Targets_ with real predictive signal (best R² > 0)*],                   [15/21 (71%)], 
+                [*_Targets_ with no predictive signal in any method*],                      [6/21] 
         )
     ],
-    caption: [Resultados de la prueba de ensamblado de predicciones sin meta-modelos.],
+    caption: [Results of the prediction ensembling test without meta-models.],
     kind: table
 )<tab-41>
 
-El resultado es mayoritariamente negativo para este enfoque: en 4 de cada 5 _targets_, ninguno de los cinco métodos de combinación fijos mejora sobre el mejor modelo individual disponible para ese _target_ concreto. 
+The result is mostly negative for this approach: in 4 out of every 5 _targets_, none of the five fixed combination methods improve upon the best available individual model for that specific _target_. 
 
-Esto sugiere que, con el tamaño de _holdout_ disponible (20 filas), los pesos calculados en `meta-train` no generalizan lo suficientemente bien como para superar de forma consistente a simplemente elegir el mejor modelo individual, un resultado que motiva directamente la variante explorada en el siguiente _notebook_, que sustituye estos métodos fijos por `meta-modelos` entrenados.
+This suggests that, with the available _holdout_ size (20 rows), the weights calculated on `meta-train` do not generalize well enough to consistently outperform simply choosing the best individual model, a result that directly motivates the variant explored in the following _notebook_, which replaces these fixed methods with trained `meta-models`.
 
 #let file = "../media/anexos/prueba_ensamblado.pdf"
 #let total_pages = 19 
@@ -693,23 +693,23 @@ Esto sugiere que, con el tamaño de _holdout_ disponible (20 filas), los pesos c
   )[]
 }
 
-==== _Notebook_ de ensamblado de predicciones con meta-modelos (Prueba IV.II) <notebook-p4-2>
+==== Prediction ensembling _notebook_ with meta-models (Test IV.II) <notebook-p4-2>
 
-===== Fundamentos y configuración
+===== Fundamentals and configuration
 
-Extiende la idea del _notebook_ anterior sustituyendo los métodos de combinación fijos por `meta-modelos` entrenados: en vez de calcular unos pesos con una fórmula cerrada, se entrena un modelo de regresión adicional cuya entrada son las predicciones de los 8 modelos base, y cuya salida es la predicción combinada final. 
+Extends the idea of the previous _notebook_ by replacing the fixed combination methods with trained `meta-models`: instead of calculating weights via a closed-form formula, an additional regression model is trained whose input is the predictions of the 8 base models, and whose output is the final combined prediction. 
 
-Corresponde a la rama `model-prep-mixin-1` (véase #link(<dist-ramas-y-notebooks>)[*Anexo VI*]), en la que, a diferencia de `model-prep-mixin`, se prueba con la totalidad de los 21 _targets_.
+Corresponds to the `model-prep-mixin-1` branch (see #link(<dist-ramas-y-notebooks>)[*Appendix VI*]), in which, unlike `model-prep-mixin`, all 21 _targets_ are tested.
 
-===== Metodología
+===== Methodology
 
-Se emplea la misma partición `meta-train` (45 filas) / _holdout_ (20 filas) que en el _notebook_ anterior. Sobre `meta-train` se entrenan cinco `meta-modelos` candidatos por cada _target_: *Ridge, Lasso, ElasticNet, Regresión Lineal y _Random Forest_*, todos ellos de `scikit-learn` con su configuración por defecto salvo la regularización. 
+The same `meta-train` (45 rows) / _holdout_ (20 rows) split as in the previous _notebook_ is used. On `meta-train`, five candidate `meta-models` are trained per _target_: *Ridge, Lasso, ElasticNet, Linear Regression, and _Random Forest_*, all from `scikit-learn` with their default configuration except for regularization. 
 
-Antes de evaluar cada `meta-modelo` sobre el _holdout_, se ejecuta una comprobación automática (_smoke\_test_) que descarta cualquier predicción con valores _NaN_ o infinitos.
+Before evaluating each `meta-model` on the _holdout_, an automatic check (_smoke test_) is run to discard any prediction with _NaN_ or infinite values.
 
-===== Resultados
+===== Results
 
-En la #ref(<tab-42>) se puede ver un resumen de los resultados obtenidos tras ejecutar la segunda parte de la #link(<prueba-4>)[*Prueba de ensamblado de predicciones*].
+#ref(<tab-42>) shows a summary of the results obtained after running the second part of the #link(<prueba-4>)[*Prediction ensembling test*].
 
 #figure(
     align(center)[
@@ -718,24 +718,24 @@ En la #ref(<tab-42>) se puede ver un resumen de los resultados obtenidos tras ej
             align: (left, center), 
             fill: (col, row) => if row == 0 or col == 0{ rgb("d6e3da") }, 
             table.header(
-                table.cell(align: center)[*Métrica*], 
-                [*Valor*]
+                table.cell(align: center)[*Metric*], 
+                [*Value*]
                 ), 
-                [*_Targets_ evaluados*], [21], 
-                [*_Targets_ donde algún `meta-modelo`/ensamblado supera al mejor individual*], [9/21 (43%)], 
-                [*_Targets_ con señal predictiva real (mejor R² > 0)*], [18/21 (86%)], 
-                [*_Targets_ sin señal predictiva en ningún método*], [3/21] 
+                [*_Targets_ evaluated*], [21], 
+                [*_Targets_ where some `meta-model`/ensemble beats the best individual model*], [9/21 (43%)], 
+                [*_Targets_ with real predictive signal (best R² > 0)*], [18/21 (86%)], 
+                [*_Targets_ with no predictive signal in any method*], [3/21] 
         )
     ],
-    caption: [Resultados de la prueba de ensamblado de predicciones con meta-modelos.],
+    caption: [Results of the prediction ensembling test with meta-models.],
     kind: table
 )<tab-42>
 
-A diferencia de los métodos de combinación fijos del _notebook_ anterior (19% de mejora), entrenar un `meta-modelo` mejora sobre el mejor individual en más del doble de _targets_ (43%), lo que sugiere que, aunque el _holdout_ es pequeño, un `meta-modelo` simple (Ridge, Lasso...) consigue capturar patrones de complementariedad entre los modelos base que un método de combinación fijo no puede aprovechar. 
+Unlike the fixed combination methods from the previous _notebook_ (19% improvement rate), training a `meta-model` improves upon the best individual model in more than double the _targets_ (43%), which suggests that, even though the _holdout_ is small, a simple `meta-model` (Ridge, Lasso...) manages to capture complementarity patterns between the base models that a fixed combination method cannot exploit. 
 
-El caso más llamativo es `coll_species_richness_z`, el _target_ sin señal predictiva real en ningún modelo individual sobre este _holdout_ (-0.069 incluso para su mejor modelo individual, _Random Forest_ multisalida; nótese que esta cifra corresponde al _holdout_ de 20 filas de esta prueba, no al `eval.csv` completo del #link(<modelos-empleados>)[*Anexo II*], donde el mismo _target_ llega a valores bastante más bajos), donde un `meta-modelo` _Random Forest_ alcanza un *R²=0.523* sobre el _holdout_, la mejora más drástica de todo el análisis. 
+The most striking case is `coll_species_richness_z`, the _target_ with no real predictive signal from any individual model on this _holdout_ (-0.069 even for its best individual model, multi-output _Random Forest_; note that this figure corresponds to this test's 20-row _holdout_, not to the complete `eval.csv` from #link(<modelos-empleados>)[*Appendix II*], where the same _target_ reaches considerably lower values), where a _Random Forest_ `meta-model` achieves an *R²=0.523*, the most drastic improvement in the entire analysis. 
 
-También destaca `earthworm_richness_z`, uno de los _targets_ prioritarios, donde un `meta-modelo` Ridge (R²=0.523) supera ligeramente al mejor modelo individual, XGBoost multisalida (R²=0.509).
+Also notable is `earthworm_richness_z`, one of the priority _targets_, where a Ridge `meta-model` (R²=0.523) slightly beats the best individual model, multi-output XGBoost (R²=0.509).
 
 #let file = "../media/anexos/prueba_ensamblado_con_modelos.pdf"
 #let total_pages = 19 

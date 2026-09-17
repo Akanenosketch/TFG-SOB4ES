@@ -1,7 +1,7 @@
-= Planificación y seguimiento <planificacion-y-seguimiento>
-== Planificación <planificacion>
+= Planning and monitoring <planificacion-y-seguimiento>
+== Planning <planificacion>
 
-La planificación de este trabajo se inició en mayo de 2026, momento en el que se formaliza el plan de desarrollo tal y como se indica en la #ref(<tab-8>):
+The planning for this thesis began in May 2026, at which point the development plan was formalized as indicated in #ref(<tab-8>):
 
 #figure(
   align(center)[
@@ -10,49 +10,49 @@ La planificación de este trabajo se inició en mayo de 2026, momento en el que 
       align: (horizon),
       fill: (col, row) => if row == 0 or col == 0 { rgb("d6e3da") }, 
     table.header(
-      table.cell(align: center)[*Período*],
-      table.cell(align: center)[*Fase CRISP-ML(Q)*],
-      table.cell(align: center)[*Actividades Planificadas*],
-      table.cell(align: center)[*Hitos*]),  
-    table.cell(align: center)[*Mayo*], 
-      table.cell(align: left)[Comprensión y preparación inicial de los datos.], 
-      table.cell(align: left )[Ingesta, limpieza, armonización e integración de los datos (ficheros y fuentes remotas).], 
-      table.cell(align: left)[_Datasets_ intermedios de los datos en ficheros como de los datos de solicitudes remotas.], 
-    table.cell(align: center)[*1 jun - 15 jun*], 
-      table.cell(align: left)[Cierre de la preparación de los datos.], 
-      table.cell(align: left)[Correcciones de los _notebooks_ de ingesta y procesamiento de datos. Búsquedas iniciales sobre modelos predictivos.], 
-      table.cell(align: left)[_Datasets_ de datos finales. Lista de posibles modelos predictivos a probar.], 
-    table.cell(align: center)[*16 jun - 1 jul*], 
-      table.cell(align: left)[Desarrollo y entrenamiento de modelos], 
-      table.cell(align: left)[Preparación de los modelos para entrenarlos y experimentar con las diferentes variables posibles.], 
-      table.cell(align: left)[Modelos entrenados. Documentación aparte sobre los diferentes modelos desarrollados.],
-    table.cell(align: center)[*2 jul -15 ago*], 
-      table.cell(align: left)[Evaluación de modelos y mejoras],
-      table.cell(align: left)[Evaluar los modelos teniendo en cuenta las métricas resultantes de todas las pruebas. Mejorar los diferentes modelos en base a los resultados obtenidos en las pruebas.], 
-      table.cell(align: left)[Informes sobre las pruebas realizadas en los diferentes modelos y sus correspondientes resultados. Modelos predictivos mejorados (múltiples iteraciones de ellos) en base a lo obtenido en las pruebas anteriores.],
-    table.cell(align: center)[*16 ago - sept*], 
-      table.cell(align: left)[Documentación final, revisión y entrega],
-      table.cell(align: left)[Completar la limpieza y el refinamiento de la documentación final. Comprobar que todo lo elaborado funciona correctamente. Preparar el material de soporte necesario para la defensa.], 
-      table.cell(align: left)[Documentación revisada y pulida. Materiales de apoyo para la defensa (i.e. presentación, documentación adicional). Todos los archivos requeridos para la entrega.],
+      table.cell(align: center)[*Period*],
+      table.cell(align: center)[*CRISP-ML(Q) Phase*],
+      table.cell(align: center)[*Planned Activities*],
+      table.cell(align: center)[*Milestones*]),  
+    table.cell(align: center)[*May*], 
+      table.cell(align: left)[Initial data understanding and preparation.], 
+      table.cell(align: left )[Ingestion, cleaning, harmonization, and integration of the data (files and remote sources).], 
+      table.cell(align: left)[Intermediate _datasets_ of both the file-based data and the remote request data.], 
+    table.cell(align: center)[*Jun 1 - Jun 15*], 
+      table.cell(align: left)[Closing of data preparation.], 
+      table.cell(align: left)[Corrections to the data ingestion and processing _notebooks_. Initial searches on predictive models.], 
+      table.cell(align: left)[Final data _datasets_. List of possible predictive models to test.], 
+    table.cell(align: center)[*Jun 16 - Jul 1*], 
+      table.cell(align: left)[Model development and training], 
+      table.cell(align: left)[Preparing the models to train them and experiment with the different possible variables.], 
+      table.cell(align: left)[Trained models. Separate documentation on the different models developed.],
+    table.cell(align: center)[*Jul 2 - Aug 15*], 
+      table.cell(align: left)[Model evaluation and improvements],
+      table.cell(align: left)[Evaluate the models taking into account the metrics resulting from all the tests. Improve the different models based on the results obtained in the tests.], 
+      table.cell(align: left)[Reports on the tests carried out on the different models and their corresponding results. Improved predictive models (multiple iterations of them) based on what was obtained in the previous tests.],
+    table.cell(align: center)[*Aug 16 - Sept*], 
+      table.cell(align: left)[Final documentation, review, and submission],
+      table.cell(align: left)[Complete the cleanup and refinement of the final documentation. Verify that everything produced works correctly. Prepare the support material needed for the defense.], 
+      table.cell(align: left)[Reviewed and polished documentation. Support materials for the defense (i.e. presentation, additional documentation). All files required for submission.],
     )],
-     caption: [Planificación del TFG.],
+     caption: [Thesis planning.],
      kind: table,
 )<tab-8>
 
-Dentro de la planificación no se detallan los elementos relacionados con la documentación, debido a que este es un elemento que se ha planificado realizar a lo largo de toda la duración de este trabajo de fin de grado. Esto permite tener todos los datos y progresos realizados ya redactados para facilitar las actividades de pulido y mejora de la documentación de la memoria del TFG. 
+Within the planning, elements related to documentation are not detailed, because this is an element that has been planned to be carried out throughout the entire duration of this thesis. This allows all the data and progress made to already be written up, facilitating the polishing and improvement activities of the thesis report's documentation. 
 
-También, como se puede ver en la planificación (véase #ref(<tab-8>)), la aplicación de CRISP-ML(Q) se ha adaptado a las necesidades de este trabajo, motivo por el cual los nombres de las fases no coinciden completamente con lo indicado en la correspondiente documentación sobre la metodología de desarrollo.     
+Also, as can be seen in the planning (see #ref(<tab-8>)), the application of CRISP-ML(Q) has been adapted to the needs of this thesis, which is why the names of the phases do not fully match what is indicated in the corresponding documentation on the development methodology.     
 
 #colbreak()
 
-En el siguiente Diagrama de Gantt, podemos ver de forma más gráfica la planificación que se ha realizado para la elaboración de este trabajo.         
+In the following Gantt chart, we can see, in a more graphical way, the planning that has been carried out for the development of this thesis.         
 
 #figure(
   image("../media/diagrama-gantt.png"),
-  caption: [Diagrama de Gantt con la planificación del TFG.],
+  caption: [Gantt chart with the thesis planning.],
 )<fig-3>
 
-Además del diagrama de Gantt mostrado en la #ref(<fig-3>), en la #ref(<tab-9>) se muestra la distribución de horas y porcentaje de esfuerzo estimado para cada una de las correspondientes fases de desarrollo de este trabajo.
+In addition to the Gantt chart shown in #ref(<fig-3>), #ref(<tab-9>) shows the distribution of hours and estimated percentage of effort for each of the corresponding development phases of this thesis.
 
 #figure(
   align(center)[
@@ -61,86 +61,86 @@ Además del diagrama de Gantt mostrado en la #ref(<fig-3>), en la #ref(<tab-9>) 
       align: (horizon),
       fill: (col, row) => if row == 0 or col == 0 { rgb("d6e3da") },        
     table.header(
-      table.cell(align: center)[*Fase CRISP-ML(Q)*],
-      table.cell(align: center)[*Duración estimada \ (en horas)*],
-      table.cell(align: center)[*Porcentaje de esfuerzo \ estimado (%)*],),  
-    table.cell(align: left)[*Comprensión y preparación inicial de los datos*], 
+      table.cell(align: center)[*CRISP-ML(Q) Phase*],
+      table.cell(align: center)[*Estimated duration \ (in hours)*],
+      table.cell(align: center)[*Estimated \ effort percentage (%)*],),  
+    table.cell(align: left)[*Initial data understanding and preparation*], 
       table.cell(align: center)[50], 
       table.cell(align: center)[16.7%], 
-    table.cell(align: left)[*Cierre de la preparación de los datos*], 
+    table.cell(align: left)[*Closing of data preparation*], 
       table.cell(align: center)[40], 
       table.cell(align: center)[13.3%], 
-    table.cell(align: left)[*Modelado de los modelos*], 
+    table.cell(align: left)[*Model modeling*], 
       table.cell(align: center)[70], 
       table.cell(align: center)[23.3%], 
-    table.cell(align: left)[*Evaluación de modelos y mejoras*], 
+    table.cell(align: left)[*Model evaluation and improvements*], 
       table.cell(align: center)[110], 
       table.cell(align: center)[36.7%], 
-    table.cell(align: left)[*Documentación final, revisión y entrega*], 
+    table.cell(align: left)[*Final documentation, review, and submission*], 
       table.cell(align: center)[30], 
       table.cell(align: center)[10%], 
     table.cell(align: left)[*Total*], 
       table.cell(align: center)[300], 
       table.cell(align: center)[100%],
     )],
-     caption: [Distribución de horas y porcentajes de esfuerzo estimados.],
+     caption: [Distribution of estimated hours and effort percentages.],
      kind: table,
 )<tab-9>
 
 
-== Puntos críticos <puntos-criticos>
+== Critical points <puntos-criticos>
 
-Dentro de un proyecto, especialmente dentro del ciclo de vida del mismo, los *puntos críticos* se definen como aquellos componentes, fases o tareas, que debido a la complejidad técnica o al desconocimiento inicial al empezar el proyecto, presentan un riesgo más elevado de poder provocar desviaciones en el cronograma establecido inicialmente. También pueden afectar en mayor o menor medida a la calidad del producto final.
+Within a project, especially within its life cycle, *critical points* are defined as those components, phases, or tasks that, due to technical complexity or initial unfamiliarity when starting the project, present a higher risk of possibly causing deviations from the initially established timeline. They can also affect, to a greater or lesser degree, the quality of the final product.
 
-Dentro del marco de este TFG, los principales puntos críticos se concentran en el desarrollo de modelos y la evaluación formal de los mismos. A continuación, se describirán los diferentes puntos críticos y sus riesgos de forma más detallada y las estrategias de mitigación aplicadas.
-
-#colbreak()
-
-=== Desarrollo y parametrización de los modelos predictivos
-
-El desarrollo y parametrización de los modelos predictivos se considera como un punto crítico debido a que el rendimiento final del sistema va a depender de las decisiones tomadas al inicio del desarrollo. Entre esas decisiones se destacan las siguientes:
-+ Número y tipo de modelos a entrenar y desarrollar.
-+ Selección del espacio y  tiempo de búsqueda/cómputo disponible.
-
-La selección de modelos debe de contar con el hecho de que se dispone de un set reducido de datos. Si se seleccionan modelos, los cuales no operan bien con pocos datos, entonces como consecuencia los rendimientos van a ser mucho peores de lo esperable. 
-
-Además, aún escogiendo modelos capaces de operar con pocos datos, siempre va a haber cierta cantidad de modelos que presenten sobreajuste ya por defecto. Esto mismo se podrá ver a lo largo del desarrollo de la memoria y en el *Anexo III*.
-
-Un ajuste deficiente de hiperparámetros o una mala elección del espacio de búsqueda inicial puede provocar un sobreajuste mucho mayor al ya predispuesto por la falta de datos.
-
-=== Evaluación de modelos y control de calidad (QA)
-
-La evaluación formal de los modelos es muy importante, porque de ella depende la selección final de los algoritmos a emplear. Un error en esta fase podría invalidar todas las conclusiones de este trabajo.
-
-Además, la calidad de los datos de entrada, condiciona directamente a la fiabilidad de cualquier métrica obtenida, por lo que un fallo no detectado en las capas inferiores del flujo de trabajo puede propagarse silenciosamente hasta la evaluación final.
-
-=== Estrategias de mitigación
-
-Para reducir, en la medida de lo posible, los riesgos provenientes de los puntos anteriores se han aplicado las siguientes medidas de mitigación:
-- Uso sistemático de validación cruzada repetida en todos los modelos desarrollados, en lugar de hacer uso de una única partición de validación, para obtener estimaciones más robustas y precisas sobre el rendimiento real.
-- Separación estricta del _dataset_ original en tres subconjuntos (entrenamiento, validación y evaluación) desde la fase inicial de desarrollo de modelos. Esto permite evitar que el set de evaluación se use en ningún momento en otros procesos para los cuales no fue creado, como puede ser la búsqueda de hiperparámetros.
-- Registro de los campos sin datos de los _datasets_ originales mediante un archivo de banderas de imputación. Esto permite tener un mayor conocimiento y control sobre los datos que se poseen o que siguen carentes en todo momento, además, permite la determinación sobre qué datos son mediciones reales y cuáles son estimaciones. 
-- Revisiones periódicas del proceso de desarrollo en forma de reuniones semanales (véase #link(<seguimiento>)[*Seguimiento*]), permitiendo así detectar errores o desviaciones en el desarrollo y parametrización de los modelos antes de que afecten a fases posteriores.
-- Realización de pruebas complementarias para la simplificación y mejor selección de los modelos finales (véase #link(<pruebas-llevadas-a-cabo>)[*Anexo V*]). Dichas pruebas también sirven para medir la robustez actual de los modelos.
+Within the scope of this thesis, the main critical points are concentrated in model development and their formal evaluation. Below, the different critical points and their risks will be described in more detail, along with the mitigation strategies applied.
 
 #colbreak()
 
-== Seguimiento <seguimiento>
+=== Development and parameterization of the predictive models
 
-El seguimiento del progreso del presente TFG se realiza mediante la celebración de reuniones periódicas, generalmente semanales, entre el alumnado, el tutor y el co-tutor del proyecto. Estas reuniones constituyen el mecanismo principal de control y coordinación a lo largo de todo el desarrollo del trabajo.
+The development and parameterization of the predictive models is considered a critical point because the system's final performance will depend on the decisions made at the start of development. Among these decisions, the following stand out:
++ Number and type of models to train and develop.
++ Selection of the available search/compute space and time.
 
-Estas reuniones tienen los siguientes objetivos:
+Model selection must take into account the fact that a reduced set of data is available. If models are selected that do not perform well with little data, then, as a consequence, performance will be much worse than expected. 
 
-+ *Comunicación de avances:* Exponer el trabajo realizado durante el período transcurrido desde la anterior reunión, incluyendo los resultados obtenidos así como las dificultades o problemas encontrados.
+Additionally, even when choosing models capable of operating with little data, there will always be a certain number of models that present overfitting by default. This can be seen throughout the development of the report and in *Appendix III*.
 
-+ *Resolución de dudas:* Plantear y aclarar todas las cuestiones técnicas, metodológicas o de alcance que hayan surgido durante el desarrollo de las tareas.
+Poor hyperparameter tuning or a poor choice of the initial search space can cause much greater overfitting than that already predisposed by the lack of data.
 
-+ *Definición de próximos pasos:* Establecer y acordar las tareas a abordar durante el siguiente intervalo temporal, ajustando la planificación en función del estado real del proyecto.
+=== Model evaluation and quality assurance (QA)
 
-Este esquema de seguimiento continuo permite mantener una supervisión constante sobre la evolución del proyecto, facilitando la detección temprana de desviaciones respecto a la planificación inicial y posibilitando la adopción de medidas correctoras cuando resulta necesario. Asimismo, la periodicidad semanal proporciona un marco de trabajo estructurado que favorece la organización del esfuerzo en tiempos cortos y bien definidos, contribuyendo a un desarrollo incremental y controlado del trabajo.
+The formal evaluation of the models is very important, because the final selection of the algorithms to be used depends on it. An error in this phase could invalidate all the conclusions of this thesis.
 
-En casos en los que las circunstancias del proyecto lo requieran, por ejemplo, ante hitos relevantes o la necesidad de abordar decisiones de mayor importancia, la frecuencia de las reuniones puede ajustarse, intensificando o espaciando su frecuencia en función de las necesidades puntuales del desarrollo.
+Furthermore, the quality of the input data directly conditions the reliability of any metric obtained, so an undetected failure in the lower layers of the workflow can silently propagate up to the final evaluation.
 
-== Justificación de desviaciones <justificacion-de-desviaciones>
+=== Mitigation strategies
 
-A fecha de 02/09/2026, no existen diferencias con la planificación creada.
+To reduce, as much as possible, the risks arising from the previous points, the following mitigation measures have been applied:
+- Systematic use of repeated cross-validation on all developed models, instead of using a single validation split, in order to obtain more robust and precise estimates of real performance.
+- Strict separation of the original _dataset_ into three subsets (training, validation, and evaluation) from the initial model development phase. This avoids the evaluation set being used at any point in other processes for which it was not created, such as hyperparameter search.
+- Recording of missing fields in the original _datasets_ via an imputation flags file. This allows for greater knowledge and control over the data that is still missing at all times, and also enables determining which data are real measurements and which are estimates. 
+- Periodic reviews of the development process in the form of weekly meetings (see #link(<seguimiento>)[*Monitoring*]), thereby allowing errors or deviations in model development and parameterization to be detected before they affect later phases.
+- Carrying out complementary tests for the simplification and better selection of the final models (see #link(<pruebas-llevadas-a-cabo>)[*Appendix V*]). These tests also serve to measure the current robustness of the models.
+
+#colbreak()
+
+== Monitoring <seguimiento>
+
+Monitoring of this thesis's progress is carried out through periodic meetings, generally weekly, between the student, the supervisor, and the co-supervisor of the project. These meetings constitute the main mechanism of control and coordination throughout the entire development of the thesis.
+
+These meetings have the following objectives:
+
++ *Progress communication:* Present the work carried out during the period since the previous meeting, including the results obtained as well as the difficulties or problems encountered.
+
++ *Resolving questions:* Raise and clarify all technical, methodological, or scope-related questions that have arisen during the development of the tasks.
+
++ *Defining next steps:* Establish and agree on the tasks to be addressed during the following time interval, adjusting the planning according to the project's actual state.
+
+This continuous monitoring scheme allows constant oversight of the project's evolution to be maintained, facilitating the early detection of deviations from the initial planning and enabling the adoption of corrective measures when necessary. Likewise, the weekly periodicity provides a structured working framework that favors organizing effort into short, well-defined time periods, contributing to an incremental and controlled development of the work.
+
+In cases where the circumstances of the project require it, for example, in the face of relevant milestones or the need to address more important decisions, the frequency of the meetings can be adjusted, intensifying or spacing them out depending on the specific needs of the development.
+
+== Justification of deviations <justificacion-de-desviaciones>
+
+As of 09/02/2026, there are no differences from the planning created.

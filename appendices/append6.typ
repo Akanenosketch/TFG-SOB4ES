@@ -1,30 +1,30 @@
-== Distribución de ramas y _notebooks_ (Anexo VI) <dist-ramas-y-notebooks>
+== Branch and _notebook_ distribution (Appendix VI) <dist-ramas-y-notebooks>
 
-Como se indica en #link(<lenguaje-de-programacion-control-de-versiones-y-librerias>
-)[*Lenguajes de programación, control de versiones y bibliotecas*], este TFG ha empleado Git como sistema de control de versiones, alojado en un repositorio de GitHub#sub([@githubTFGRepo]).
+As indicated in #link(<lenguaje-de-programacion-control-de-versiones-y-librerias>
+)[*Programming languages, version control, and libraries*], this thesis has used Git as its version control system, hosted in a GitHub repository#sub([@githubTFGRepo]).
 
-A diferencia de un flujo de trabajo con una única rama principal, en el que cada modelo y cada prueba adicional se acumularían de forma secuencial sobre el mismo historial, se optó por un esquema de ramas independientes por prueba. Esto responde al carácter exploratorio de este TFG.
+Unlike a workflow with a single main branch, in which each model and each additional test would accumulate sequentially onto the same history, an independent-branch-per-test scheme was chosen. This responds to the exploratory nature of this thesis.
 
-A lo largo del trabajo se han entrenado múltiples variantes de un mismo modelo, en concreto las variantes multisalida (véase #link(<xgb-multi-model>)[*Modelo XGBoost multisalida*] para la variante de XGBoost y #link(<rf-multi-model>)[*Modelo _Random Forest_ multisalida*] para la variante de _Random Forest_) y las variantes elaboradas para las pruebas de #link(<prueba-1>)[*Eliminación de variables*], #link(<prueba-2>)[*Sensibilidad de random_state*] y #link(<prueba-3>)[*Barrido de random_state*]. Esto ha sido necesario para poder comparar los resultados de las diferentes variantes entre sí, independientemente de que se haya hecho de forma manual o automatizada, sin que los cambios realizados sobrescribiesen los resultados de las demás.
+Throughout the work, multiple variants of the same model have been trained, specifically the multi-output variants (see #link(<xgb-multi-model>)[*Multi-output XGBoost model*] for the XGBoost variant and #link(<rf-multi-model>)[*Multi-output _Random Forest_ model*] for the _Random Forest_ variant) and the variants built for the #link(<prueba-1>)[*Variable elimination*], #link(<prueba-2>)[*Random_state sensitivity*], and #link(<prueba-3>)[*Random_state sweep*] tests. This has been necessary in order to compare the results of the different variants against each other, regardless of whether it was done manually or automatically, without the changes made overwriting the results of the others.
 
-Para proporcionar una mayor visibilidad e interpretabilidad al trabajo realizado, se ha decidido aplicar las siguientes medidas:
-+ Alojar cada prueba/modificación realizada dentro de ramas independientes para tener una mejor forma de comparar los resultados entre varias ramas. 
-+ Establecer una nomenclatura común para las ramas que formen parte de una misma prueba, de forma que el propio nombre de la rama sea autoexplicativo sobre los orígenes de su prueba o objetivo.
-+ Todas las ramas relacionadas con los modelos irán precedidas por el prefijo `model-prep`.
-+ Ramas auxiliares o con funciones específicas deberán seguir una nomenclatura similar, describiendo brevemente su propósito (por ejemplo, `documentation` y `data-prep`).
+To provide greater visibility and interpretability of the work carried out, the following measures have been decided upon:
++ Hosting each test/modification carried out within independent branches, in order to have a better way of comparing results across several branches. 
++ Establishing a common naming convention for the branches that are part of the same test, so that the branch name itself is self-explanatory about the origins of its test or objective.
++ All model-related branches will be preceded by the `model-prep` prefix.
++ Auxiliary or purpose-specific branches must follow a similar naming convention, briefly describing their purpose (for example, `documentation` and `data-prep`).
 
 #rect[
-  *Nota:*\
-  Los _notebooks_ relacionados con la preparación de datos y los _scripts_ de automatización no se incluyen en este anexo, ya que este mismo está más centrado en las #link(<pruebas-llevadas-a-cabo>)[*pruebas adicionales llevadas a cabo*]. Si se quieren consultar estos _notebooks_ y _scripts_ con más detalle, se puede hacer revisando los siguientes anexos:
-  - #link(<elementos-auxiliares>)[*Anexo IV*] para *_Scripts_ y _notebooks_ auxiliares*.
-  - #link(<preparacion-de-datos>)[*Anexo III*] para los *_Notebooks_ de preparación de datos*.
+  *Note:*\
+  The _notebooks_ related to data preparation and the automation _scripts_ are not included in this appendix, since this appendix is more focused on the #link(<pruebas-llevadas-a-cabo>)[*additional tests carried out*]. If you want to consult these _notebooks_ and _scripts_ in more detail, you can do so by reviewing the following appendices:
+  - #link(<elementos-auxiliares>)[*Appendix IV*] for *Auxiliary _scripts_ and _notebooks_*.
+  - #link(<preparacion-de-datos>)[*Appendix III*] for the *Data preparation _notebooks_*.
 ]
 
-Esta nomenclatura jerárquica permite, además, identificar de un vistazo qué ramas están relacionadas entre sí, es decir todas las variantes o iteraciones de una prueba comparten el mismo prefijo (por ejemplo, `model-prep-var`) y se diferencian haciendo uso de un sufijo numérico que indica la iteración o número de variante de cada prueba.
+This hierarchical naming convention also allows identifying at a glance which branches are related to one another, that is, all the variants or iterations of a test share the same prefix (for example, `model-prep-var`) and are differentiated using a numeric suffix indicating the iteration or variant number of each test.
 
 #colbreak()
 
-A partir de estas medidas y una vez realizadas todas las pruebas, las cuales se pueden ver dentro del #link(<pruebas-llevadas-a-cabo>)[*Anexo V*], el repositorio en su estado final presenta la siguiente distribución de ramas en función del objetivo o funcionalidad de las mismas, la cual se puede ver en la #ref(<tab-44>).
+Based on these measures, and once all the tests have been carried out (which can be seen within the #link(<pruebas-llevadas-a-cabo>)[*Appendix V*]), the repository in its final state presents the following distribution of branches according to their objective or functionality, which can be seen in #ref(<tab-44>).
 
   #figure(
     align(center)[
@@ -33,14 +33,14 @@ A partir de estas medidas y una vez realizadas todas las pruebas, las cuales se 
         align: (horizon),      
         fill: (col, row) => if row == 0 or col == 0 { rgb("d6e3da") }, 
       table.header(
-        table.cell(align: center)[*Objetivo/Prueba*], [*Número de ramas*], [*Nombre de las ramas*]),  
-      table.cell(align: center)[*Documentación*], 
+        table.cell(align: center)[*Objective/Test*], [*Number of branches*], [*Branch names*]),  
+      table.cell(align: center)[*Documentation*], 
         table.cell(align: center)[1],
         table.cell(align: left)[documentation], 
-      table.cell(align: center)[*Preparación de datos*], 
+      table.cell(align: center)[*Data preparation*], 
         table.cell(align: center)[1],
         table.cell(align: left)[data-prep], 
-      table.cell(align: center, rowspan: 8)[*Eliminación de \ variables*], 
+      table.cell(align: center, rowspan: 8)[*Variable \ elimination*], 
         table.cell(align: center, rowspan: 8)[8],
         table.cell(align: left)[model-prep-var], 
         table.cell(align: left)[model-prep-var-1],
@@ -50,46 +50,46 @@ A partir de estas medidas y una vez realizadas todas las pruebas, las cuales se 
         table.cell(align: left)[model-prep-var-1-3],
         table.cell(align: left)[model-prep-var-2-3], 
         table.cell(align: left)[model-prep-var-1-2-3],
-      table.cell(align: center, rowspan: 2)[*Sensibilidad de random_state*], 
+      table.cell(align: center, rowspan: 2)[*Random_state sensitivity*], 
         table.cell(align: center, rowspan: 2)[2],
         table.cell(align: left)[model-prep-rs],
         table.cell(align: left)[model-prep-rs-1],
-      table.cell(align: center, rowspan: 2)[*Barrido de random_state*], 
+      table.cell(align: center, rowspan: 2)[*Random_state sweep*], 
         table.cell(align: center, rowspan: 2)[2],
         table.cell(align: left)[model-prep-rs-group], 
         table.cell(align: left)[model-prep-rs-group-1], 
-      table.cell(align: center, rowspan: 2)[*Ensamblado de predicciones*], 
+      table.cell(align: center, rowspan: 2)[*Prediction ensembling*], 
         table.cell(align: center, rowspan: 2)[2],
         table.cell(align: left)[model-prep-mixin], 
         table.cell(align: left)[model-prep-mixin-1], 
       )],
-      caption: [Distribución de ramas por objetivo/prueba],
+      caption: [Branch distribution by objective/test],
       kind: table,
   )<tab-44>
 
 #colbreak()
 
-  Además de la #ref(<tab-44>), en la #ref(<fig-22>) se puede ver de una forma más gráfica la distribución de las ramas de todo el repositorio.
+  In addition to #ref(<tab-44>), #ref(<fig-22>) shows the distribution of branches for the entire repository in a more graphical way.
 
   #figure(
     align(center)[
       #image("../media/diagrama ramas.drawio.png", height: 30%)
     ],
-    caption: [Diagrama de distribución de ramas],
+    caption: [Branch distribution diagram],
     kind: image
   )<fig-22>
 
-Además de la distribución de todas las ramas, en la siguiente tabla se muestran todas las ramas con su correspondiente objetivo, explicado de una forma más concisa. Como se puede observar, la rama `master` no figura en la tabla debido a que no tiene un objetivo funcional, sino que su único objetivo es mostrar de un vistazo los elementos principales de este TFG.
+In addition to the branch distribution, the following table shows all the branches with their corresponding objective, explained more concisely. As can be observed, the `master` branch does not appear in the table because it has no functional objective; its only purpose is to show, at a glance, the main elements of this thesis.
 
-Esta distribución de ramas, a lo largo de la realización de todas las pruebas, ha permitido lo siguiente:
+This branch distribution, throughout the execution of all the tests, has allowed the following:
 
-- Iterar sobre configuraciones experimentales concretas de forma aislada sin que esto afectara, combinado con la estrategia empleada en la elaboración de los modelos, al resto de modelos ni a los resultados de los modelos base o los modelos del resto de las pruebas realizadas.
+- Iterating over specific experimental configurations in isolation without this affecting, combined with the strategy used in developing the models, the rest of the models or the results of the base models or the models from the rest of the tests carried out.
 
-- Facilitar la comparación en cualquier momento el código y los resultados de dos o varias ramas distintas, independientemente de que dicha revisión sea manual o automatizada.
+- Facilitating comparison, at any time, of the code and results of two or more different branches, regardless of whether that review is manual or automated.
 
-- Preservar un historial completo y trazable de cada decisión experimental: si una prueba concreta produce resultados inesperados, es posible volver a la rama correspondiente y revisar exactamente qué parámetros o variables se emplearon en ella, sin depender de la memoria del investigador ni de anotaciones externas al propio repositorio.
+- Preserving a complete, traceable history of each experimental decision: if a particular test produces unexpected results, it is possible to go back to the corresponding branch and check exactly which parameters or variables were used in it, without depending on the researcher's memory or on notes external to the repository itself.
 
-- Facilitar la reproducibilidad de cualquier resultado concreto de la memoria: cada figura, cada tabla o métrica reportada puede rastrearse hasta la rama y el _notebook_ exactos que la generaron.
+- Facilitating the reproducibility of any specific result in the report: each figure, each table or metric reported can be traced back to the exact branch and _notebook_ that generated it.
 
 #colbreak()
 
@@ -100,65 +100,65 @@ Esta distribución de ramas, a lo largo de la realización de todas las pruebas,
         align: (center + horizon, left + horizon),      
         fill: (col, row) => if row == 0 or col == 0 { rgb("d6e3da") }, 
       table.header(
-        table.cell(align: center)[*Rama*], 
-        table.cell(align: center)[*Descripción*]),  
+        table.cell(align: center)[*Branch*], 
+        table.cell(align: center)[*Description*]),  
       table.cell(align: center)[*documentation*], 
-        table.cell(align: center)[Rama en la que se encuentra toda la documentación realizada para este TFG, en formato Typst.],
+        table.cell(align: center)[Branch containing all the documentation produced for this thesis, in Typst format.],
       table.cell(align: center)[*data-prep*], 
-        table.cell(align: center)[Rama en la que se encuentra todo lo relacionado a las primeras dos capas de la arquitectura (ingesta y procesamiento de los datos).],
+        table.cell(align: center)[Branch containing everything related to the first two layers of the architecture (data ingestion and processing).],
       table.cell()[*model-prep*], 
-        table.cell()[Rama en la que se encuentran las primeras versiones de los modelos desarrollados, a lo largo de las iteraciones se han ido realizando cambios; algunos de dichos cambios se han pasado a los modelos de esta rama.],
+        table.cell()[Branch containing the first versions of the developed models; over the iterations, changes have been made, some of which have been carried over to the models in this branch.],
       table.cell()[*model-prep-var*], 
-        table.cell()[Rama en la que se hacen las pruebas iniciales para la prueba de eliminación de variables.],
+        table.cell()[Branch where the initial tests for the variable elimination test are carried out.],
       table.cell()[*model-prep-var-1*], 
-        table.cell()[Rama en la que se elimina la variable `cu_z` para comprobar cómo se comportan los modelos entrenados.],
+        table.cell()[Branch where the `cu_z` variable is removed to check how the trained models behave.],
       table.cell()[*model-prep-var-2*], 
-        table.cell()[Rama en la que se elimina la variable `ni_z` para comprobar cómo se comportan los modelos entrenados.],
+        table.cell()[Branch where the `ni_z` variable is removed to check how the trained models behave.],
       table.cell()[*model-prep-var-3*], 
-        table.cell()[Rama en la que se elimina la variable `mo_z` para comprobar cómo se comportan los modelos entrenados.],
+        table.cell()[Branch where the `mo_z` variable is removed to check how the trained models behave.],
       table.cell()[*model-prep-var-1-2*], 
-        table.cell()[Rama en la que se eliminan las variables `cu_z` y `ni_z` para comprobar cómo se comportan los modelos entrenados.],
+        table.cell()[Branch where the `cu_z` and `ni_z` variables are removed to check how the trained models behave.],
       table.cell()[*model-prep-var-1-3*], 
-        table.cell()[Rama en la que se eliminan las variables `cu_z` y `mo_z` para comprobar cómo se comportan los modelos entrenados.],
+        table.cell()[Branch where the `cu_z` and `mo_z` variables are removed to check how the trained models behave.],
       table.cell()[*model-prep-var-2-3*], 
-        table.cell()[Rama en la que se eliminan las variables `ni_z` y `mo_z` para comprobar cómo se comportan los modelos entrenados.],
+        table.cell()[Branch where the `ni_z` and `mo_z` variables are removed to check how the trained models behave.],
       table.cell()[*model-prep-var-1-2-3*], 
-        table.cell()[Rama en la que se eliminan las variables `cu_z`, `ni_z` y `mo_z` para comprobar cómo se comportan los modelos entrenados.],
+        table.cell()[Branch where the `cu_z`, `ni_z`, and `mo_z` variables are removed to check how the trained models behave.],
       table.cell()[*model-prep-rs*], 
-        table.cell()[Rama en la que se hace la primera iteración de la prueba de sensibilidad de random_state. El valor de random_state de esta iteración es de 27.],
+        table.cell()[Branch for the first iteration of the random_state sensitivity test. The random_state value for this iteration is 27.],
       table.cell()[*model-prep-rs-1*], 
-        table.cell()[Rama en la que se hace la segunda iteración de la prueba de sensibilidad de random_state. El valor de random_state de esta iteración es de 128.],
+        table.cell()[Branch for the second iteration of the random_state sensitivity test. The random_state value for this iteration is 128.],
       table.cell()[*model-prep-rs-group*], 
-        table.cell()[Rama en la que se hace la primera iteración de la prueba de barrido de random_state. El rango de valores de esta iteración es 0 a 100 (inclusive). ],
+        table.cell()[Branch for the first iteration of the random_state sweep test. The value range for this iteration is 0 to 100 (inclusive). ],
       table.cell()[*model-prep-rs-group-1*], 
-        table.cell()[Rama en la que se hace la segunda iteración de la prueba de barrido de random_state. El rango de valores de esta iteración es 0 a 490 (inclusive), es decir, 491 semillas.],
+        table.cell()[Branch for the second iteration of the random_state sweep test. The value range for this iteration is 0 to 490 (inclusive), i.e. 491 seeds.],
       table.cell()[*model-prep-mixin*], 
-        table.cell()[Rama en la que se hace la primera iteración de la prueba de ensamblado de predicciones, en esta se prueba con 8 de los 21 _targets_.],
+        table.cell()[Branch for the first iteration of the prediction ensembling test, testing 8 of the 21 _targets_.],
       table.cell()[*model-prep-mixin-1*], 
-        table.cell()[Rama en la que se hace la segunda iteración de la prueba de ensamblado de predicciones, en esta se prueba con todos los _targets_.],
+        table.cell()[Branch for the second iteration of the prediction ensembling test, testing all _targets_.],
       )],
-      caption: [Resumen de las ramas creadas.],
+      caption: [Summary of the branches created.],
       kind: table,
   )<tab-ramas-detalle>
 
 #colbreak()
 
-=== _Notebooks_ empleados <notebooks-empleados>
+=== _Notebooks_ used <notebooks-empleados>
 
-Además de la distribución en ramas, cada modelo desarrollado, como también cada prueba adicional realizada, se corresponde con uno o varios _notebooks_ de Jupyter independientes. Esta separación permite ejecutar, depurar y reentrenar cada modelo o prueba de forma aislada sin afectar al resto, y facilita además la ejecución automatizada mediante los _scripts_ auxiliares descritos en #link(<elementos-auxiliares>)[*Anexo IV*].
+In addition to the branch distribution, each developed model, as well as each additional test carried out, corresponds to one or several independent Jupyter _notebooks_. This separation allows each model or test to be run, debugged, and retrained in isolation without affecting the rest, and further facilitates automated execution via the auxiliary _scripts_ described in #link(<elementos-auxiliares>)[*Appendix IV*].
 
-Todos los _notebooks_ de modelado comparten una misma estructura interna, dividida en las siguientes celdas o bloques, con el objetivo de mantener una experiencia de desarrollo homogénea entre modelos y facilitar así tanto la comparación entre ellos como la incorporación de nuevos modelos en un futuro:
+All the modeling _notebooks_ share the same internal structure, divided into the following cells or blocks, with the aim of maintaining a consistent development experience across models and thereby facilitating both comparison between them and the incorporation of new models in the future:
 
-- *Carga de datos y configuración:* lectura de `train.csv`, `test.csv` y `eval.csv`, junto con la carga del `scaler.pkl` correspondiente y la definición de las semillas (`random_state`) y demás parámetros de configuración del _notebook_.
-- *Búsqueda de hiperparámetros:* ejecución de `RandomizedSearchCV` sobre el conjunto de entrenamiento y validación cruzada, con el grid de parámetros específico del modelo.
-- *Validación cruzada del modelo final:* ejecución de `cross_validate` con `RepeatedKFold` sobre el mejor conjunto de hiperparámetros encontrado, para comprobar la estabilidad del modelo antes de entrenarlo de forma definitiva.
-- *Entrenamiento final:* ajuste del modelo sobre la totalidad del conjunto de entrenamiento con los hiperparámetros seleccionados.
-- *Evaluación preliminar:* cálculo de las métricas de regresión (R², RMSE, MAE) sobre el conjunto de evaluación, junto con una primera aproximación a la importancia de variables.
-- *Persistencia:* guardado del modelo entrenado en un archivo `.pkl` mediante `joblib`, para su uso posterior en la Capa de evaluación de modelos.
+- *Data loading and configuration:* reading `train.csv`, `test.csv`, and `eval.csv`, along with loading the corresponding `scaler.pkl` and defining the seeds (`random_state`) and other configuration parameters for the _notebook_.
+- *Hyperparameter search:* running `RandomizedSearchCV` on the training set with cross-validation, using the model-specific parameter grid.
+- *Cross-validation of the final model:* running `cross_validate` with `RepeatedKFold` on the best hyperparameter set found, to check the model's stability before its final training.
+- *Final training:* fitting the model on the entire training set with the selected hyperparameters.
+- *Preliminary evaluation:* calculation of the regression metrics (R², RMSE, MAE) on the evaluation set, together with a first approximation of variable importance.
+- *Persistence:* saving the trained model to a `.pkl` file via `joblib`, for later use in the Model evaluation layer.
 
-Sobre esta estructura común, cada _notebook_ incorpora las particularidades propias de su modelo (por ejemplo, las celdas de detección de GPU en los _notebooks_ de XGBoost, o la definición de la arquitectura de capas en los _notebooks_ de MLP). 
+On top of this common structure, each _notebook_ incorporates the particularities of its own model (for example, the GPU detection cells in the XGBoost _notebooks_, or the definition of the layer architecture in the MLP _notebooks_).
 
-En la #ref(<tab-45>) se resumen todos los _notebooks_ principales empleados a lo largo de este TFG, estos _notebooks_ se pueden ver con más detalle dentro del #link(<modelos-empleados>)[*Anexo II*]:
+#ref(<tab-45>) summarizes all the main _notebooks_ used throughout this thesis; these _notebooks_ can be seen in more detail within #link(<modelos-empleados>)[*Appendix II*]:
 
 #figure( 
   align(center)[ 
@@ -168,32 +168,32 @@ En la #ref(<tab-45>) se resumen todos los _notebooks_ principales empleados a lo
       fill: (col, row) => if row == 0 or col == 0 { rgb("d6e3da") }, 
     table.header( 
       table.cell(align: center)[*_Notebook_*], 
-      table.cell(align: center)[*Responsabilidad*]), 
+      table.cell(align: center)[*Responsibility*]), 
     table.cell()[*reg_model*], 
-      table.cell()[Entrenamiento del modelo de Regresión Ridge. \ Al tratarse del modelo base con menor coste computacional del proyecto, se emplea además como referencia mínima de rendimiento (_baseline_) frente a la que se comparan el resto de modelos.], 
+      table.cell()[Training of the Ridge Regression model. \ Being the base model with the lowest computational cost in the project, it is also used as the minimum performance reference (_baseline_) against which the rest of the models are compared.], 
     table.cell()[*rf_model*], 
-      table.cell()[Entrenamiento del modelo _Random Forest_ base (salida simple): un modelo independiente por _target_. \ Incluye el cálculo de la importancia de variables por impureza media (MDI) y por permutación, ambas empleadas posteriormente como complemento a SHAP.], 
+      table.cell()[Training of the base _Random Forest_ model (single output): an independent model per _target_. \ Includes the calculation of variable importance by mean decrease impurity (MDI) and by permutation, both later used as a complement to SHAP.], 
     table.cell()[*rf_multisalida*], 
-      table.cell()[Entrenamiento del modelo _Random Forest_ con salida múltiple: un mismo conjunto de árboles predice simultáneamente los 21 _targets_. \ Reutiliza la mayor parte de la estructura de rf_model, adaptando la preparación de los datos para que y sea una matriz en vez de un vector.], 
+      table.cell()[Training of the multi-output _Random Forest_ model: a single set of trees simultaneously predicts the 21 _targets_. \ Reuses most of the structure of rf_model, adapting the data preparation so that y is a matrix instead of a vector.], 
     table.cell()[*regressorchain*], 
-      table.cell()[Entrenamiento del modelo _Random Forest_ pero envuelto en `RegressorChain` para que devuelva cadenas de predicciones. \ Implementa la estrategia de _Ensemble of Chains_ (ECC), entrenando varias cadenas con orden aleatorio de _targets_ y semilla distinta por iteración, y promediando sus predicciones finales.], 
+      table.cell()[Training of the _Random Forest_ model but wrapped in `RegressorChain` so that it returns prediction chains. \ Implements the _Ensemble of Chains_ (ECC) strategy, training several chains with a random _target_ order and a different seed per iteration, and averaging their final predictions.], 
     table.cell()[*xgboost_model*], 
-      table.cell()[Entrenamiento del modelo XGBoost base (salida simple). \ Incorpora una celda de detección de GPU/CUDA para configurar automáticamente los parámetros de dispositivo según el equipo en el que se ejecute el _notebook_.], 
+      table.cell()[Training of the base XGBoost model (single output). \ Incorporates a GPU/CUDA detection cell to automatically configure the device parameters according to the machine on which the _notebook_ is run.], 
     table.cell()[*xgb_multisalida*], 
-      table.cell()[Entrenamiento del modelo XGBoost con múltiples salidas y con soporte de predicción _multi-target_, empleando el parámetro `multi_strategy="multi_output_tree"` para que las divisiones del árbol capturen relaciones compartidas entre _targets_. \ Comparte la misma lógica de detección de GPU que xgboost_model.], 
+      table.cell()[Training of the XGBoost model with multiple outputs and multi-target prediction support, using the `multi_strategy="multi_output_tree"` parameter so that the tree splits capture shared relationships between _targets_. \ Shares the same GPU detection logic as xgboost_model.], 
     table.cell()[*mlp_multisalida*], 
-      table.cell()[Entrenamiento de una red neuronal con salida múltiple, con la función de pérdida MSE estándar calculada conjuntamente sobre los 21 _targets_. \ Implementado sobre PyTorch, incluye la definición de la arquitectura de capas, el bucle de entrenamiento con el optimizador Adam y las celdas de seguimiento de la curva de pérdida por época.], 
+      table.cell()[Training of a multi-output neural network, with the standard MSE loss function calculated jointly over the 21 _targets_. \ Implemented on PyTorch, includes the definition of the layer architecture, the training loop with the Adam optimizer, and the cells for tracking the loss curve per epoch.], 
     table.cell()[*mlp_custom_loss*], 
-     table.cell()[Entrenamiento de una red neuronal con pérdida modificable, que combina el MSE estándar con un término configurable que penaliza la divergencia entre la matriz de correlación de las predicciones y la matriz de correlación real de los _targets_ del lote. \ Reutiliza la arquitectura definida en mlp_multisalida, sustituyendo únicamente la función de pérdida empleada durante el entrenamiento.], )], 
-    caption: [_Notebooks_ de entrenamiento de modelos.], 
+     table.cell()[Training of a neural network with a customizable loss, combining the standard MSE with a configurable term that penalizes the divergence between the correlation matrix of the predictions and the real correlation matrix of the batch's _targets_. \ Reuses the architecture defined in mlp_multisalida, only replacing the loss function used during training.], )], 
+    caption: [Model training _notebooks_.], 
     kind: table, 
     )<tab-45>
 
-Todos estos _notebooks_ comparten una misma estructura interna (carga de datos y configuración, búsqueda de hiperparámetros, validación cruzada del modelo final, entrenamiento final, evaluación preliminar y persistencia del modelo en `.pkl` mediante `joblib`), con el objetivo de mantener una experiencia de desarrollo homogénea entre modelos y facilitar así tanto la comparación entre ellos como la incorporación de nuevos modelos en un futuro. Sobre esta estructura común, cada _notebook_ incorpora las particularidades propias de su modelo, como las ya mencionadas en la tabla anterior.
+All these _notebooks_ share the same internal structure (data loading and configuration, hyperparameter search, cross-validation of the final model, final training, preliminary evaluation, and persistence of the model to `.pkl` via `joblib`), with the aim of maintaining a consistent development experience across models and thereby facilitating both comparison between them and the incorporation of new models in the future. On top of this common structure, each _notebook_ incorporates the particularities of its own model, as already mentioned in the previous table.
 
-==== Comparación de resultados
+==== Results comparison
 
-Una vez entrenados todos los modelos anteriores, los _notebooks_ que se muestran en la #ref(<tab-46>) se encargan de cargarlos (o los datos exportados por los mismos) y compararlos entre sí, cada uno desde uno de los dos puntos de vista descritos en la #link(<capa-evaluacion>)[*Capa de evaluación de modelos*]. Estos _notebooks_ se pueden ver con más detalle dentro del #link(<elementos-auxiliares>)[*Anexo IV*].
+Once all the previous models have been trained, the _notebooks_ shown in #ref(<tab-46>) are responsible for loading them (or the data exported by them) and comparing them with one another, each from one of the two points of view described in the #link(<capa-evaluacion>)[*Model evaluation layer*]. These _notebooks_ can be seen in more detail within #link(<elementos-auxiliares>)[*Appendix IV*].
 
 #figure( align(center)[ 
   #table( 
@@ -202,25 +202,25 @@ Una vez entrenados todos los modelos anteriores, los _notebooks_ que se muestran
     fill: (col, row) => if row == 0 or col == 0 { rgb("d6e3da") }, 
   table.header( 
     table.cell(align: center)[*_Notebook_*], 
-    table.cell(align: center)[*Responsabilidad*]), 
+    table.cell(align: center)[*Responsibility*]), 
   table.cell()[*comparador_modelos*], 
-    table.cell()[Carga de todos los modelos entrenados (`.pkl`) y generación de métricas comparativas desde el punto de vista numérico, las cuales se han descrito ya en la #link(<capa-evaluacion>)[*Capa de evaluación de modelos*].], 
+    table.cell()[Loading of all the trained models (`.pkl`) and generation of comparative metrics from the numerical point of view, already described in the #link(<capa-evaluacion>)[*Model evaluation layer*].], 
   table.cell()[*comparador_clasificación*], 
-    table.cell()[Carga de todos los modelos entrenados (`.pkl`) y generación de métricas comparativas desde el punto de vista ordinal (clasificación), las cuales se han descrito ya en la #link(<capa-evaluacion>)[*Capa de evaluación de modelos*].], 
+    table.cell()[Loading of all the trained models (`.pkl`) and generation of comparative metrics from the ordinal (classification) point of view, already described in the #link(<capa-evaluacion>)[*Model evaluation layer*].], 
   table.cell()[*comparador_variables*], 
-    table.cell()[Carga todos los archivos de variables menos relevantes (.csv) y genera a partir de los datos el ranking de variables a eliminar para la #link(<prueba-1>)[*Prueba de eliminación de variables*]],
+    table.cell()[Loads all the least-relevant-variable files (.csv) and generates, from the data, the ranking of variables to remove for the #link(<prueba-1>)[*Variable elimination test*]],
   table.cell()[*comparador_barrido_rs*], 
-    table.cell()[Carga de todos los modelos entrenados (`.pkl`) y generación de métricas comparativas desde el punto de vista ordinal (clasificación) y numérico, las cuales se han descrito ya en la #link(<capa-evaluacion>)[*Capa de evaluación de modelos*]. Forma parte de la #link(<prueba-3>)[*Prueba de barrido de random_state*]],
+    table.cell()[Loading of all the trained models (`.pkl`) and generation of comparative metrics from the ordinal (classification) and numerical point of view, already described in the #link(<capa-evaluacion>)[*Model evaluation layer*]. Part of the #link(<prueba-3>)[*random_state sweep test*]],
   )], 
-  caption: [_Notebooks_ de comparación de resultados.], 
+  caption: [Results comparison _notebooks_.], 
   kind: table 
 )<tab-46>
 
 #colbreak()
 
-==== Pruebas de ensamblado
+==== Ensembling tests
 
-Vinculados a las ramas *`model-prep-mixin`* y *`model-prep-mixin-1`* (véase la #ref(<tab-44>)), los dos _notebooks_ que se pueden ver en la #ref(<tab-47>) exploran si combinar las predicciones de varios modelos base mejora el resultado obtenido por cualquiera de ellos por separado. Estos _notebooks_ se pueden ver con más detalle en el #link(<elementos-auxiliares>)[*Anexo IV*].
+Linked to the branches *`model-prep-mixin`* and *`model-prep-mixin-1`* (see #ref(<tab-44>)), the two _notebooks_ shown in #ref(<tab-47>) explore whether combining the predictions of several base models improves the result obtained by any of them individually. These _notebooks_ can be seen in more detail in #link(<elementos-auxiliares>)[*Appendix IV*].
 
 #figure( 
   align(center)[ 
@@ -230,28 +230,28 @@ Vinculados a las ramas *`model-prep-mixin`* y *`model-prep-mixin-1`* (véase la 
       fill: (col, row) => if row == 0 or col == 0 { rgb("d6e3da") }, 
     table.header( 
       table.cell(align: center)[*_Notebook_*], 
-      table.cell(align: center)[*Responsabilidad*]), 
+      table.cell(align: center)[*Responsibility*]), 
     table.cell()[*prueba_ensamblado\_ \ con_modelos*], 
-      table.cell()[Carga de todos los modelos entrenados previamente y entrena un conjunto de `meta-modelos` adicionales con las siguientes características: las entradas del `meta-modelo` son las salidas de los modelos base, el `meta-modelo` se entrena con una parte de los valores de `eval.csv` y se comprueba si la diferencia entre las predicciones de los `meta-modelos` y el valor real es menor que la diferencia obtenida con los modelos independientes.], 
+      table.cell()[Loading of all the previously trained models and training of a set of additional `meta-models` with the following characteristics: the `meta-model`'s inputs are the outputs of the base models, the `meta-model` is trained with part of the `eval.csv` values, and it checks whether the difference between the `meta-models`' predictions and the real value is smaller than the difference obtained with the independent models.], 
     table.cell()[*prueba_ensamblado*], 
-      table.cell()[Carga de todos los modelos entrenados y realiza comparaciones a partir de las siguientes condiciones: comprueba si la diferencia de la predicción combinada con el valor real es menor que la diferencia de las predicciones individuales con el valor real. Dichas comprobaciones se hacen de forma independiente con cada uno de los métodos de combinación empleados.], 
+      table.cell()[Loading of all the trained models and performing comparisons based on the following conditions: it checks whether the difference between the combined prediction and the real value is smaller than the difference between the individual predictions and the real value. These checks are performed independently for each of the combination methods used.], 
     )], 
-      caption: [_Notebooks_ de pruebas de ensamblado.], 
+      caption: [Ensembling test _notebooks_.], 
       kind: table, 
     )<tab-47>
 
-La diferencia entre ambos enfoques es la siguiente: 
+The difference between the two approaches is as follows: 
 
-- *prueba_ensamblado_con_modelos* aprende una combinación mediante un meta-modelo entrenado sobre parte del conjunto de evaluación (_stacking_), 
+- *prueba_ensamblado_con_modelos* learns a combination via a meta-model trained on part of the evaluation set (_stacking_), 
 
-- *prueba_ensamblado* prueba distintos métodos de combinación fijos y predefinidos (por ejemplo, un promedio simple o ponderado de las predicciones), sin entrenar ningún modelo adicional sobre ellas.
+- *prueba_ensamblado* tests different fixed, predefined combination methods (for example, a simple or weighted average of the predictions), without training any additional model on them.
 
-Los detalles sobre esta prueba y sus resultados se pueden ver en el #link(<prueba-4>)[*Anexo V*].
+The details of this test and its results can be seen in #link(<prueba-4>)[*Appendix V*].
 
-Los _notebooks_ correspondientes al resto de las pruebas adicionales (eliminación de variables, sensibilidad y barrido de `random_state`) reutilizan la misma estructura y el mismo código base que los _notebooks_ de entrenamiento de modelos descritos anteriormente, variando únicamente los parámetros o las variables de entrada propias de cada prueba (por ejemplo, eliminando `cu_z`, `ni_z` y/o `mo_z` del conjunto de variables predictoras, o cambiando el valor de `random_state`). 
+The _notebooks_ corresponding to the rest of the additional tests (variable elimination, `random_state` sensitivity and sweep) reuse the same structure and the same base code as the model training _notebooks_ described above, only varying the parameters or input variables specific to each test (for example, removing `cu_z`, `ni_z`, and/or `mo_z` from the set of predictor variables, or changing the value of `random_state`). 
 
-Esta reutilización deliberada del mismo código, en vez de crear _notebooks_ nuevos y no relacionados por cada prueba, es la que permite que las diferencias observadas entre ramas se deban únicamente al cambio introducido en cada prueba, y no a diferencias accidentales en la implementación.
+This deliberate reuse of the same code, rather than creating new, unrelated _notebooks_ for each test, is what allows the differences observed between branches to be attributed solely to the change introduced in each test, and not to accidental differences in implementation.
 
-Cada _notebook_, una vez ejecutado, deja constancia de sus resultados de dos formas complementarias: por un lado, las propias celdas de salida del _notebook_ quedan guardadas junto con el código tras la ejecución (véase el _script_ de automatización del #link(<elementos-auxiliares>)[*Anexo IV*], que realiza esta ejecución modificando los propios _notebooks_). 
+Each _notebook_, once executed, leaves a record of its results in two complementary ways: on one hand, the _notebook_'s own output cells remain saved together with the code after execution (see the automation _script_ in #link(<elementos-auxiliares>)[*Appendix IV*], which performs this execution by modifying the _notebooks_ themselves). 
 
-Por otro, los archivos `.pkl` de los modelos entrenados y los archivos de resultados exportados por los _notebooks_ de comparación quedan disponibles para su análisis posterior sin necesidad de reejecutar ningún _notebook_.
+On the other hand, the `.pkl` files of the trained models and the result files exported by the comparison _notebooks_ remain available for later analysis without needing to rerun any _notebook_.

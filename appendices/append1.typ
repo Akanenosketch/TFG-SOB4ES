@@ -1,36 +1,36 @@
-== Informe EDA (Anexo I) <informe-eda>
+== EDA Report (Appendix I) <informe-eda>
 
-En este anexo se presenta el análisis exploratorio de datos (EDA, *_Exploratory Data Analysis_*) realizado sobre el _dataset_ final obtenido tras la #link(<capa-procesamiento>)[*Capa de procesamiento de datos*], previo al desarrollo de los modelos predictivos descritos en la #link(<capa-modelado>)[*Capa de modelado predictivo*].
+This appendix presents the exploratory data analysis (EDA, *_Exploratory Data Analysis_*) carried out on the final _dataset_ obtained after the #link(<capa-procesamiento>)[*Data processing layer*], prior to the development of the predictive models described in the #link(<capa-modelado>)[*Predictive modeling layer*].
 
-El objetivo de este análisis es triple:
-+ caracterizar la calidad y la estructura de los datos disponibles (valores faltantes, distribución de las variables, escalas),
-+ documentar de forma exhaustiva qué significa cada una de las 84 columnas del _dataset_ limpio, y
-+ justificar empíricamente algunas de las decisiones metodológicas tomadas en #link(<marco-teorico-o-practico>)[*Marco teórico y práctico*], en particular la normalización de las variables predictoras (véase #link(<regresion-ridge>)[*Regresión Ridge*]) y el uso de modelos robustos frente a la colinealidad (véase #link(<seleccion-de-variables>)[*Selección de variables*]).
+The objective of this analysis is threefold:
++ characterize the quality and structure of the available data (missing values, variable distribution, scales),
++ thoroughly document what each of the 84 columns of the clean _dataset_ means, and
++ empirically justify some of the methodological decisions made in #link(<marco-teorico-o-practico>)[*Theoretical and practical framework*], in particular the normalization of the predictor variables (see #link(<regresion-ridge>)[*Ridge Regression*]) and the use of models robust to collinearity (see #link(<seleccion-de-variables>)[*Variable selection*]).
 
-Antes de entrenar un modelo predictivo conviene entender qué hay realmente en los datos: cuántas observaciones hay, qué significa cada variable, cómo se distribuyen entre países y usos de suelo, si faltan valores, si hay variables que se mueven juntas (colinealidad), si existen valores atípicos y si las relaciones entre variables predictoras y variables objetivo son lineales o no. Estas preguntas requieren calcular estadísticos y visualizar los datos directamente, que es lo que se hace en este anexo.
+Before training a predictive model, it is worth understanding what is actually in the data: how many observations there are, what each variable means, how they are distributed among countries and land uses, whether values are missing, whether there are variables that move together (collinearity), whether outliers exist, and whether the relationships between predictor variables and target variables are linear or not. These questions require calculating statistics and visualizing the data directly, which is what is done in this appendix.
 
-Las conclusiones aquí obtenidas condicionan decisiones concretas del cuerpo principal del TFG, como qué modelos emplear, qué algoritmo de regularización usar (véase #link(<regresion-ridge>)[*Regresión Ridge*]), si tiene sentido un enfoque de modelado multisalida o qué limitaciones de generalización hay que declarar en las conclusiones.
+The conclusions obtained here condition specific decisions in the main body of the thesis, such as which models to use, which regularization algorithm to use (see #link(<regresion-ridge>)[*Ridge Regression*]), whether a multi-output modeling approach makes sense, or what generalization limitations need to be stated in the conclusions.
 
-El anexo se organiza en los siguientes bloques:
-+ Descripción general del _dataset_.
-+ Distribución geográfica.
-+ Catálogo completo de variables.
-+ Variables descartadas de la selección.
-+ Valores faltantes e imputación.
-  + Indicador de calidad `outlier_flag`.
-+ Análisis univariante variable a variable.
-+ Variables por uso de suelo.
-+ Valores atípicos.
-+ Análisis bivariante y multivariante de correlaciones y consistencia externa.
-+ Conclusiones del informe EDA.
+The appendix is organized into the following blocks:
++ General description of the _dataset_.
++ Geographic distribution.
++ Complete variable catalog.
++ Variables discarded from selection.
++ Missing values and imputation.
+  + `outlier_flag` quality indicator.
++ Univariate analysis, variable by variable.
++ Variables by land use.
++ Outliers.
++ Bivariate and multivariate analysis of correlations and external consistency.
++ EDA conclusions.
 
 #colbreak()
 
-=== Descripción general del _dataset_ <desc-dataset>
+=== General description of the dataset <desc-dataset>
 
-El análisis se ha realizado sobre `sob4es_final_clean.csv`, la versión armonizada y sin escalar del _dataset_ (equivalente a `clean.csv` en la nomenclatura de la #link(<capa-procesamiento>)[*Capa de procesamiento de datos*]), de forma que las cifras conserven su interpretación agronómica y ecológica directa antes de la normalización aplicada en la #link(<capa-modelado>)[*Capa de modelado predictivo*].
+The analysis was carried out on `sob4es_final_clean.csv`, the harmonized, unscaled version of the _dataset_ (equivalent to `clean.csv` in the naming convention of the #link(<capa-procesamiento>)[*Data processing layer*]), so that the figures retain their direct agronomic and ecological interpretation before the normalization applied in the #link(<capa-modelado>)[*Predictive modeling layer*].
 
-En la #ref(<tab-10>) se pueden ver las estadísticas generales sobre el _dataset_.
+#ref(<tab-10>) shows the general statistics of the _dataset_.
 
 #figure(
   align(center)[
@@ -39,41 +39,41 @@ En la #ref(<tab-10>) se pueden ver las estadísticas generales sobre el _dataset
       align: (left+horizon, center+horizon),
       fill: (col, row) => if row == 0 or col == 0 { rgb("d6e3da")},
       table.header(
-        table.cell(align: center)[*Característica*],
-        table.cell(align: center)[*Valor*],
+        table.cell(align: center)[*Feature*],
+        table.cell(align: center)[*Value*],
       ),
-      table.cell(align: center)[*Nº total de observaciones \ (parcelas)*],
+      table.cell(align: center)[*Total number of observations \ (plots)*],
         table.cell()[428],
-      table.cell(align: center)[*Nº de países representados*],
+      table.cell(align: center)[*Number of countries represented*],
         table.cell()[12],
-      table.cell(align: center)[*Nº de variables \ en el _dataset_ limpio*],
+      table.cell(align: center)[*Number of variables \ in the clean dataset*],
         table.cell()[84],
-      table.cell(align: center)[*Nº de variables predictoras \ finales seleccionadas*],
-        table.cell()[34 \ (véase #link(<seleccion-de-variables>)[*Selección de variables*])],
-      table.cell(align: center)[*Valores nulos detectados en el _dataset_ limpio*],
+      table.cell(align: center)[*Number of final \ selected predictor variables*],
+        table.cell()[34 \ (see #link(<seleccion-de-variables>)[*Variable selection*])],
+      table.cell(align: center)[*Null values detected in the clean dataset*],
         table.cell()[0],
-      table.cell(align: center)[*Filas con site_id duplicado*],
+      table.cell(align: center)[*Rows with duplicate site_id*],
         table.cell()[0],
     )
   ],
-  caption: [Descripción general del _dataset_.]
+  caption: [General description of the dataset.]
 )<tab-10>
 
-Comparando directamente el _dataset_ limpio (84 columnas) con el _dataset_ escalado usado en el modelado (71 columnas), los cambios principales que hay entre uno y otro son los siguientes:
+Directly comparing the clean _dataset_ (84 columns) with the scaled _dataset_ used in modeling (71 columns), the main changes between the two are the following:
 
-- *13 columnas se eliminan por completo al pasar a la versión escalada, por ser identificadores o metadatos categóricos no normalizables:* `country`, `pedoclimatic_region`, `site_locality`, `sampling_date`, `soil_type`, `land_use_type`, `land_use_intensity`, `dominant_vegetation`, `eu_soil_texture_class`, `eu_env_zone`, `eu_land_cover`, `eu_soil_type_wrb`, `eu_uso_suelo_nombre`.
-- *4 columnas se conservan sin escalar:* `site_id`, `latitude`, `longitude`, `outlier_flag`.
-- *67 columnas numéricas se conservan normalizadas con sufijo `_z`:* variables físico-químicas, tróficas y de biodiversidad, más covariables ambientales `gee_*/dem_*` y capas de referencia `eu_*`.
+- *13 columns are removed entirely when moving to the scaled version, being categorical identifiers or metadata that cannot be normalized:* `country`, `pedoclimatic_region`, `site_locality`, `sampling_date`, `soil_type`, `land_use_type`, `land_use_intensity`, `dominant_vegetation`, `eu_soil_texture_class`, `eu_env_zone`, `eu_land_cover`, `eu_soil_type_wrb`, `eu_uso_suelo_nombre`.
+- *4 columns are kept unscaled:* `site_id`, `latitude`, `longitude`, `outlier_flag`.
+- *67 numeric columns are kept, normalized with the `_z` suffix:* physicochemical, trophic, and biodiversity variables, plus environmental covariables `gee_*/dem_*` and reference layers `eu_*`.
 
-Es decir, *84 = 13 (descartadas) + 4 (sin escalar) + 67 (normalizadas `_z`)*.
+That is, *84 = 13 (discarded) + 4 (unscaled) + 67 (normalized `_z`)*.
 
-El conjunto de 67 variables numéricas normalizadas es el universo real desde el que se seleccionan, en una fase posterior de la #link(<seleccion-de-variables>)[*Selección de variables*], las 34 predictoras y 21 _targets_ finales. La diferencia entre 67 y 55 corresponde a variables numéricas descartadas por el proceso de selección de variables (colinealidad, varianza casi nula, etc.), no a identificadores.
+The set of 67 normalized numeric variables is the actual universe from which, in a later phase of #link(<seleccion-de-variables>)[*Variable selection*], the 34 final predictors and 21 final _targets_ are selected. The difference between 67 and 55 corresponds to numeric variables discarded by the variable selection process (collinearity, near-zero variance, etc.), not identifiers.
 
-De acuerdo con la partición final descrita en la #link(<capa-modelado>)[*Fase de partición de datos*], el conjunto se divide en 299 observaciones de entrenamiento (70%), 64 de _test_ (15%) y 65 de evaluación (15%), sobre el total de 428 parcelas.
+According to the final split described in the #link(<capa-modelado>)[*Data partitioning phase*], the set is divided into 299 training observations (70%), 64 _test_ observations (15%), and 65 evaluation observations (15%), out of a total of 428 plots.
 
 #colbreak()
 
-El *resultado* de la selección de predictoras y _targets_ queda fijado de forma explícita y reproducible en todos los modelos entrenados (véase #link(<modelos-empleados>)[*Anexo II*]), mediante las constantes `FEATURES_AUTORIZADAS` y `TARGETS`.
+The *result* of the predictor and _target_ selection is explicitly and reproducibly fixed across all trained models (see #link(<modelos-empleados>)[*Appendix II*]), by means of the `FEATURES_AUTORIZADAS` and `TARGETS` constants.
 
 ```py
 TARGETS = [
@@ -113,23 +113,23 @@ FEATURES_AUTORIZADAS = [
 ]
 ```
 
-Las *variables predictoras* (34) son las covariables edáficas, ambientales y de fuentes satelitales y estaciones climáticas (pH, textura, elementos traza, temperatura media, NDVI, elevación, etc.) que el modelo recibe como entrada para hacer una predicción.
+The *predictor variables* (34) are the edaphic, environmental, and satellite/climate-station-source covariates (pH, texture, trace elements, mean temperature, NDVI, elevation, etc.) that the model receives as input to make a prediction.
 
-Las *variables objetivo* o _*targets*_ (21) son, en su mayoría, los índices de biodiversidad edáfica (Shannon y riquezas) que el modelo intenta predecir a partir de esas covariables.
+The *target variables* or _*targets*_ (21) are, for the most part, the soil biodiversity indices (Shannon and richness) that the model attempts to predict from these covariates.
 
-Esta distinción es la que justifica por qué identificadores como `site_id` o `country` no entran en ninguno de los dos grupos: no aportan información edáfica ni son el fenómeno biológico que se quiere predecir, solo sirven para trazabilidad o para particionar los datos de forma estratificada (véase #link(<dist-geo>)[*Distribución geográfica de las muestras*]).
+This distinction is what justifies why identifiers such as `site_id` or `country` fall into neither group: they provide no edaphic information nor are they the biological phenomenon being predicted; they only serve for traceability or to stratify the data split (see #link(<dist-geo>)[*Geographic distribution of the samples*]).
 
-Dividir los datos en tres subconjuntos (`train/test/eval`), y no en los dos habituales (`train/test`), permite separar dos usos distintos de los datos no vistos por el modelo durante el entrenamiento:
-- El *conjunto de _test_* (`test.csv`) se puede usar repetidamente mientras se ajustan hiperparámetros o se comparan arquitecturas en los diferentes modelos desarrollados.
-- El *conjunto de evaluación* (`eval.csv`) se reserva y se consulta una única vez, al final, para dar una estimación honesta del rendimiento del modelo ya elegido.
+Splitting the data into three subsets (`train/test/eval`), rather than the usual two (`train/test`), allows two distinct uses of data not seen by the model during training to be separated:
+- The *_test_ set* (`test.csv`) can be used repeatedly while tuning hyperparameters or comparing architectures across the different models developed.
+- The *evaluation set* (`eval.csv`) is reserved and consulted only once, at the end, to give an honest estimate of the performance of the model finally chosen.
 
-Si solo se usara `train/test` y el conjunto de _test_ se consultara muchas veces durante la selección de modelo, existe el riesgo de que las decisiones de diseño se ajusten indirectamente a ese conjunto de _test_, inflando artificialmente el rendimiento reportado.
+If only `train/test` were used and the test set were queried many times during model selection, there is a risk that design decisions become indirectly fitted to that test set, artificially inflating the reported performance.
 
 #colbreak()
 
-=== Distribución geográfica de las muestras <dist-geo>
+=== Geographic distribution of the samples <dist-geo>
 
-La distribución de parcelas por país es la siguiente (de mayor a menor), verificada directamente contra `sob4es_final_clean.csv`:
+The distribution of plots by country is as follows (from highest to lowest), verified directly against `sob4es_final_clean.csv`:
 
 #figure(
   align(center)[
@@ -138,24 +138,24 @@ La distribución de parcelas por país es la siguiente (de mayor a menor), verif
       align: (left+horizon, center+horizon),
       fill: (col, row) => if row == 0 or col == 0 { rgb("d6e3da")},
       table.header(
-        table.cell(align: center)[*País*],
-        table.cell(align: center)[*Nº parcelas*],
+        table.cell(align: center)[*Country*],
+        table.cell(align: center)[*No. of plots*],
       ),
         [*Israel (IL)*],      [51],
-        [*Rumanía (RO)*],     [51],
-        [*Suiza (CH)*],       [50],
-        [*Irlanda (IE)*],     [45],
-        [*Eslovenia (SI)*],   [45],
-        [*Bélgica (BE)*],     [36],
-        [*España (ES)*],      [36],
-        [*Países Bajos (NL)*],[33],
-        [*Francia (FR)*],     [29],
-        [*Suecia (SE)*],      [27],
-        [*Alemania (DE)*],    [23],
-        [*Italia (IT)*],      [2],
+        [*Romania (RO)*],     [51],
+        [*Switzerland (CH)*], [50],
+        [*Ireland (IE)*],     [45],
+        [*Slovenia (SI)*],    [45],
+        [*Belgium (BE)*],     [36],
+        [*Spain (ES)*],       [36],
+        [*Netherlands (NL)*], [33],
+        [*France (FR)*],      [29],
+        [*Sweden (SE)*],      [27],
+        [*Germany (DE)*],     [23],
+        [*Italy (IT)*],       [2],
       )
   ],
-  caption: [Distribución de datos entre países.],
+  caption: [Distribution of data by country.],
   kind: table
 )<tab-11>
 
@@ -163,42 +163,42 @@ La distribución de parcelas por país es la siguiente (de mayor a menor), verif
   align(center)[
     #image("../media/eda/01_paises.png", height: 35%)
   ],
-  caption: [Gráfica de distribución de datos entre países.],
+  caption: [Chart of data distribution by country.],
   kind: image
 )<fig-4>
 
-Como se puede ver en la #ref(<fig-4>) y en la #ref(<tab-11>) mostradas previamente, la distribución de datos está desbalanceada, destacando el caso de Italia, que solo tiene datos de *2 parcelas*.
+As can be seen in #ref(<fig-4>) and #ref(<tab-11>) shown previously, the data distribution is imbalanced, with the case of Italy standing out, which only has data from *2 plots*.
 
 #colbreak()
 
-En la #ref(<fig-5>) se puede ver la repartición existente de los diferentes tipos de terreno y los usos que tienen en la actualidad.
+#ref(<fig-5>) shows the existing distribution of the different terrain types and their current uses.
 
 #figure(
   align(center)[
     #image("../media/eda/02_usos_tipos.png")
   ],
-  caption: [Gráfica de usos y tipos de suelo.],
+  caption: [Chart of soil uses and types.],
   kind: image
 )<fig-5>
 
-Esto es relevante para las #link(<vias-de-trabajo-futuro>)[*Vías de trabajo futuro*], en la cual figura la recolección de más datos como una de las posibles vías de trabajo futuro, ya que la falta de datos es una limitación grande cuando se trata de entrenar modelos de aprendizaje automático.
+This is relevant for the #link(<vias-de-trabajo-futuro>)[*Future work*], in which collecting more data appears as one of the possible lines of future work, since the lack of data is a major limitation when training machine learning models.
 
-Con solo 2 parcelas italianas sobre 428 (0.5% del _dataset_), el modelo apenas tiene información para aprender las particularidades edafoclimáticas de Italia, y cualquier métrica de error agregada (calculada sobre todo el conjunto de _test_) estará dominada por los países mejor representados (Israel, Rumanía, Suiza), enmascarando un posible mal desempeño en los países minoritarios.
+With only 2 Italian plots out of 428 (0.5% of the _dataset_), the model barely has any information to learn the edaphoclimatic particularities of Italy, and any aggregated error metric (calculated over the entire test set) will be dominated by the better-represented countries (Israel, Romania, Switzerland), masking possible poor performance in the minority countries.
 
 #colbreak()
 
-=== Catálogo de variables <var-cat>
+=== Variable catalog <var-cat>
 
-Esta sección documenta las 84 columnas de `sob4es_final_clean.csv`, agrupadas por familia. Para cada variable se indica su descripción, unidad y estatus en el modelado final: 
-- *Predictora:* Una de las 34 variables almacenadas en `FEATURES_AUTORIZADAS`. 
-- *Target:* Una de las 21 variables almacenadas en `TARGETS`.
-- *No seleccionada:* Existe como columna `_z` en `sob4es_final_model_ready.csv`, pero no se usa ni como predictora ni como _target_ (véase #link(<var-descartadas>)[*Variables descartadas*]).
-- *Descartada:* Columna categórica o de metadatos que no se conserva en absoluto en la versión escalada.
-- *Sin escalar:* Se conserva en `sob4es_final_model_ready.csv` sin transformar. Son variables del tipo identificador, coordenadas o indicador de calidad.
+This section documents the 84 columns of `sob4es_final_clean.csv`, grouped by family. For each variable, its description, unit, and status in the final modeling are indicated: 
+- *Predictor:* One of the 34 variables stored in `FEATURES_AUTORIZADAS`. 
+- *Target:* One of the 21 variables stored in `TARGETS`.
+- *Not selected:* Exists as a `_z` column in `sob4es_final_model_ready.csv`, but is not used either as a predictor or as a _target_ (see #link(<var-descartadas>)[*Discarded variables*]).
+- *Discarded:* Categorical or metadata column not kept at all in the scaled version.
+- *Unscaled:* Kept in `sob4es_final_model_ready.csv` without transformation. These are identifier-type, coordinate, or quality-indicator variables.
 
-==== Identificación, ubicación y metadatos del sitio (13 variables) <var-cat-metadatos>
+==== Site identification, location, and metadata (13 variables) <var-cat-metadatos>
 
-En la #ref(<tab-51>) se pueden ver las variables relacionadas con identificadores, ubicaciones y metadatos, como también su situación en el _dataset_ limpio.
+#ref(<tab-51>) shows the variables related to identifiers, locations, and metadata, as well as their status in the clean _dataset_.
 
 #figure(
   align(center)[
@@ -208,34 +208,34 @@ En la #ref(<tab-51>) se pueden ver las variables relacionadas con identificadore
       fill: (col, row) => if row == 0 or col == 0 { rgb("d6e3da")},
       table.header(
         [*Variable*],
-        [*Descripción*],
-        [*Unidad/Valores*],
-        [*Estatus*],
+        [*Description*],
+        [*Unit/Values*],
+        [*Status*],
       ),
-      [*`site_id`*],              [Identificador único del sitio de muestreo\ ( prefijo de dos letras = país).],    [Texto],                        [Sin escalar],
-      [*`country`*],              [Código de país de dos letras\ (BE, CH, DE, ES, FR, IE, IL, IT, NL, RO, SE, SI).],[Categórica\ (12 clases)],      [Descartada ],
-      [*`pedoclimatic_region`*],  [Región pedoclimática de origen\ (ej. ATC = Atlantic Central).],                  [Categórica\ (9 clases)],       [Descartada ],
-      [*`site_locality`*],        [Localidad o topónimo del sitio de muestreo.],                                    [Texto\ (181 valores)],         [Descartada ],
-      [*`latitude`*],             [Latitud del sitio (WGS84).],                                                     [Grados decimales],             [Sin escalar],
-      [*`longitude`*],            [Longitud del sitio (WGS84).],                                                    [Grados decimales],             [Sin escalar],
-      [*`sampling_date`*],        [Fecha de muestreo en campo.],                                                    [Fecha],                        [Descartada ],
-      [*`soil_type`*],            [Tipo de suelo según clasificación WRB determinada en campo.],                    [Categórica\ (22 clases)],      [Descartada ],
-      [*`land_use_type`*],        [Uso de suelo (Forest, Grassland, Arable, Orchard, Wetland, Urban).],             [Categórica\ (6 clases)],       [Descartada ],
-      [*`land_use_intensity`*],   [Intensidad de manejo del uso de suelo.],                                         [Categórica\ (Low, Mid, High) ],[Descartada ],
-      [*`dominant_vegetation`*],  [Vegetación dominante observada en campo.],                                       [Categórica\ (36 clases)],      [Descartada ],
-      [*`total_plant_cover`*],    [Cobertura vegetal total de la parcela.],                                         [%],                            [Predictora ],
-      [*`outlier_flag`*],         [Indicador de calidad/atipicidad de la fila.],                                    [Booleano\ (True, False)],      [Sin escalar],
+      [*`site_id`*],              [Unique identifier of the sampling site\ (two-letter country prefix).],    [Text],                        [Unscaled],
+      [*`country`*],              [Two-letter country code\ (BE, CH, DE, ES, FR, IE, IL, IT, NL, RO, SE, SI).],[Categorical\ (12 classes)],      [Discarded ],
+      [*`pedoclimatic_region`*],  [Pedoclimatic region of origin\ (e.g. ATC = Atlantic Central).],                  [Categorical\ (9 classes)],       [Discarded ],
+      [*`site_locality`*],        [Locality or place name of the sampling site.],                                    [Text\ (181 values)],         [Discarded ],
+      [*`latitude`*],             [Latitude of the site (WGS84).],                                                     [Decimal degrees],             [Unscaled],
+      [*`longitude`*],            [Longitude of the site (WGS84).],                                                    [Decimal degrees],             [Unscaled],
+      [*`sampling_date`*],        [Field sampling date.],                                                    [Date],                        [Discarded ],
+      [*`soil_type`*],            [Soil type according to WRB classification determined in the field.],                    [Categorical\ (22 classes)],      [Discarded ],
+      [*`land_use_type`*],        [Land use (Forest, Grassland, Arable, Orchard, Wetland, Urban).],             [Categorical\ (6 classes)],       [Discarded ],
+      [*`land_use_intensity`*],   [Intensity of land use management.],                                         [Categorical\ (Low, Mid, High) ],[Discarded ],
+      [*`dominant_vegetation`*],  [Dominant vegetation observed in the field.],                                       [Categorical\ (36 classes)],      [Discarded ],
+      [*`total_plant_cover`*],    [Total plant cover of the plot.],                                         [%],                            [Predictor ],
+      [*`outlier_flag`*],         [Quality/atypicality indicator of the row.],                                    [Boolean\ (True, False)],      [Unscaled],
     )
   ],
-  caption: [Tabla de variables de identificación, ubicación y metadatos del sitio.],
+  caption: [Table of site identification, location, and metadata variables.],
   kind: table
 ) <tab-51>
 
 #colbreak()
 
-==== Propiedades físicas del suelo, _in situ_ (6 variables) <var-cat-fisicas>
+==== Physical soil properties, _in situ_ (6 variables) <var-cat-fisicas>
 
-En la #ref(<tab-52>) se pueden ver las variables relacionadas con propiedades físicas del suelo, como también su situación en el _dataset_ limpio.
+#ref(<tab-52>) shows the variables related to physical soil properties, as well as their status in the clean _dataset_.
 
 #figure(
   align(center)[
@@ -245,25 +245,25 @@ En la #ref(<tab-52>) se pueden ver las variables relacionadas con propiedades f�
       fill: (col, row) => if row == 0 or col == 0 { rgb("d6e3da")},
       table.header(
         [*Variable*],
-        [*Descripción*],
-        [*Unidad/Valores*],
-        [*Estatus*],
+        [*Description*],
+        [*Unit/Values*],
+        [*Status*],
       ),
-      [*`clay_content`*],        [Contenido de arcilla (partículas < 0.002 mm).],                                      [%],               [Predictora],
-      [*`silt_content`*],        [Contenido de limo (0.002-0.05 mm).],                                                 [%],               [Predictora],
-      [*`sand_content`*],        [Contenido de arena (0.05-2 mm).],                                                    [%],               [Predictora],
-      [*`aggregate_stability`*], [Estabilidad de los agregados del suelo frente a la erosión.],                        [Índice \ (0 -1)], [Predictora],
-      [*`bulk_density`*],        [Densidad aparente: masa de suelo por unidad de volumen, indicador de compactación.], [g/cm³],           [Predictora],
-      [*`soil_moisture`*],       [Humedad del suelo en el momento del muestreo.],                                      [Fracción],        [Predictora],
+      [*`clay_content`*],        [Clay content (particles < 0.002 mm).],                                      [%],               [Predictor],
+      [*`silt_content`*],        [Silt content (0.002-0.05 mm).],                                                 [%],               [Predictor],
+      [*`sand_content`*],        [Sand content (0.05-2 mm).],                                                    [%],               [Predictor],
+      [*`aggregate_stability`*], [Stability of soil aggregates against erosion.],                        [Index \ (0 -1)], [Predictor],
+      [*`bulk_density`*],        [Bulk density: soil mass per unit volume, an indicator of compaction.], [g/cm³],           [Predictor],
+      [*`soil_moisture`*],       [Soil moisture at the time of sampling.],                                      [Fraction],        [Predictor],
     )
   ],
-  caption: [Tabla de variables de propiedades físicas del suelo.],
+  caption: [Table of physical soil property variables.],
   kind: table
 ) <tab-52>
 
-==== Propiedades químicas del suelo, _in situ_ (9 variables) <var-cat-quimicas>
+==== Chemical soil properties, _in situ_ (9 variables) <var-cat-quimicas>
 
-En la #ref(<tab-53>) se pueden ver las variables relacionadas con propiedades químicas del suelo, como también su situación en el _dataset_ limpio.
+#ref(<tab-53>) shows the variables related to chemical soil properties, as well as their status in the clean _dataset_.
 
 #figure(
   align(center)[
@@ -273,30 +273,30 @@ En la #ref(<tab-53>) se pueden ver las variables relacionadas con propiedades qu
       fill: (col, row) => if row == 0 or col == 0 { rgb("d6e3da")},
       table.header(
         [*Variable*],
-        [*Descripción*],
-        [*Unidad/Valores*],
-        [*Estatus*],
+        [*Description*],
+        [*Unit/Values*],
+        [*Status*],
       ),
-      [*`as`*],       [Concentración de arsénico total.],   [mg/kg],            [Predictora],
-      [*`cu`*],       [Concentración de cobre total.],      [mg/kg],            [Predictora],
-      [*`k`*],        [Concentración de potasio. ],         [mg/kg],            [Predictora],
-      [*`mo`*],       [Concentración de molibdeno. ],       [mg/kg],            [Predictora],
-      [*`ni`*],       [Concentración de níquel. ],          [mg/kg],            [Predictora],
-      [*`p`*],        [Concentración de fósforo. ],         [mg/kg],            [Predictora],
-      [*`pb`*],       [Concentración de plomo. ],           [mg/kg],            [Predictora],
-      [*`zn`*],       [Concentración de zinc. ],            [mg/kg],            [Predictora],
-      [*`soil_ph`*],  [pH del suelo (acidez/alcalinidad).], [Escala\ (0 - 14)], [Predictora],
+      [*`as`*],       [Total arsenic concentration.],   [mg/kg],            [Predictor],
+      [*`cu`*],       [Total copper concentration.],      [mg/kg],            [Predictor],
+      [*`k`*],        [Potassium concentration. ],         [mg/kg],            [Predictor],
+      [*`mo`*],       [Molybdenum concentration. ],       [mg/kg],            [Predictor],
+      [*`ni`*],       [Nickel concentration. ],          [mg/kg],            [Predictor],
+      [*`p`*],        [Phosphorus concentration. ],         [mg/kg],            [Predictor],
+      [*`pb`*],       [Lead concentration. ],           [mg/kg],            [Predictor],
+      [*`zn`*],       [Zinc concentration. ],            [mg/kg],            [Predictor],
+      [*`soil_ph`*],  [Soil pH (acidity/alkalinity).], [Scale\ (0 - 14)], [Predictor],
     )
   ],
-  caption: [Tabla de variables de propiedades químicas del suelo.],
+  caption: [Table of chemical soil property variables.],
   kind: table
 ) <tab-53>
 
 #colbreak()
 
-==== Carbono y nitrógeno a nivel de parcela (3 variables) <var-cat-cn>
+==== Plot-level carbon and nitrogen (3 variables) <var-cat-cn>
 
-En la #ref(<tab-54>) se muestran las variables de carbono y nitrógeno a nivel de parcela.
+#ref(<tab-54>) shows the plot-level carbon and nitrogen variables.
 
 #figure(
   align(center)[
@@ -306,25 +306,25 @@ En la #ref(<tab-54>) se muestran las variables de carbono y nitrógeno a nivel d
       fill: (col, row) => if row == 0 or col == 0 { rgb("d6e3da")},
       table.header(
         [*Variable*],
-        [*Descripción*],
-        [*Unidad*],
-        [*Estatus*],
+        [*Description*],
+        [*Unit*],
+        [*Status*],
       ),
-      [*`plot_total_c`*],         [Carbono total del suelo.],           [%],   [No seleccionada],
-      [*`plot_total_organic_c`*], [Carbono orgánico total del suelo.],  [%],   [Predictora],
-      [*`plot_total_n`*],         [Nitrógeno total del suelo.],         [%],   [Predictora],
+      [*`plot_total_c`*],         [Total soil carbon.],           [%],   [Not selected],
+      [*`plot_total_organic_c`*], [Total soil organic carbon.],  [%],   [Predictor],
+      [*`plot_total_n`*],         [Total soil nitrogen.],         [%],   [Predictor],
     )
   ],
-  caption: [Tabla de variables de carbono y nitrógeno a nivel de parcela.],
+  caption: [Table of plot-level carbon and nitrogen variables.],
   kind: table
 ) <tab-54>
 
 
-==== Biodiversidad edáfica, por grupo taxonómico (32 variables) <var-cat-biodiv>
+==== Soil biodiversity, by taxonomic group (32 variables) <var-cat-biodiv>
 
-Todos los índices de riqueza y Shannon de la #ref(<tab-55>) son _targets_ del modelo (21 en total). 
+All the richness and Shannon indices in #ref(<tab-55>) are model _targets_ (21 in total). 
 
-Las variables de abundancia/lecturas totales no se usan ni como predictoras ni como _targets_ (11 variables no seleccionadas), salvo `nematode_shannon`, único indicador disponible para ese grupo. Los índices Shannon se explican con detalle en #link(<biodiversidad-edafica>)[*Biodiversidad edáfica*] del análisis univariante.
+The abundance/total reads variables are not used either as predictors or as _targets_ (11 non-selected variables), except `nematode_shannon`, the only indicator available for that group. The Shannon indices are explained in detail in #link(<biodiversidad-edafica>)[*Soil biodiversity*] in the univariate analysis.
 
 #figure(
   align(center)[
@@ -333,33 +333,33 @@ Las variables de abundancia/lecturas totales no se usan ni como predictoras ni c
       align: horizon,
       fill: (col, row) => if row == 0 or col == 0 { rgb("d6e3da")},
       table.header(
-        [*Grupo taxonómico*],
-        [*Abundancia \ / lecturas totales*],
-        [*Riqueza*],
+        [*Taxonomic group*],
+        [*Total abundance \ / total reads*],
+        [*Richness*],
         [*Shannon*],
       ),
-      [*Nematodos*],                 [*(no disponible en el _dataset_)*],         [*(no disponible)* ],                 [`nematode_shannon`\ *Target*],
-      [*Macrofauna*],                [`macro_total_abundance`\ No seleccionada],  [`macro_order_richness`\ *Target*],   [`macro_shannon`\ *Target*],
-      [*Lombrices\ (earthworms)*],   [`earthworm_abundance`\ No seleccionada],    [`earthworm_richness`\ *Target*],     [`earthworm_shannon`\ *Target*],
-      [*Oribátidos*],                [`orib_total_abundance`\ No seleccionada],   [`orib_species_richness`\ *Target*],  [`orib_shannon`\ *Target*],
-      [*Mesofauna\ (Mesostigmata)*], [`meso_total_abundance`\ No seleccionada],   [`meso_species_richness`\ *Target*],  [`meso_shannon`\ *Target*],
-      [*Colémbolos*],                [`coll_total_abundance`\ No seleccionada\ `coll_nymphs_abundance`\ No seleccionada],                                                              [`coll_species_richness`\ *Target*],  [`coll_shannon`\ *Target*],
-      [*Bacterias\ (16S)*],          [`bac_total_reads`\ No seleccionada],        [`bac_asv_richness`\ *Target*],       [`bac_shannon`\ *Target*],
-      [*Hongos\ (ITS)*],             [`fun_total_reads`\ No seleccionada],        [`fun_asv_richness`\ *Target*],       [`fun_shannon`\ *Target*],
-      [*Eucariotas\ (18S)*],         [`euk_total_reads`\ No seleccionada],        [`euk_asv_richness`\ *Target*],       [`euk_shannon`\ *Target*],
-      [*Oomicetos*],                 [`oomy_total_reads`\ No seleccionada],       [`oomy_asv_richness`\ *Target*],      [`oomy_shannon`\ *Target*],
-      [*Cercozoos*],                 [`cerc_total_reads`\ No seleccionada],       [`cerc_asv_richness`\ *Target*],      [`cerc_shannon`\ *Target*],
+      [*Nematodes*],                 [*(not available in the dataset)*],         [*(not available)* ],                 [`nematode_shannon`\ *Target*],
+      [*Macrofauna*],                [`macro_total_abundance`\ Not selected],  [`macro_order_richness`\ *Target*],   [`macro_shannon`\ *Target*],
+      [*Earthworms*],   [`earthworm_abundance`\ Not selected],    [`earthworm_richness`\ *Target*],     [`earthworm_shannon`\ *Target*],
+      [*Oribatid mites*],                [`orib_total_abundance`\ Not selected],   [`orib_species_richness`\ *Target*],  [`orib_shannon`\ *Target*],
+      [*Mesofauna\ (Mesostigmata)*], [`meso_total_abundance`\ Not selected],   [`meso_species_richness`\ *Target*],  [`meso_shannon`\ *Target*],
+      [*Springtails*],                [`coll_total_abundance`\ Not selected\ `coll_nymphs_abundance`\ Not selected],                                                              [`coll_species_richness`\ *Target*],  [`coll_shannon`\ *Target*],
+      [*Bacteria\ (16S)*],          [`bac_total_reads`\ Not selected],        [`bac_asv_richness`\ *Target*],       [`bac_shannon`\ *Target*],
+      [*Fungi\ (ITS)*],             [`fun_total_reads`\ Not selected],        [`fun_asv_richness`\ *Target*],       [`fun_shannon`\ *Target*],
+      [*Eukaryotes\ (18S)*],         [`euk_total_reads`\ Not selected],        [`euk_asv_richness`\ *Target*],       [`euk_shannon`\ *Target*],
+      [*Oomycetes*],                 [`oomy_total_reads`\ Not selected],       [`oomy_asv_richness`\ *Target*],      [`oomy_shannon`\ *Target*],
+      [*Cercozoans*],                 [`cerc_total_reads`\ Not selected],       [`cerc_asv_richness`\ *Target*],      [`cerc_shannon`\ *Target*],
     )
   ],
-  caption: [Tabla de variables de biodiversidad edáfica, por grupo taxonómico.],
+  caption: [Table of soil biodiversity variables, by taxonomic group.],
   kind: table
 ) <tab-55>
 
 #colbreak()
 
-==== Teledetección y topografía - GEE y DEM (6 variables) <var-cat-teledeteccion>
+==== Remote sensing and topography - GEE and DEM (6 variables) <var-cat-teledeteccion>
 
-En la #ref(<tab-56>) se muestran las variables de teledetección y topografía, todas de ellas son variables predictoras.
+#ref(<tab-56>) shows the remote sensing and topography variables, all of which are predictor variables.
 
 #figure(
   align(center)[
@@ -369,29 +369,29 @@ En la #ref(<tab-56>) se muestran las variables de teledetección y topografía, 
       fill: (col, row) => if row == 0 or col == 0 { rgb("d6e3da")},
       table.header(
         [*Variable*],
-        [*Descripción*],
-        [*Unidad*],
-        [*Fuente*],
+        [*Description*],
+        [*Unit*],
+        [*Source*],
       ),
-      [*`gee_temp_media_C`*],     [Temperatura media anual en el punto del sitio.],                                                         [°C],   [ERA5-Land (GEE) ],
-      [*`gee_humedad_rel_pct`*],  [Humedad relativa media anual, calculada a partir de temperatura y punto de rocío (fórmula de Magnus).],  [% ],   [ERA5-Land (GEE)],
-      [*`gee_ndvi_verano`*],      [NDVI medio de verano (proxy de vigor/cobertura vegetal).],                                               [Índice\ (-1 a 1)],                                                                                                                                          [Sentinel-2 (GEE)],
-      [*`dem_elevacion_m`*],      [Elevación sobre el nivel del mar.],                                                                      [m ],   [Copernicus DEM 30m ],
-      [*`dem_pendiente_deg`*],    [Pendiente del terreno, derivada del DEM (método de diferencias centrales de Horn).],                     [° ],   [Copernicus DEM 30m ],
-      [*`dem_orientacion_deg`*],  [Orientación de la pendiente (N=0°), derivada del DEM.],                                                  [° ],   [Copernicus DEM 30m ],
+      [*`gee_temp_media_C`*],     [Mean annual temperature at the site point.],                                                         [°C],   [ERA5-Land (GEE) ],
+      [*`gee_humedad_rel_pct`*],  [Mean annual relative humidity, calculated from temperature and dew point (Magnus formula).],  [% ],   [ERA5-Land (GEE)],
+      [*`gee_ndvi_verano`*],      [Mean summer NDVI (proxy of vegetation vigor/cover).],                                               [Index\ (-1 to 1)],                                                                                                                                          [Sentinel-2 (GEE)],
+      [*`dem_elevacion_m`*],      [Elevation above sea level.],                                                                      [m ],   [Copernicus DEM 30m ],
+      [*`dem_pendiente_deg`*],    [Terrain slope, derived from the DEM (Horn's central difference method).],                     [° ],   [Copernicus DEM 30m ],
+      [*`dem_orientacion_deg`*],  [Slope orientation/aspect (N=0°), derived from the DEM.],                                                  [° ],   [Copernicus DEM 30m ],
     )
   ],
-  caption: [Tabla de variables de teledetección y topografía.],
+  caption: [Table of remote sensing and topography variables.],
   kind: table
 ) <tab-56>
 
 #colbreak()
 
-==== Capas de referencia europeas - ESDAC / CORINE (14 variables) <var-cat-eu>
+==== European reference layers - ESDAC / CORINE (14 variables) <var-cat-eu>
 
-Extraídas por coordenadas sobre _rasters_ de referencia continental (véase discusión de su consistencia con las mediciones _in situ_ en #link(<refs-externas>)[*Consistencia con capas de referencia externas*]).
+Extracted by coordinates from continental reference _rasters_ (see discussion of their consistency with _in situ_ measurements in #link(<refs-externas>)[*Consistency with external reference layers*]).
 
-En la #ref(<tab-57>) se pueden ver las variables de capas de referencia europeas (ESDAC/CORINE).
+#ref(<tab-57>) shows the European reference layer variables (ESDAC/CORINE).
 
 #figure(
   align(center)[
@@ -401,45 +401,45 @@ En la #ref(<tab-57>) se pueden ver las variables de capas de referencia europeas
       fill: (col, row) => if row == 0 or col == 0 { rgb("d6e3da")},
       table.header(
         [*Variable*],
-        [*Descripción*],
-        [*Unidad/Valores*],
-        [*Estatus*],
+        [*Description*],
+        [*Unit/Values*],
+        [*Status*],
       ),
-      [*`eu_clay_content`*],            [Contenido de arcilla,capa de referencia ESDAC.],                         [%],                            [Predictora],
-      [*`eu_sand_content`*],            [Contenido de arena, capa de referencia ESDAC.],                          [%],                            [Predictora],
-      [*`eu_silt_content`*],            [Contenido de limo, capa de referencia ESDAC.],                           [%],                            [Predictora],
-      [*`eu_water_holding_capacity`*],  [Capacidad de retención hídrica, capa ESDAC.],                            [Fracción de volumen],          [Predictora],
-      [*`eu_cn_ratio`*],                [Relación carbono/nitrógeno, capa ESDAC.],                                [Ratio],                        [Predictora],
-      [*`eu_p`*],                       [Fósforo, capa ESDAC.],                                                   [mg/kg],                        [Predictora],
-      [*`eu_ph`*],                      [pH, capa ESDAC.],                                                        [Escala\ (0-14)],               [Predictora],
-      [*`eu_as`*],                      [Arsénico, capa ESDAC (LUCAS).],                                          [mg/kg],                        [Predictora],
-      [*`eu_organic_carbon_octop`*],    [Carbono orgánico del horizonte superior (OCTOP).],                       [%],                            [Predictora],
-      [*`eu_zn`*],                      [Zinc, capa ESDAC/LUCAS 2009.],                                           [mg/kg],                        [Predictora],
-      [*`eu_soil_texture_class`*],      [Clase de textura USDA (código 1-12), capa ESDAC.],                       [Categórica\ (12 clases)],      [Descartada],
-      [*`eu_env_zone`*],                [Zona ambiental europea (código 1-14), EEA 2018.],                        [Categórica\ (14 clases)],      [Descartada],
-      [*`eu_land_cover`*],              [Uso del suelo CORINE (código de 3 dígitos), 2018.],                      [Categórica\ (código 111-523)], [Descartada],
-      [*`eu_soil_type_wrb`*],           [Tipo de suelo WRB (código 1-30), ESDAC 2006.],                           [Categórica\ (30 clases)],      [Descartada],
-      [*`eu_uso_suelo_nombre`*],        [Etiqueta textual de `eu_land_cover` (ej. "Non-irrigated arable land").], [Texto],                        [Descartada],
+      [*`eu_clay_content`*],            [Clay content, ESDAC reference layer.],                         [%],                            [Predictor],
+      [*`eu_sand_content`*],            [Sand content, ESDAC reference layer.],                          [%],                            [Predictor],
+      [*`eu_silt_content`*],            [Silt content, ESDAC reference layer.],                           [%],                            [Predictor],
+      [*`eu_water_holding_capacity`*],  [Water holding capacity, ESDAC layer.],                            [Volume fraction],          [Predictor],
+      [*`eu_cn_ratio`*],                [Carbon/nitrogen ratio, ESDAC layer.],                                [Ratio],                        [Predictor],
+      [*`eu_p`*],                       [Phosphorus, ESDAC layer.],                                                   [mg/kg],                        [Predictor],
+      [*`eu_ph`*],                      [pH, ESDAC layer.],                                                        [Scale\ (0-14)],               [Predictor],
+      [*`eu_as`*],                      [Arsenic, ESDAC layer (LUCAS).],                                          [mg/kg],                        [Predictor],
+      [*`eu_organic_carbon_octop`*],    [Topsoil organic carbon (OCTOP).],                       [%],                            [Predictor],
+      [*`eu_zn`*],                      [Zinc, ESDAC/LUCAS 2009 layer.],                                           [mg/kg],                        [Predictor],
+      [*`eu_soil_texture_class`*],      [USDA texture class (code 1-12), ESDAC layer.],                       [Categorical\ (12 classes)],      [Discarded],
+      [*`eu_env_zone`*],                [European environmental zone (code 1-14), EEA 2018.],                        [Categorical\ (14 classes)],      [Discarded],
+      [*`eu_land_cover`*],              [CORINE land use (3-digit code), 2018.],                      [Categorical\ (code 111-523)], [Discarded],
+      [*`eu_soil_type_wrb`*],           [WRB soil type (code 1-30), ESDAC 2006.],                           [Categorical\ (30 classes)],      [Discarded],
+      [*`eu_uso_suelo_nombre`*],        [Textual label for `eu_land_cover` (e.g. "Non-irrigated arable land").], [Text],                        [Discarded],
     )
   ],
-  caption: [Tabla de variables de capas de referencia europeas (ESDAC/CORINE)],
+  caption: [Table of European reference layer variables (ESDAC/CORINE)],
   kind: table
 ) <tab-57>
 
 #rect[
-  *Nota:* \
-  Esta subsección lista 15 filas porque incluye `eu_uso_suelo_nombre` (la etiqueta de texto de `eu_land_cover`) junto a las 14 columnas numéricas/código propiamente dichas. De ahí que el recuento de variables `eu_*` categóricas descartadas en #link(<var-descartadas>)[*Variables descartadas*] sea 5, no 4.
+  *Note:* \
+  This subsection lists 15 rows because it includes `eu_uso_suelo_nombre` (the text label of `eu_land_cover`) alongside the 14 actual numeric/code columns. This is why the count of discarded categorical `eu_*` variables in #link(<var-descartadas>)[*Discarded variables*] is 5, not 4.
 ]
 
 #colbreak()
 
-=== Variables descartadas durante la selección <var-descartadas>
+=== Variables discarded during selection <var-descartadas>
 
-A partir del catálogo completo de la sección anterior y de la comparación directa entre `sob4es_final_clean.csv` y `sob4es_final_model_ready.csv` (véase #link(<desc-dataset>)[*Descripción general del _dataset_*]), las variables que no se usan directamente como predictoras (34) ni como _targets_ (21) se dividen en dos grupos de naturaleza distinta: 13 columnas categóricas o de metadatos que se eliminan por completo antes de escalar, y 12 columnas numéricas que sí se escalan (existen como `_z` en `sob4es_final_model_ready.csv`) pero no se seleccionan para el modelo.
+Based on the complete catalog from the previous section and on the direct comparison between `sob4es_final_clean.csv` and `sob4es_final_model_ready.csv` (see #link(<desc-dataset>)[*General description of the dataset*]), the variables that are not used directly as predictors (34) nor as _targets_ (21) are divided into two groups of a different nature: 13 categorical or metadata columns that are removed entirely before scaling, and 12 numeric columns that are scaled (they exist as `_z` in `sob4es_final_model_ready.csv`) but are not selected for the model.
 
-*Grupo 1 - Categóricas/metadatos, eliminadas por completo (13 columnas):*
+*Group 1 - Categorical/metadata, removed entirely (13 columns):*
 
-En la #ref(<tab-12>) se pueden ver las variables categóricas o de metadatos eliminadas y los motivos para su correspondiente eliminación.
+#ref(<tab-12>) shows the discarded categorical or metadata variables and the reasons for their exclusion.
 
 #figure(
   align(center)[
@@ -449,20 +449,20 @@ En la #ref(<tab-12>) se pueden ver las variables categóricas o de metadatos eli
       fill: (col, row) => if row == 0 or col == 0 { rgb("d6e3da")},
       table.header(
         table.cell(align: center)[*Variable(s)*],
-        table.cell(align: center)[*Motivo de exclusión como predictora*]
+        table.cell(align: center)[*Reason for exclusion as a predictor*]
       ),
-        [*`site_id`*],[Identificador único, sin valor predictivo.],
-        [*`country` \ `pedoclimatic_region` \ `site_locality`*],[Identificadores geográficos categóricos. Se usan para estratificación/validación cruzada, no como predictoras directas del modelo final.],
-        [*`latitude` \ `longitude` \ `sampling_date`*],[Usadas para la extracción de variables remotas (GEE, DEM) y para el control de estacionalidad, no como predictoras directas.],
-        [*`soil_type` \ `land_use_type` \ `land_use_intensity` \ `dominant_vegetation` \ `eu_soil_texture_class` \ `eu_env_zone` \ `eu_land_cover` \ `eu_soil_type_wrb` \ `eu_uso_suelo_nombre`*],[Variables categóricas de tipo/uso de suelo. Ninguna se conserva en el _dataset_ escalado. No aparecen en la tabla de predictoras de #link(<seleccion-de-variables>)[*Selección de variables*], dado que el propio EDA muestra diferencias claras de pH y carbono orgánico según `land_use_type`.],
-        [*`outlier_flag`*],[Variable de control de calidad, no un predictor ecológico. Se usa como posible filtro de filas, no de columnas.],
+        [*`site_id`*],[Unique identifier, no predictive value.],
+        [*`country` \ `pedoclimatic_region` \ `site_locality`*],[Categorical geographic identifiers. Used for stratification/cross-validation, not as direct predictors of the final model.],
+        [*`latitude` \ `longitude` \ `sampling_date`*],[Used for extracting remote variables (GEE, DEM) and for controlling seasonality, not as direct predictors.],
+        [*`soil_type` \ `land_use_type` \ `land_use_intensity` \ `dominant_vegetation` \ `eu_soil_texture_class` \ `eu_env_zone` \ `eu_land_cover` \ `eu_soil_type_wrb` \ `eu_uso_suelo_nombre`*],[Categorical soil type/use variables. None are kept in the scaled dataset. They do not appear in the predictor table of #link(<seleccion-de-variables>)[*Variable selection*], even though the EDA itself shows clear differences in pH and organic carbon depending on `land_use_type`.],
+        [*`outlier_flag`*],[Quality control variable, not an ecological predictor. Used as a possible row filter, not a column filter.],
     )
   ],
-  caption: [Variables excluidas.],
+  caption: [Excluded variables.],
   kind: table
 )<tab-12>
 
-*Grupo 2 - Numéricas, escaladas, no seleccionadas (12 columnas):*
+*Group 2 - Numeric, scaled, not selected (12 columns):*
 
 #figure(
   align(center)[
@@ -471,58 +471,58 @@ En la #ref(<tab-12>) se pueden ver las variables categóricas o de metadatos eli
       align: horizon,
       fill: (col, row) => if row == 0 or col == 0 { rgb("d6e3da")},
       table.header(
-        [*Variable*],[*Familia*],[*Motivo de exclusión*],
+        [*Variable*],[*Family*],[*Reason for exclusion*],
       ),
-      [*`plot_total_c`*],         [Carbono/nitrógeno\ de parcela],[Redundante con `plot_total_organic_c` (r = 0.976).\ Mantener ambas introduciría colinealidad severa.],
-      [*`macro_total_abundance`*],[Macrofauna],                  [Abundancia total. Se prioriza `macro_order_richness` y `macro_shannon` como medidas de biodiversidad, no de abundancia bruta.],
-      [*`earthworm_abundance`*],  [Lombrices],                   [Ídem: se prioriza\ `earthworm_richness`/`earthworm_shannon`.],
-      [*`orib_total_abundance`*], [Oribátidos],                  [Ídem.],
-      [*`meso_total_abundance`*], [Mesofauna],                   [Ídem.],
-      [*`coll_total_abundance`*], [Colémbolos],                  [Ídem.],
-      [*`coll_nymphs_abundance`*],[Colémbolos],                  [Ninfas sin resolución de especie.\ No aporta información de biodiversidad taxonómica.],
-      [*`bac_total_reads`*],      [Bacterias],                   [Profundidad de secuenciación, no biodiversidad.\ Correlaciona con el esfuerzo de secuenciación, no con la comunidad microbiana en sí.],
-      [*`fun_total_reads`*],      [Hongos],                      [Ídem.],
-      [*`euk_total_reads`*],      [Eucariotas],                  [Ídem.],
-      [*`oomy_total_reads`*],     [Oomicetos],                   [Ídem.],
-      [*`cerc_total_reads`*],     [Cercozoos],                   [Ídem.],
+      [*`plot_total_c`*],         [Plot-level\ carbon/nitrogen],[Redundant with `plot_total_organic_c` (r = 0.976).\ Keeping both would introduce severe collinearity.],
+      [*`macro_total_abundance`*],[Macrofauna],                  [Total abundance. `macro_order_richness` and `macro_shannon` are prioritized as biodiversity measures, not raw abundance.],
+      [*`earthworm_abundance`*],  [Earthworms],                   [Same: `earthworm_richness`/`earthworm_shannon` are prioritized.],
+      [*`orib_total_abundance`*], [Oribatid mites],                  [Same.],
+      [*`meso_total_abundance`*], [Mesofauna],                   [Same.],
+      [*`coll_total_abundance`*], [Springtails],                  [Same.],
+      [*`coll_nymphs_abundance`*],[Springtails],                  [Nymphs without species resolution.\ Provides no taxonomic biodiversity information.],
+      [*`bac_total_reads`*],      [Bacteria],                   [Sequencing depth, not biodiversity.\ Correlates with sequencing effort, not with the microbial community itself.],
+      [*`fun_total_reads`*],      [Fungi],                      [Same.],
+      [*`euk_total_reads`*],      [Eukaryotes],                  [Same.],
+      [*`oomy_total_reads`*],     [Oomycetes],                  [Same.],
+      [*`cerc_total_reads`*],     [Cercozoans],                  [Same.],
     )
   ], 
-  caption: [Variables numéricas y escaladas no seleccionadas.],
+  caption: [Numeric, scaled, non-selected variables.],
   kind: table
 )<tab-58>
 
-El patrón del Grupo 2 es consistente y se puede ver reflejado en la #ref(<tab-58>): en 10 de los 11 grupos taxonómicos con datos de abundancia/lecturas, esa variable se descarta a favor de las métricas de riqueza y Shannon, más directamente interpretables como "biodiversidad". 
+The pattern of Group 2 is consistent and can be seen reflected in #ref(<tab-58>): in 10 of the 11 taxonomic groups with abundance/reads data, that variable is discarded in favor of richness and Shannon metrics, more directly interpretable as "biodiversity." 
 
-=== Valores faltantes e imputación <missing-vals>
+=== Missing values and imputation <missing-vals>
 
-El _dataset_ limpio no presenta valores nulos tras el proceso de imputación: la ausencia original de datos queda registrada aparte en el archivo de flags, con una columna binaria `[variable]_was_missing` por cada variable imputable. 
+The clean _dataset_ shows no null values after the imputation process: the original absence of data is recorded separately in the flags file, with a binary `[variable]_was_missing` column for each imputable variable. 
 
-El método de imputación, no es media/mediana agrupada por país o uso de suelo, ni KNN, ni interpolación espacial. El procedimiento real, aplicado en este orden, es el siguiente:
+The imputation method is not mean/median grouped by country or land use, nor KNN, nor spatial interpolation. The actual procedure, applied in this order, is the following:
 
-+ Se eliminan las filas sin coordenadas (`latitude`/`longitude`).
-+ Los recuentos ecológicos con prefijo `ew_`, `macro_`, `orib_`, `meso_`, `coll_`, `nuid_`, `uvigo_` se imputan a *0* cuando faltan, bajo el supuesto de que la ausencia de dato equivale a ausencia real de la especie/taxón en el muestreo, no a un valor perdido en sentido estadístico.
-+ Para el resto de variables numéricas: las que tienen *menos del 5%* de valores perdidos se imputan con la *mediana global* de la columna, sin añadir indicador.
-+ Las que tienen *entre el 5% y el 50%* de valores perdidos se imputan también con la mediana global, pero además se añade una columna binaria `[variable]_was_missing`.
-+ Las variables con *más del 50%* de valores perdidos se eliminarían del _dataset_ antes de este paso.
-+ Las variables categóricas se imputan con la *moda*.
++ Rows without coordinates (`latitude`/`longitude`) are removed.
++ Ecological counts with the prefix `ew_`, `macro_`, `orib_`, `meso_`, `coll_`, `nuid_`, `uvigo_` are imputed to *0* when missing, under the assumption that the absence of data equals a real absence of the species/taxon in the sampling, not a missing value in the statistical sense.
++ For the rest of the numeric variables: those with *less than 5%* missing values are imputed with the *global median* of the column, with no indicator added.
++ Those with *between 5% and 50%* missing values are also imputed with the global median, but additionally a binary `[variable]_was_missing` column is added.
++ Variables with *more than 50%* missing values would be removed from the _dataset_ before this step.
++ Categorical variables are imputed with the *mode*.
 
-Es decir, la imputación es una *mediana global simple* (no condicionada por país ni por uso de suelo), acompañada de indicadores de "dato perdido" únicamente para el rango 5-50%. Esto tiene una implicación directa sobre las correlaciones calculadas en #link(<analisis-bivariante-multivariante>)[*Análisis bivariante y multivariante*]: al no preservar la estructura de covarianza entre variables (a diferencia de un método KNN), la imputación por mediana global puede atenuar ligeramente algunas correlaciones reales.
+That is, imputation is a *simple global median* (not conditioned by country or land use), accompanied by "missing data" indicators only for the 5-50% range. This has a direct implication for the correlations calculated in #link(<analisis-bivariante-multivariante>)[*Bivariate and multivariate analysis*]: by not preserving the covariance structure between variables (unlike a KNN method), global median imputation may slightly attenuate some real correlations.
 
 #colbreak()
 
-==== El indicador de calidad `outlier_flag` <outlier>
+==== The `outlier_flag` quality indicator <outlier>
 
-`outlier_flag` presenta la siguiente distribución en el _dataset_: 347 parcelas marcadas como `True` frente a 81 como `False` (81.1% / 18.9%).
+`outlier_flag` presents the following distribution in the _dataset_: 347 plots marked as `True` versus 81 as `False` (81.1% / 18.9%).
 
 #figure(
   align(center)[
     #image("../media/eda/13_outlierflag_pais.png", height: 35%)
   ],
-  caption: [Gráfica de `outlier_flag` por país.],
+  caption: [Chart of `outlier_flag` by country.],
   kind: image
 )<fig-6>
 
-El patrón de `outlier_flag` por país (#ref(<tab-13>) y #ref(<fig-6>), calculada directamente sobre el _dataset_ limpio) indica su uso como un control de calidad que varía sistemáticamente según el origen de los datos.
+The pattern of `outlier_flag` by country (#ref(<tab-13>) and #ref(<fig-6>), calculated directly on the clean _dataset_) indicates its use as a quality control that varies systematically depending on the origin of the data.
 
 #figure(
   align(center)[
@@ -531,7 +531,7 @@ El patrón de `outlier_flag` por país (#ref(<tab-13>) y #ref(<fig-6>), calculad
       align: (center+horizon),
       fill: (col, row) => if row == 0 or col == 0 { rgb("d6e3da")},
       table.header(
-        [*País*],[*False*],[*True*],[*% False*]
+        [*Country*],[*False*],[*True*],[*% False*]
       ),
         [*RO*],[26],[25],[51.0%],
         [*IE*],[16],[29],[35.6%],
@@ -547,15 +547,15 @@ El patrón de `outlier_flag` por país (#ref(<tab-13>) y #ref(<fig-6>), calculad
         [*IT*],[0], [2], [0.0%],
     )
   ],
-  caption:[Tabla de distribución de `outlier_flag` por país.],
+  caption:[Table of `outlier_flag` distribution by country.],
   kind: table
 )<tab-13>
 
-Cuatro países (Suiza, Israel, Eslovenia e Italia, el 45% de las parcelas del _dataset_) no presentan ni un solo caso `False`, mientras que Rumanía tiene una proporción casi equilibrada (51% `False`). Esta discrepancia tan marcada entre países es evidencia empírica directa de que `outlier_flag` no debe usarse como filtro de _outliers_ estadístico genérico sin condicionar por país u origen de los datos: para los cuatro países sin ningún `False`, la columna no aporta ninguna capacidad discriminativa fila a fila.
+Four countries (Switzerland, Israel, Slovenia, and Italy, 45% of the plots in the _dataset_) show not a single `False` case, while Romania has an almost even proportion (51% `False`). This sharp discrepancy between countries is direct empirical evidence that `outlier_flag` should not be used as a generic statistical outlier filter without conditioning on country or data origin: for the four countries with no `False` at all, the column provides no row-level discriminative power.
 
 #colbreak()
 
-El método real con el que se construye `outlier_flag` (no mediante *Isolation Forest* ni *Z-score*, sino mediante la función definida en el archivo `data-prep.ipynb`, véase #link(<ficheros-locales>)[*_Notebook_ de ingesta de datos en ficheros*]) es el siguiente:
+The actual method by which `outlier_flag` is built (not via *Isolation Forest* nor *Z-score*, but via the function defined in the `data-prep.ipynb` file, see #link(<ficheros-locales>)[*File data ingestion notebook*]) is the following:
 
 ```python
 def iqr_outlier_mask(series, factor=3.0):
@@ -568,109 +568,109 @@ for col in df_clean.select_dtypes(include=np.number).columns:
     df_clean['outlier_flag'] |= iqr_outlier_mask(df_clean[col])
 ```
 
-Es decir, `outlier_flag` se construye con el *mismo método IQR de Tukey* descrito en #link(<outliers-iqr>)[*Valores atípicos*] de este anexo (no con Isolation Forest ni Z-score), pero con dos diferencias importantes respecto al criterio "estándar" de esa sección:
+That is, `outlier_flag` is built using the *same Tukey IQR method* described in #link(<outliers-iqr>)[*Outliers*] in this appendix (not with Isolation Forest or Z-score), but with two important differences from the "standard" criterion in that section:
 
-+ *Factor ampliado (3.0 en lugar de 1.5).* El multiplicador habitual de Tukey es 1.5, aquí se usa 3.0, un criterio más laxo columna a columna.
-+ *Evaluación conjunta sobre prácticamente todas las columnas numéricas del _dataset_ limpio en ese punto del _pipeline_ (113 columnas)*, incluyendo las 36 columnas indicador `_was_missing` añadidas en el paso de imputación, mediante un operador lógico *OR* fila a fila: una parcela se marca `outlier_flag = True` si es atípica, según el criterio IQR ampliado, en *al menos una* de esas 113 columnas.
++ *Wider factor (3.0 instead of 1.5).* The usual Tukey multiplier is 1.5; here 3.0 is used, a looser column-by-column criterion.
++ *Joint evaluation over practically all the numeric columns of the clean _dataset_ at that point in the _pipeline_ (113 columns)*, including the 36 `_was_missing` indicator columns added in the imputation step, using a row-wise logical *OR*: a plot is marked `outlier_flag = True` if it is atypical, according to the widened IQR criterion, in *at least one* of those 113 columns.
 
-Esta segunda diferencia explica dos cosas a la vez: *(a)* por qué el porcentaje global de `True` es tan alto (81.1%) pese a que el factor 3.0 es más estricto que el 1.5 habitual, ya que al combinarse 113 pruebas independientes con un OR basta con ser atípico en una sola variable de las 113 para quedar marcado; y *(b)* por qué el patrón por país es tan heterogéneo, ya que si un país completo presenta un valor sistemáticamente distinto en aunque sea una única covariable (por ejemplo, una capa `eu_*`, `gee_*` o `dem_*` extraída por coordenadas, con cobertura o resolución distinta por región), es muy probable que todas o casi todas sus parcelas queden marcadas como atípicas en esa columna, y por tanto `True` en `outlier_flag`, sin que ello implique nada anómalo sobre la biodiversidad o las propiedades del suelo en sí.
+This second difference explains two things at once: *(a)* why the overall percentage of `True` is so high (81.1%) despite the 3.0 factor being stricter than the usual 1.5, since combining 113 independent tests with an OR means being atypical in a single one of the 113 variables is enough to be flagged; and *(b)* why the pattern by country is so heterogeneous, since if an entire country presents a systematically different value in even a single covariate (for example, a `eu_*`, `gee_*`, or `dem_*` layer extracted by coordinates, with coverage or resolution differing by region), it is very likely that all or almost all of its plots will end up flagged as atypical in that column, and therefore `True` in `outlier_flag`, without this implying anything anomalous about the biodiversity or soil properties themselves.
 
-El propio informe de _outliers_ de `data-prep.ipynb` muestra además que las columnas con más recuentos de "atípicos" son, precisamente, columnas indicador binarias: `eu_as_was_missing` (103 filas, 24.1%), `eu_zn_was_missing` (102, 23.8%), `earthworm_shannon_was_missing` / `earthworm_abundance_was_missing` / `earthworm_richness_was_missing` (101 cada una, 23.6%), entre otras. Es decir, el sesgo de aplicar IQR directamente sobre flags binarios muy desbalanceados (que el diccionario de datos presentaba como el problema que Isolation Forest + Z-score evitaría) *ocurre de facto*: una parte no despreciable de las parcelas marcadas `outlier_flag = True` lo están porque tenían un dato imputado en alguna variable con ~24% de imputación (donde el valor "1", minoritario, se comporta como atípico bajo el criterio IQR), no porque sus valores biológicos o edáficos fueran extremos.
+The `data-prep.ipynb` outlier report itself also shows that the columns with the most "atypical" counts are, precisely, binary indicator columns: `eu_as_was_missing` (103 rows, 24.1%), `eu_zn_was_missing` (102, 23.8%), `earthworm_shannon_was_missing` / `earthworm_abundance_was_missing` / `earthworm_richness_was_missing` (101 each, 23.6%), among others. In other words, the bias of applying IQR directly to highly imbalanced binary flags (which the data dictionary presented as the problem that Isolation Forest + Z-score would avoid) *does occur in practice*: a non-negligible portion of the plots marked `outlier_flag = True` are so because they had an imputed value in some variable with ~24% imputation (where the value "1," the minority one, behaves as an outlier under the IQR criterion), not because their biological or edaphic values were extreme.
 
-El *Isolation Forest* es un algoritmo de detección de anomalías no supervisado que construye múltiples árboles de decisión aleatorios y mide cuántas particiones hacen falta para aislar cada observación del resto: los puntos atípicos, al ser diferentes de la mayoría, tienden a aislarse con muy pocas particiones, mientras que los puntos típicos necesitan muchas más particiones para separarse del grueso de los datos. A diferencia del método IQR, que evalúa cada variable de forma aislada, el Isolation Forest puede considerar varias variables a la vez, detectando combinaciones inusuales de valores que individualmente no serían atípicos, una propiedad que, de hecho, habría evitado el problema de agregación por OR descrito arriba y que podría explorarse como mejora en trabajo futuro para sustituir la construcción actual de `outlier_flag`. El umbral de tipo *Z-score* mide a cuántas desviaciones estándar se encuentra un valor respecto a la media de su variable (Z = (x menos la media) dividido entre la desviación estándar); un Z-score alto en valor absoluto (típicamente por encima de 3) se interpreta como indicio de valor atípico, pero no es el criterio realmente aplicado en este _pipeline_.
+*Isolation Forest* is an unsupervised anomaly detection algorithm that builds multiple random decision trees and measures how many splits are needed to isolate each observation from the rest: outlier points, being different from the majority, tend to be isolated with very few splits, while typical points need many more splits to separate from the bulk of the data. Unlike the IQR method, which evaluates each variable in isolation, Isolation Forest can consider several variables at once, detecting unusual combinations of values that individually would not be atypical, a property that, in fact, would have avoided the OR-aggregation problem described above, and that could be explored as a future improvement to replace the current construction of `outlier_flag`. The *Z-score* threshold measures how many standard deviations a value is from the mean of its variable (Z = (x minus the mean) divided by the standard deviation); a high absolute Z-score (typically above 3) is interpreted as an indication of an outlier value, but it is not the criterion actually applied in this _pipeline_.
 
 #colbreak()
 
-=== Análisis univariante <analisis-univariante>
+=== Univariate analysis <analisis-univariante>
 
-==== Propiedades físicas del suelo <prop-del-suelo>
+==== Physical soil properties <prop-del-suelo>
 
-La textura del suelo se describe habitualmente mediante *tres fracciones granulométricas* que, por definición, suman aproximadamente el 100% de la masa mineral de una muestra:
-+ *Arena:* partículas de mayor tamaño, 0.05 a 2 mm.
-+ *Limo:* partículas intermedias, 0.002 a 0.05 mm.
-+ *Arcilla:* partículas más finas, menores de 0.002 mm.
+Soil texture is usually described using *three granulometric fractions* that, by definition, add up to approximately 100% of the mineral mass of a sample:
++ *Sand:* larger particles, 0.05 to 2 mm.
++ *Silt:* intermediate particles, 0.002 to 0.05 mm.
++ *Clay:* the finest particles, smaller than 0.002 mm.
 
-Esta composición condiciona propiedades agronómicas clave como la *capacidad de retención de agua* (mayor en suelos arcillosos), el *drenaje* (mayor en suelos arenosos) y la *aireación*, todas ellas relevantes para explicar la biodiversidad edáfica que se modela en este TFG.
+This composition conditions key agronomic properties such as *water holding capacity* (greater in clayey soils), *drainage* (greater in sandy soils), and *aeration*, all relevant for explaining the soil biodiversity modeled in this thesis.
 
-El siguiente gráfico resume la dispersión de las tres fracciones en el conjunto de 428 parcelas:
+The following chart summarizes the dispersion of the three fractions in the set of 428 plots:
 
 #figure(
   align(center)[
     #image("../media/eda/03_textura.png", height: 22.5%)
   ],
-  caption: [Gráfica de la textura del suelo.],
+  caption: [Chart of soil texture.],
   kind: image
 )<fig-7>
 
-La segunda figura de esta sección resume la distribución univariante de seis variables físico-químicas centrales: pH (acidez/alcalinidad del suelo, escala 0 a 14), estabilidad de agregados (cohesión de las partículas del suelo, relevante frente a la erosión), densidad aparente (masa de suelo por unidad de volumen, indicador de compactación), humedad del suelo, y carbono/nitrógeno total del plot (indicadores de fertilidad y actividad biológica):
+The second figure of this section summarizes the univariate distribution of six central physicochemical variables: pH (soil acidity/alkalinity, scale 0 to 14), aggregate stability (cohesion of soil particles, relevant against erosion), bulk density (soil mass per unit volume, an indicator of compaction), soil moisture, and total plot carbon/nitrogen (indicators of fertility and biological activity):
 
 #figure(
   align(center)[
     #image("../media/eda/04_fisicoquimicas.png", height: 33.5%)
   ],
-  caption: [Gráfica de los datos físico-químicos.],
+  caption: [Chart of physicochemical data.],
   kind: image
 )<fig-8>
 
-==== Elementos traza y nutrientes <elementos-traza>
+==== Trace elements and nutrients <elementos-traza>
 
-Las concentraciones de elementos traza (`As`, `Cu`, `K`, `Mo`, `Ni`, `P`, `Pb`, `Zn`) presentan distribuciones muy asimétricas, con una minoría de parcelas concentrando valores muy superiores al resto. En el caso de los metaloides y metales pesados potencialmente tóxicos del grupo (`As`, `Cu`, `Mo`, `Ni`, `Pb`, `Zn`), este comportamiento es el esperable en variables de contaminación/toxicidad del suelo #sub([@wuReviewSoilHeavy2022]). `K` y `P`, en cambio, no son contaminantes: son macronutrientes esenciales para las plantas, y su asimetría responde más bien a la heterogeneidad natural de la fertilidad edáfica entre parcelas. Se visualizan en escala logarítmica para poder compararlas en un mismo gráfico (véase #ref(<fig-9>)).
+The concentrations of trace elements (`As`, `Cu`, `K`, `Mo`, `Ni`, `P`, `Pb`, `Zn`) present highly skewed distributions, with a minority of plots concentrating values much higher than the rest. In the case of the potentially toxic metalloids and heavy metals of the group (`As`, `Cu`, `Mo`, `Ni`, `Pb`, `Zn`), this behavior is what is expected for soil contamination/toxicity variables #sub([@wuReviewSoilHeavy2022]). `K` and `P`, on the other hand, are not contaminants: they are essential plant macronutrients, and their skewness reflects rather the natural heterogeneity of soil fertility between plots. They are shown on a logarithmic scale in order to be compared on the same chart (see #ref(<fig-9>)).
 
-Cuando una variable tiene una distribución muy asimétrica (con una cola larga de valores altos, como suele ocurrir con metales pesados o contaminantes), representarla en escala lineal hace que la mayoría de las parcelas (con valores bajos, cercanos entre sí) queden aplastadas visualmente contra el eje, mientras unas pocas parcelas extremas dominan el rango del gráfico. Aplicar una transformación logarítmica comprime los valores altos y expande los valores bajos, permitiendo comparar de un vistazo la forma de la distribución de `As`, `Cu`, `K`, `Mo`, `Ni`, `P`, `Pb` y `Zn` en un mismo gráfico, algo que sería ilegible en escala lineal dado que algunos metales (por ejemplo K) tienen concentraciones órdenes de magnitud mayores que otros (por ejemplo As).
+When a variable has a very skewed distribution (with a long tail of high values, as often occurs with heavy metals or contaminants), plotting it on a linear scale causes most plots (with low, close-together values) to be visually squashed against the axis, while a few extreme plots dominate the range of the chart. Applying a logarithmic transformation compresses high values and expands low values, allowing the shape of the distribution of `As`, `Cu`, `K`, `Mo`, `Ni`, `P`, `Pb`, and `Zn` to be compared at a glance on the same chart, something that would be illegible on a linear scale given that some metals (e.g. K) have concentrations orders of magnitude greater than others (e.g. As).
 
-De cara al modelado, algunos algoritmos (en particular la Regresión Ridge, que asume relaciones lineales) se benefician de trabajar con variables cuya distribución se aproxime más a la normal, por lo que aplicar una transformación logarítmica de tipo `log1p` a estas variables antes de entrenar es una opción a considerar, más allá de la visualización de este EDA (véase #ref(<fig-9>)). Esta recomendación es además coherente con lo observado en #link(<outlier>)[*El indicador de calidad `outlier_flag`*]: si el filtro se recalculara tras una transformación `log1p` de estas variables asimétricas, es previsible que el número de columnas que contribuyen "falsos" atípicos por asimetría natural (no por error de medición) se reduzca.
+For modeling purposes, some algorithms (in particular Ridge Regression, which assumes linear relationships) benefit from working with variables whose distribution more closely approximates normal, so applying a `log1p`-type logarithmic transformation to these variables before training is an option worth considering, beyond the visualization in this EDA (see #ref(<fig-9>)). This recommendation is also consistent with what was observed in #link(<outlier>)[*The `outlier_flag` quality indicator*]: if the filter were recalculated after a `log1p` transformation of these skewed variables, it is foreseeable that the number of columns contributing "false" outliers due to natural skewness (rather than measurement error) would be reduced.
 
 #figure(
   align(center)[
     #image("../media/eda/05_metales.png", height: 20%)
   ],
-  caption: [Gráfica de los datos de metales.],
+  caption: [Chart of metal data.],
   kind: image
 )<fig-9>
 
-La #ref(<fig-10>) muestra las distribuciones univariantes de las tres variables de carbono/nitrógeno del plot (`plot_total_c`, `plot_total_organic_c`, `plot_total_n`), cuya fuerte correlación mutua se analiza en detalle en  #link(<analisis-bivariante-multivariante>)[*Análisis bivariante y multivariante*]:
+#ref(<fig-10>) shows the univariate distributions of the three plot-level carbon/nitrogen variables (`plot_total_c`, `plot_total_organic_c`, `plot_total_n`), whose strong mutual correlation is analyzed in detail in #link(<analisis-bivariante-multivariante>)[*Bivariate and multivariate analysis*]:
 
 #figure(
   align(center)[
     #image("../media/eda/06_c_n.png", height: 25%)
   ],
-  caption: [Gráfica de carbono y nitrógeno.],
+  caption: [Chart of carbon and nitrogen.],
   kind: image
 )<fig-10>
 
 #colbreak()
 
-==== Biodiversidad edáfica <biodiversidad-edafica>
+==== Soil biodiversity <biodiversidad-edafica>
 
-Los 11 índices de Shannon presentes en el _dataset_ (uno por grupo taxonómico: nematodos, macrofauna, lombrices, oribátidos, mesofauna, colémbolos, bacterias, hongos, eucariotas, oomicetos y cercozoos) son la medida de biodiversidad más habitual en ecología y constituyen la mayoría de los _targets_ del modelo.
+The 11 Shannon indices present in the _dataset_ (one per taxonomic group: nematodes, macrofauna, earthworms, oribatid mites, mesofauna, springtails, bacteria, fungi, eukaryotes, oomycetes, and cercozoans) are the most common measure of biodiversity in ecology and make up the majority of the model's _targets_.
 
-Se calculan como *H' = menos la suma de pᵢ por el logaritmo natural de pᵢ*, donde *pᵢ* es la proporción de individuos (o de lecturas genéticas, en el caso de los grupos microbianos) que pertenecen a la especie o taxón i dentro de la comunidad muestreada en una parcela.
+They are calculated as *H' = minus the sum of pᵢ times the natural logarithm of pᵢ*, where *pᵢ* is the proportion of individuals (or genetic reads, for microbial groups) belonging to species or taxon i within the community sampled at a plot.
 
-Un valor de Shannon bajo indica una comunidad dominada por pocas especies (baja diversidad); un valor alto indica una comunidad más equitativa entre muchas especies (alta diversidad). A diferencia de un simple recuento de especies (riqueza), el índice de Shannon también penaliza la dominancia de unas pocas especies sobre las demás, por lo que dos parcelas con el mismo número de especies pueden tener índices de Shannon muy distintos si en una de ellas una sola especie domina abrumadoramente.
+A low Shannon value indicates a community dominated by a few species (low diversity); a high value indicates a more even community across many species. Unlike a simple species count (richness), the Shannon index also penalizes the dominance of a few species over the others, so two plots with the same number of species can have very different Shannon indices if in one of them a single species dominates overwhelmingly.
 
-La siguiente gráfica compara la distribución de estos 11 índices entre sí:
+The following chart compares the distribution of these 11 indices with one another:
 
 #figure(
   align(center)[
     #image("../media/eda/07_shannon.png", height: 30%)
   ],
-  caption: [Gráfica de Shannon por grupo taxonómico.],
+  caption: [Chart of Shannon indices by taxonomic group.],
   kind: image
 )<fig-11>
 
-Se observa que los distintos grupos taxonómicos ocupan rangos de Shannon bastante diferentes entre sí (por ejemplo, los grupos microbianos, bacterias y hongos, tienden a mostrar valores más altos y menos dispersos que la fauna macroscópica), lo cual es coherente con la altísima riqueza de especies típica de las comunidades microbianas del suelo frente a grupos de fauna con menos taxones potenciales por parcela. Esta heterogeneidad entre grupos es uno de los argumentos a favor de modelar cada índice por separado en lugar de asumir que se comportan de forma equivalente. Véase la discusión sobre correlación entre _targets_ en #link(<correlacion-shannon>)[*Correlación entre _targets_ (índices Shannon)*].
+It is observed that the different taxonomic groups occupy fairly different Shannon ranges from one another (for example, the microbial groups, bacteria and fungi, tend to show higher, less spread-out values than macroscopic fauna), which is consistent with the very high species richness typical of soil microbial communities compared to fauna groups with fewer potential taxa per plot. This heterogeneity between groups is one of the arguments in favor of modeling each index separately rather than assuming they behave equivalently. See the discussion on correlation between _targets_ in #link(<correlacion-shannon>)[*Correlation between _targets_ (Shannon indices)*].
 
-Junto a los 11 índices Shannon, los 10 _targets_ de riqueza/ASV restantes son: `macro_order_richness_z`, `earthworm_richness_z`, `orib_species_richness_z`, `meso_species_richness_z`, `coll_species_richness_z`, `bac_asv_richness_z`, `fun_asv_richness_z`, `euk_asv_richness_z`, `oomy_asv_richness_z` y `cerc_asv_richness_z`, completando así los 21 _targets_ del modelo (constante `TARGETS`. Véase #link(<var-cat>)[*Catálogo de variables*]).
+Alongside the 11 Shannon indices, the remaining 10 richness/ASV _targets_ are: `macro_order_richness_z`, `earthworm_richness_z`, `orib_species_richness_z`, `meso_species_richness_z`, `coll_species_richness_z`, `bac_asv_richness_z`, `fun_asv_richness_z`, `euk_asv_richness_z`, `oomy_asv_richness_z`, and `cerc_asv_richness_z`, thus completing the model's 21 _targets_ (`TARGETS` constant. See #link(<var-cat>)[*Variable catalog*]).
 
 #colbreak()
 
-=== Variables por uso de suelo <var-uso-suelo>
+=== Variables by land use <var-uso-suelo>
 
-Medianas recalculadas tras normalizar el espacio en blanco de `land_use_type` (véase #link(<var-descartadas>)[*Variables excluidas de la selección final*]).
+Medians recalculated after normalizing the whitespace in `land_use_type` (see #link(<var-descartadas>)[*Variables excluded from the final selection*]).
 
-*Mediana de pH por uso de suelo:*
+*Median pH by land use:*
 
-En la #ref(<tab-14>) se muestra la mediana de pH por uso de suelo.
+#ref(<tab-14>) shows the median pH by land use.
 
 #figure(
   align(center)[
@@ -679,8 +679,8 @@ En la #ref(<tab-14>) se muestra la mediana de pH por uso de suelo.
       align:(left+horizon, center+horizon),
       fill: (col, row) => if row == 0 or col == 0{ rgb("d6e3da")},
       table.header(
-        table.cell(align: center)[*Uso del suelo*],
-        table.cell(align: center)[*pH mediana*],
+        table.cell(align: center)[*Land use*],
+        table.cell(align: center)[*Median pH*],
       ),
         [*Forest*],   [4.33],
         [*Grassland*],[5.80],
@@ -690,13 +690,13 @@ En la #ref(<tab-14>) se muestra la mediana de pH por uso de suelo.
         [*Urban*],    [6.89],
     )
   ],
-  caption: [Mediana de pH por uso de suelo.],
+  caption: [Median pH by land use.],
   kind: table
 )<tab-14>
 
-*Mediana de carbono orgánico por uso de suelo:*
+*Median organic carbon by land use:*
 
-En la #ref(<tab-15>) se muestra la mediana de carbono orgánico por uso de suelo.
+#ref(<tab-15>) shows the median organic carbon by land use.
 
 #figure(
   align(center)[
@@ -705,8 +705,8 @@ En la #ref(<tab-15>) se muestra la mediana de carbono orgánico por uso de suelo
       align:(left+horizon, center+horizon),
       fill: (col, row) => if row == 0 or col == 0{ rgb("d6e3da")},
       table.header(
-        table.cell(align: center)[*Uso del suelo*],
-        table.cell(align: center)[*Carbono orgánico*],
+        table.cell(align: center)[*Land use*],
+        table.cell(align: center)[*Organic carbon*],
       ),
         [*Arable*],   [2.51],
         [*Orchard*],  [3.25],
@@ -716,33 +716,33 @@ En la #ref(<tab-15>) se muestra la mediana de carbono orgánico por uso de suelo
         [*Wetland*],  [10.23],
     )
   ],
-  caption: [Mediana de carbono orgánico por uso de suelo.],
+  caption: [Median organic carbon by land use.],
   kind: table
 )<tab-15>
 
-En la #ref(<fig-12>) se puede ver de forma gráfica los datos de las tablas anteriores.
+#ref(<fig-12>) shows the previous tables' data graphically.
 
 #figure(
   align(center)[
     #image("../media/eda/08_uso_suelo_ph_c.png", height: 30%)
   ],
-  caption: [pH y carbono orgánico por uso de suelo.],
+  caption: [pH and organic carbon by land use.],
   kind: image
 )<fig-12>
 
-Estas diferencias claras por `land_use_type` (Wetland más que duplica el carbono orgánico mediano de Arable) refuerzan la duda señalada en #link(<var-descartadas>)[*Variables descartadas*]: si `land_use_type` no se está incluyendo como predictor, ni siquiera codificado, podría estar dejándose fuera una variable con señal real.
+These clear differences by `land_use_type` (Wetland more than doubles the median organic carbon of Arable) reinforce the concern noted in #link(<var-descartadas>)[*Discarded variables*]: if `land_use_type` is not being included as a predictor, not even encoded, a variable with real signal could be being left out.
 
-Los suelos de *`Forest`* presentan el pH mediano más bajo (4.33, moderadamente ácido) porque la descomposición de hojarasca y acículas libera ácidos orgánicos y porque no reciben encalado agrícola #sub([@bradyWeilNatureProperties2016]); en el otro extremo, *`Urban`* (6.89) y *`Wetland`* (6.55) tienden a valores más neutros, en el caso urbano por la influencia de materiales de construcción alcalinos en el entorno edáfico, y en el caso de los humedales por procesos de acumulación de bases en condiciones de saturación hídrica #sub([@bradyWeilNatureProperties2016]).
+*`Forest`* soils present the lowest median pH (4.33, moderately acidic) because the decomposition of leaf litter and needles releases organic acids and because they do not receive agricultural liming #sub([@bradyWeilNatureProperties2016]); at the other extreme, *`Urban`* (6.89) and *`Wetland`* (6.55) tend toward more neutral values, in the urban case due to the influence of alkaline construction materials in the edaphic environment, and in the case of wetlands due to base accumulation processes under water-saturated conditions #sub([@bradyWeilNatureProperties2016]).
 
-En cuanto al carbono orgánico, que *`Wetland`* (10.23) más que duplique al resto de usos es un patrón clásico en ciencia del suelo: la saturación de agua limita la disponibilidad de oxígeno, ralentizando drásticamente la descomposición microbiana de la materia orgánica y provocando su acumulación a largo plazo, el mismo proceso que da lugar a las turberas. Por contraste, `Arable` presenta el carbono orgánico más bajo (2.51) porque el laboreo agrícola repetido airea el suelo, acelera la descomposición de la materia orgánica y habitualmente exporta biomasa (cosechas) que no vuelve al sistema. Este contraste, tan marcado y ecológicamente bien fundamentado, es el argumento más fuerte para reconsiderar la exclusión de `land_use_type` como predictor del modelo.
+Regarding organic carbon, the fact that *`Wetland`* (10.23) more than doubles the rest of the land uses is a classic pattern in soil science: water saturation limits oxygen availability, drastically slowing the microbial decomposition of organic matter and causing its long-term accumulation, the same process that gives rise to peat bogs. By contrast, `Arable` presents the lowest organic carbon (2.51) because repeated agricultural tillage aerates the soil, accelerates organic matter decomposition, and usually exports biomass (harvests) that does not return to the system. This contrast, so marked and ecologically well grounded, is the strongest argument for reconsidering the exclusion of `land_use_type` as a model predictor.
 
-=== Valores atípicos (_outliers_, método IQR) <outliers-iqr>
+=== Outliers (IQR method) <outliers-iqr>
 
-El rango *intercuartílico (IQR)* es una medida de dispersión robusta frente a valores extremos, definida como $"IQR" = "Q3" minus "Q1"$, donde Q1 y Q3 son el primer y tercer cuartil (percentiles 25 y 75) de la variable. El *criterio estándar de Tukey* marca como atípico cualquier valor por debajo de Q1 menos 1.5 veces el IQR o por encima de Q3 más 1.5 veces el IQR: el multiplicador 1.5 es una convención (no un umbral estadístico con una probabilidad asociada) que, para una distribución aproximadamente normal, marcaría como atípico en torno al 0.7% de los datos, pero que puede marcar un porcentaje mucho mayor en variables muy asimétricas como los metales o las abundancias biológicas de este _dataset_. De ahí la recomendación de valorar una transformación logarítmica antes de aplicar este criterio.
+The *interquartile range (IQR)* is a measure of dispersion robust to extreme values, defined as $"IQR" = "Q3" minus "Q1"$, where Q1 and Q3 are the first and third quartiles (25th and 75th percentiles) of the variable. The *standard Tukey criterion* flags as an outlier any value below Q1 minus 1.5 times the IQR or above Q3 plus 1.5 times the IQR: the 1.5 multiplier is a convention (not a statistical threshold with an associated probability) that, for an approximately normal distribution, would flag around 0.7% of the data as atypical, but that can flag a much higher percentage in highly skewed variables like the metals or biological abundances in this _dataset_. Hence the recommendation to consider a logarithmic transformation before applying this criterion.
 
-La tabla siguiente usa el criterio *estándar* de Tukey (factor 1.5), distinto del filtro con factor 3.0 usado para construir la columna `outlier_flag` (véase sección #link(<outlier>)[*El indicador de calidad `outlier_flag`*]): esta tabla ilustra qué variables individuales son más problemáticas bajo el criterio académico estándar, mientras que dicha sección documenta el criterio realmente implementado en el _pipeline_ para esa columna del _dataset_.
+The table below uses the *standard* Tukey criterion (factor 1.5), distinct from the factor-3.0 filter used to build the `outlier_flag` column (see the #link(<outlier>)[*The `outlier_flag` quality indicator*] section): this table illustrates which individual variables are most problematic under the standard academic criterion, while that section documents the criterion actually implemented in the _pipeline_ for that _dataset_ column.
 
-*Variables continuas con más _outliers_ detectados mediante el método IQR estándar* (excluyendo códigos categóricos numéricos):
+*Continuous variables with the most outliers detected using the standard IQR method* (excluding numeric categorical codes):
 
 #figure(
   align(center)[
@@ -764,21 +764,21 @@ La tabla siguiente usa el criterio *estándar* de Tukey (factor 1.5), distinto d
         [*orib_total_abundance*],       [48],
     )
   ],
-  caption: [Variables con mayor cantidad de _outliers_.],
+  caption: [Variables with the highest number of outliers.],
   kind: table
 )<tab-16>
 
-Las variables de concentración de metales y de abundancia biológica, como se puede ver en #ref(<tab-16>) suelen estar sesgadas de forma natural.
+The metal concentration and biological abundance variables, as can be seen in #ref(<tab-16>), tend to be naturally skewed.
 
 #colbreak()
 
-=== Análisis bivariante y multivariante <analisis-bivariante-multivariante>
+=== Bivariate and multivariate analysis <analisis-bivariante-multivariante>
 
-==== Correlaciones entre propiedades físico-químicas <fisico-quimicas>
+==== Correlations between physicochemical properties <fisico-quimicas>
 
-El *coeficiente de correlación de Pearson (r)* mide la fuerza y dirección de la relación lineal entre dos variables continuas, y varía entre -1 (relación lineal negativa perfecta) y +1 (relación lineal positiva perfecta), con 0 indicando ausencia de relación lineal, aunque podría existir una relación no lineal no capturada por este coeficiente. Cuando dos o más variables predictoras están altamente correlacionadas entre sí (colinealidad), un modelo de regresión lineal como Ridge tiene dificultades para atribuir el efecto sobre el _target_ a una u otra variable de forma estable: pequeños cambios en los datos de entrenamiento pueden hacer que los coeficientes estimados oscilen mucho, aunque la predicción global del modelo siga siendo razonable. La regularización Ridge reparte el peso entre variables correlacionadas en lugar de concentrarlo arbitrariamente en una sola, lo que estabiliza la estimación a costa de introducir un sesgo controlado.
+The *Pearson correlation coefficient (r)* measures the strength and direction of the linear relationship between two continuous variables, and ranges between -1 (perfect negative linear relationship) and +1 (perfect positive linear relationship), with 0 indicating no linear relationship, although a non-linear relationship not captured by this coefficient could still exist. When two or more predictor variables are highly correlated with one another (collinearity), a linear regression model such as Ridge has difficulty stably attributing the effect on the _target_ to one variable or another: small changes in the training data can cause the estimated coefficients to fluctuate greatly, even though the model's overall prediction remains reasonable. Ridge regularization spreads the weight between correlated variables instead of concentrating it arbitrarily on a single one, which stabilizes the estimate at the cost of introducing a controlled bias.
 
-En la #ref(<tab-17>) se pueden ver los pares de variables con mayor correlación (valor absoluto) y en la #ref(<fig-13>) se pueden ver los niveles de correlación entre las diferentes variables físico-químicas.
+#ref(<tab-17>) shows the pairs of variables with the highest correlation (absolute value), and #ref(<fig-13>) shows the correlation levels between the different physicochemical variables.
 
 #figure(
   align(center)[
@@ -787,8 +787,8 @@ En la #ref(<tab-17>) se pueden ver los pares de variables con mayor correlación
       align:(left+horizon, center+horizon),
       fill: (col, row) => if row == 0 or col == 0{ rgb("d6e3da")},
       table.header(
-        table.cell(align: center)[*Par de variables*],
-        table.cell(align: center)[*Correlación (abs)*],
+        table.cell(align: center)[*Pair of variables*],
+        table.cell(align: center)[*Correlation (abs)*],
       ),
         [*plot_total_c / plot_total_organic_c*],  [0.976],
         [*plot_total_n / plot_total_c*],          [0.954],
@@ -798,7 +798,7 @@ En la #ref(<tab-17>) se pueden ver los pares de variables con mayor correlación
         [*mo / ni*],                              [0.770],
     )
   ],
-  caption: [Variables físico-químicas con mayor nivel de correlación absoluto.],
+  caption: [Physicochemical variables with the highest absolute correlation level.],
   kind: table
 )<tab-17>
 
@@ -806,27 +806,27 @@ En la #ref(<tab-17>) se pueden ver los pares de variables con mayor correlación
   align(center)[
     #image("../media/eda/09_corr_physchem.png", height: 40%)
   ],
-  caption: [Gráfica de correlación físico-química.],
+  caption: [Physicochemical correlation chart.],
   kind: image
 )<fig-13>
 
 #colbreak()
 
-Estas correlaciones muy altas (0.95 a 0.98 entre las tres variables de carbono/nitrógeno del plot) son la evidencia empírica directa que justifica el uso de Ridge y la necesidad de regularización mencionada en #link(<regresion-ridge>)[*Regresión Ridge*]. También explican, junto al patrón sistemático de #link(<var-descartadas>)[*Variables descartadas*], por qué `plot_total_c` es precisamente una de las 12 variables no seleccionadas: al estar casi perfectamente correlacionada con `plot_total_organic_c` (r=0.976), aporta poca información adicional como predictora.
+These very high correlations (0.95 to 0.98 between the three plot-level carbon/nitrogen variables) are the direct empirical evidence that justifies the use of Ridge and the need for regularization mentioned in #link(<regresion-ridge>)[*Ridge Regression*]. They also explain, together with the systematic pattern from #link(<var-descartadas>)[*Discarded variables*], why `plot_total_c` is precisely one of the 12 non-selected variables: being almost perfectly correlated with `plot_total_organic_c` (r=0.976), it contributes little additional information as a predictor.
 
-Esta justificación queda reforzada, además, por los propios valores de `alpha` que selecciona el ajuste de hiperparámetros de Ridge para los 21 modelos de producción: valores muy alejados de 0 (entre ≈106 y ≈720, según el _target_), lo que indica empíricamente que una regularización sustancial es necesaria para mantener el hueco _train-CV_ por debajo del umbral de estabilidad fijado (0.10), coherente con la colinealidad detectada en esta sección. 
+This justification is further reinforced by the very `alpha` values selected by Ridge's hyperparameter tuning for the 21 production models: values far from 0 (between ≈106 and ≈720, depending on the _target_), which empirically indicates that substantial regularization is necessary to keep the _train-CV_ gap below the fixed stability threshold (0.10), consistent with the collinearity detected in this section. 
 
-La matriz de correlación completa (véase #ref(<fig-13>)) muestra además que `sand_content` correlaciona negativamente y con fuerza tanto con `silt_content` como con `clay_content`, una relación mecánica esperable ya que las tres fracciones granulométricas suman aproximadamente el 100%, lo que añade un tercer bloque de colinealidad relevante más allá de C/N y Mo/Ni.
+The complete correlation matrix (see #ref(<fig-13>)) also shows that `sand_content` correlates negatively and strongly with both `silt_content` and `clay_content`, an expected mechanical relationship since the three granulometric fractions add up to approximately 100%, which adds a third relevant block of collinearity beyond C/N and Mo/Ni.
 
 #colbreak()
 
-==== Correlación entre _targets_ (índices Shannon) <correlacion-shannon>
+==== Correlation between _targets_ (Shannon indices) <correlacion-shannon>
 
-Un modelo multisalida predice varios _targets_ a la vez compartiendo una representación interna común, en lugar de entrenar un modelo independiente por cada _target_. 
+A multi-output model predicts several _targets_ at once while sharing a common internal representation, instead of training an independent model for each _target_. 
 
-La justificación teórica habitual para preferir el enfoque multisalida es que, *si los _targets_ están correlacionados entre sí, aprender a predecir uno aporta información útil para predecir los demás*, reduciendo la varianza del modelo con el mismo número de datos de entrenamiento. Esta es la lógica que motivaba la hipótesis de partida del TFG. El análisis que sigue pone a prueba esa hipótesis midiendo empíricamente cuán correlacionados están realmente los 21 _targets_ entre sí.
+The usual theoretical justification for preferring the multi-output approach is that, *if the _targets_ are correlated with one another, learning to predict one provides useful information for predicting the others*, reducing the model's variance with the same amount of training data. This is the logic that motivated the thesis's original hypothesis. The following analysis tests that hypothesis by empirically measuring how correlated the 21 _targets_ actually are with one another.
 
-En la #ref(<tab-18>) se muestran los _targets_ que presentan un mayor nivel de correlación absoluta, junto con la gráfica de correlaciones de todos los _targets_, mostrada en la #ref(<fig-14>).
+#ref(<tab-18>) shows the _targets_ with the highest absolute correlation level, along with the correlation chart for all the _targets_, shown in #ref(<fig-14>).
 
 #figure(
   align(center)[
@@ -835,8 +835,8 @@ En la #ref(<tab-18>) se muestran los _targets_ que presentan un mayor nivel de c
       align:(left+horizon, center+horizon),
       fill: (col, row) => if row == 0 or col == 0{ rgb("d6e3da")},
       table.header(
-        table.cell(align: center)[*Par de _targets_*],
-        table.cell(align: center)[*Correlación (abs)*],
+        table.cell(align: center)[*Pair of _targets_*],
+        table.cell(align: center)[*Correlation (abs)*],
       ),
         [*orib_shannon / meso_shannon*],       [0.383],
         [*meso_shannon / coll_shannon*],       [0.312],
@@ -844,7 +844,7 @@ En la #ref(<tab-18>) se muestran los _targets_ que presentan un mayor nivel de c
         [*cerc_shannon / oomy_shannon*],       [0.208],
     )
   ],
-  caption: [_Targets_ con mayor nivel de correlación absoluto.],
+  caption: [_Targets_ with the highest absolute correlation level.],
   kind: table
 )<tab-18>
 
@@ -852,37 +852,37 @@ En la #ref(<tab-18>) se muestran los _targets_ que presentan un mayor nivel de c
   align(center)[
     #image("../media/eda/10_corr_shannon.png", height: 40%)
   ],
-  caption: [Gráfica de correlación de los índices Shannon.],
+  caption: [Correlation chart of the Shannon indices.],
   kind: image
 )<fig-14>
 
-Este es probablemente el resultado más relevante de todo el EDA para la discusión del TFG: las correlaciones entre _targets_ son modestas (máximo 0.38), no altas. 
+This is probably the most relevant result of the entire EDA for the thesis discussion: the correlations between _targets_ are modest (maximum 0.38), not high. 
 
-La matriz completa (véase #ref(<fig-14>)) confirma que este patrón se extiende al resto de pares: ningún par de los 11 índices Shannon supera r=0.4, y la mayoría se sitúan por debajo de 0.2. Esto matiza la hipótesis de partida sobre las ventajas esperables del modelado multisalida: si los _targets_ no están fuertemente correlacionados entre sí, la ganancia teórica de compartir una representación común entre ellos es limitada, lo que ayuda a explicar por qué las variantes multisalida no superan de forma clara a las de salida única en los resultados obtenidos. 
+The complete matrix (see #ref(<fig-14>)) confirms that this pattern extends to the rest of the pairs: no pair among the 11 Shannon indices exceeds r=0.4, and most fall below 0.2. This qualifies the original hypothesis about the expected advantages of multi-output modeling: if the _targets_ are not strongly correlated with one another, the theoretical gain from sharing a common representation among them is limited, which helps explain why the multi-output variants do not clearly outperform the single-output ones in the results obtained. 
 
 #colbreak()
 
-==== Relación suelo-biodiversidad <relacion-suelo-bio>
+==== Soil-biodiversity relationship <relacion-suelo-bio>
 
 #figure(
   align(center)[
     #image("../media/eda/11_suelo_vs_biodiv.png")
   ],
-  caption: [Gráfica de suelo vs. biodiversidad.],
+  caption: [Soil vs. biodiversity chart.],
   kind: image
 )<fig-15>
 
-En la #ref(<fig-15>) muestra la relación entre cuatro variables edáficas representativas (`pH`, `carbono orgánico`, `contenido en arcilla` y `estabilidad de agregados`) y cuatro índices de biodiversidad de distintos grupos taxonómicos (`oribátidos`, `macrofauna`, `bacterias` y `nematodos`), con el coeficiente de correlación de Pearson indicado en cada panel. 
+#ref(<fig-15>) shows the relationship between four representative edaphic variables (`pH`, `organic carbon`, `clay content`, and `aggregate stability`) and four biodiversity indices from different taxonomic groups (`oribatid mites`, `macrofauna`, `bacteria`, and `nematodes`), with the Pearson correlation coefficient indicated in each panel. 
 
-En línea con lo observado en anterior para los _targets_ entre sí, las relaciones directas entre variables edáficas individuales y los índices de biodiversidad son en general débiles, con la mayoría de los coeficientes por debajo de 0.3 en valor absoluto, sin que ningún par destaque con una relación claramente fuerte. Esto es coherente con la naturaleza ecológica del problema: la biodiversidad edáfica rara vez responde de forma lineal a una única covariable, sino a combinaciones de factores (textura, pH, disponibilidad de nutrientes, uso del suelo, clima), lo que refuerza la necesidad de modelos no lineales y multivariantes, como los árboles de decisión y _ensembles_ ya empleados en la #link(<capa-modelado>)[*Capa de modelado predictivo*], frente a un enfoque de regresión lineal simple variable a variable.
+In line with what was observed previously for the _targets_ among themselves, the direct relationships between individual edaphic variables and biodiversity indices are generally weak, with most coefficients below 0.3 in absolute value, with no pair standing out with a clearly strong relationship. This is consistent with the ecological nature of the problem: soil biodiversity rarely responds linearly to a single covariate, but rather to combinations of factors (texture, pH, nutrient availability, land use, climate), which reinforces the need for non-linear, multivariate models, such as the decision trees and _ensembles_ already used in the #link(<capa-modelado>)[*Predictive modeling layer*], over a simple variable-by-variable linear regression approach.
 
 #colbreak()
 
-==== Consistencia entre mediciones propias y capas de referencia externas (SOB4ES vs. capas EU) <refs-externas>
+==== Consistency between own measurements and external reference layers (SOB4ES vs. EU layers) <refs-externas>
 
-ESDAC (European Soil Data Centre) y CORINE (Coordination of Information on the Environment) son bases de datos europeas de referencia que ofrecen mapas de variables edáficas y de cobertura del suelo a escala continental, generados a partir de modelos estadísticos que interpolan un número limitado de puntos de muestreo real sobre una malla regular. Su ventaja es la cobertura espacial completa y homogénea de toda Europa sin necesidad de muestrear cada punto; su limitación inherente es que, al ser un valor interpolado y no una medición directa, no capturan la variabilidad edáfica real a escala de parcela, que puede ser muy alta especialmente en variables con patrones de distribución muy localizados como los micronutrientes o los contaminantes.
+ESDAC (European Soil Data Centre) and CORINE (Coordination of Information on the Environment) are European reference databases that offer maps of edaphic and land cover variables at a continental scale, generated from statistical models that interpolate a limited number of real sampling points onto a regular grid. Their advantage is complete and homogeneous spatial coverage across the whole of Europe without needing to sample every point; their inherent limitation is that, being an interpolated value and not a direct measurement, they do not capture the real edaphic variability at the plot scale, which can be very high especially for variables with highly localized distribution patterns such as micronutrients or contaminants.
 
-En la #ref(<tab-19>), se muestra la correlación entre la medición propia (_in situ_, SOB4ES) y la capa de referencia externa equivalente (ESDAC/CORINE), por variable, verificada sobre los datos reales. Además, en la #ref(<fig-16>) se pueden ver las correspondientes gráficas de consistencia.
+#ref(<tab-19>) shows the correlation between the own (_in situ_, SOB4ES) measurement and the equivalent external reference layer (ESDAC/CORINE), by variable, verified against the actual data. Additionally, #ref(<fig-16>) shows the corresponding consistency charts.
 
 #figure(
   align(center)[
@@ -892,17 +892,17 @@ En la #ref(<tab-19>), se muestra la correlación entre la medición propia (_in 
       fill: (col, row) => if row == 0 or col == 0{ rgb("d6e3da")},
       table.header(
         table.cell(align: center)[*Variable*],
-        table.cell(align: center)[*Correlación (r)*],
+        table.cell(align: center)[*Correlation (r)*],
       ),
         [*pH*],       [0.53],
-        [*Fósforo*],  [0.19],
-        [*Arsénico*], [0.22],
+        [*Phosphorus*],  [0.19],
+        [*Arsenic*], [0.22],
         [*Zinc*],     [0.36],
-        [*Arcilla*],  [0.55],
-        [*Arena*],    [0.61],
+        [*Clay*],  [0.55],
+        [*Sand*],    [0.61],
     )
   ],
-  caption: [Correlaciones entre variables del proyecto SOB4ES \ con las correspondientes variables ESDAC/CORINE.],
+  caption: [Correlations between SOB4ES project variables \ and their corresponding ESDAC/CORINE variables.],
   kind: table
 )<tab-19>
 
@@ -910,27 +910,27 @@ En la #ref(<tab-19>), se muestra la correlación entre la medición propia (_in 
   align(center)[
     #image("../media/eda/12_consistencia_eu.png")
   ],
-  caption: [Gráficas de consistencia con capas externas.],
+  caption: [Consistency charts against external layers.],
   kind: image
 )<fig-16>
 
-Estas correlaciones son, en el mejor de los casos, moderadas (arena, arcilla) y en el peor débiles (fósforo, arsénico). 
+These correlations are, at best, moderate (sand, clay) and at worst weak (phosphorus, arsenic). 
 
-Este es un resultado con conexión directa a los #link(<antecedentes-y-contexto>)[*Antecedentes y contexto*] del TFG: apoya empíricamente, con datos propios, la conclusión de Phillips _et al._#sub([@phillipsEarthwormDiversity]) de que los datos _in situ_ de alta calidad aportan información que las capas globales derivadas no capturan.
+This is a result directly connected to the #link(<antecedentes-y-contexto>)[*Background and context*] of the thesis: it empirically supports, with our own data, the conclusion of Phillips _et al._#sub([@phillipsEarthwormDiversity]) that high-quality _in situ_ data provides information that global derived layers do not capture.
 
-La #ref(<fig-16>) confirma además que, para fósforo y arsénico en particular, la nube de puntos se aleja considerablemente de la diagonal 1:1, lo que indica que la capa externa tiene menor resolución y precisión que la medición directa y debe tratarse como covariable de contexto y no como validación independiente de la medición _in situ_. 
+#ref(<fig-16>) further confirms that, for phosphorus and arsenic in particular, the point cloud moves considerably away from the 1:1 diagonal, which indicates that the external layer has lower resolution and precision than the direct measurement and should be treated as a contextual covariate rather than as an independent validation of the _in situ_ measurement. 
 
-La cobertura real de estas capas, verificada en el _dataset_ limpio, también es relevante aquí: `eu_p`, `eu_ph`, `eu_cn_ratio`, `eu_k` y `eu_n` solo cubren un 72.9% de las 428 parcelas antes de imputar (116 valores perdidos cada una), y `eu_as`, `eu_cu`, `eu_ni`, `eu_pb`, `eu_zn` entre el 75.9% y el 76.4%. Esta cobertura incompleta, combinada con la imputación por mediana global de #link(<missing-vals>)[*Valores faltantes e imputación*], añade una fuente adicional de ruido a las correlaciones de esta tabla que debería mencionarse junto a la limitación de resolución espacial ya señalada.
+The actual coverage of these layers, verified in the clean _dataset_, is also relevant here: `eu_p`, `eu_ph`, `eu_cn_ratio`, `eu_k`, and `eu_n` only cover 72.9% of the 428 plots before imputation (116 missing values each), and `eu_as`, `eu_cu`, `eu_ni`, `eu_pb`, `eu_zn` between 75.9% and 76.4%. This incomplete coverage, combined with the global median imputation from #link(<missing-vals>)[*Missing values and imputation*], adds an additional source of noise to the correlations in this table that should be mentioned alongside the spatial resolution limitation already noted.
 
 #colbreak()
 
-=== Conclusiones del EDA <conclusiones-EDA>
+=== EDA conclusions <conclusiones-EDA>
 
-- El catálogo completo de las 84 variables del _dataset_ (véase #link(<var-cat>)[*Catálogo de variables*]) confirma que las 34 predictoras y 21 _targets_ finales (55 en total) se seleccionan de forma manual, no automatizada, a partir de las 67 variables numéricas normalizadas.
-- El _dataset_ limpio no presenta valores nulos remanentes. El método es imputación por mediana global (no por grupo, no KNN, no espacial), con indicador `_was_missing` solo para variables con 5-50% de valores perdidos, y relleno a 0 para recuentos ecológicos ausentes.
-- La distribución geográfica está desbalanceada por país (Italia con solo 2 parcelas frente a las 45-51 de otros países).
-- Existe colinealidad fuerte y confirmada entre variables de carbono/nitrógeno (r > 0.95), entre fracciones granulométricas (r > 0.8, con relación mecánica esperable entre arena, limo y arcilla) y entre Mo y Ni (r = 0.77), lo que justifica empíricamente el uso de regularización (Ridge) y la tolerancia a colinealidad exigida a los modelos de árboles.
-- La correlación entre los índices Shannon es, en general, baja (máximo 0.38 entre oribátidos y mesofauna, la mayoría por debajo de 0.2), lo que matiza, sin invalidar necesariamente, la hipótesis de partida sobre las ventajas del modelado multisalida. Las relaciones bivariadas suelo-biodiversidad son igualmente débiles, lo que refuerza la necesidad de modelos no lineales y multivariantes, y es coherente con el bajo rendimiento en algunos de los modelos sobre `eval.csv`.
-- La consistencia entre mediciones _in situ_ y capas de referencia europeas es de moderada a baja según la variable (0.19-0.61), aportando evidencia propia a favor de la ventaja informativa de los datos _in situ_ ya discutida en #link(<antecedentes-y-contexto>)[*Antecedentes y contexto*]. Esta consistencia limitada coincide además con una cobertura incompleta de las capas EU (72.9%-76.4% antes de imputar).
-- `outlier_flag` (347 `True` / 81 `False`) no se genera mediante Isolation Forest ni Z-score, sino mediante un filtro IQR con factor ampliado (3.0) aplicado a 113 columnas numéricas (incluidas las 36 columnas indicador `_was_missing`) y agregado mediante un OR fila a fila. Esto explica tanto el porcentaje global tan alto de `True` (81.1%) como la fuerte heterogeneidad por país: Suiza, Israel, Eslovenia e Italia no presentan ningún caso `False`, mientras que Rumanía tiene una proporción casi equilibrada (51% `False`). *No debe usarse como filtro de _outliers_*.
-- De las 84 columnas del _dataset_ limpio, 13 son identificadores/metadatos categóricos descartados, 4 se conservan sin escalar (`site_id`, `latitude`, `longitude`, `outlier_flag`) y 67 son variables numéricas normalizadas (`_z`) en el _dataset_ escalado. El subconjunto final de 34 predictoras + 21 _targets_ (55 variables) se selecciona a partir de estas 67, no directamente de las 84.
+- The complete catalog of the 84 dataset variables (see #link(<var-cat>)[*Variable catalog*]) confirms that the final 34 predictors and 21 _targets_ (55 in total) are selected manually, not automatically, from the 67 normalized numeric variables.
+- The clean _dataset_ shows no remaining null values. The method is global median imputation (not by group, not KNN, not spatial), with a `_was_missing` indicator only for variables with 5-50% missing values, and a fill of 0 for missing ecological counts.
+- The geographic distribution is imbalanced by country (Italy with only 2 plots compared to 45-51 for other countries).
+- There is strong, confirmed collinearity between carbon/nitrogen variables (r > 0.95), between granulometric fractions (r > 0.8, with an expected mechanical relationship between sand, silt, and clay), and between Mo and Ni (r = 0.77), which empirically justifies the use of regularization (Ridge) and the collinearity tolerance required of the tree-based models.
+- The correlation between the Shannon indices is generally low (maximum 0.38 between oribatid mites and mesofauna, most below 0.2), which qualifies, without necessarily invalidating, the original hypothesis about the advantages of multi-output modeling. The bivariate soil-biodiversity relationships are equally weak, which reinforces the need for non-linear, multivariate models, and is consistent with the low performance seen in some of the models on `eval.csv`.
+- The consistency between _in situ_ measurements and European reference layers ranges from moderate to low depending on the variable (0.19-0.61), providing own evidence in favor of the informational advantage of _in situ_ data already discussed in #link(<antecedentes-y-contexto>)[*Background and context*]. This limited consistency also coincides with incomplete coverage of the EU layers (72.9%-76.4% before imputation).
+- `outlier_flag` (347 `True` / 81 `False`) is not generated via Isolation Forest or Z-score, but via an IQR filter with a widened factor (3.0) applied to 113 numeric columns (including the 36 `_was_missing` indicator columns) and aggregated via a row-wise OR. This explains both the very high overall percentage of `True` (81.1%) and the strong heterogeneity by country: Switzerland, Israel, Slovenia, and Italy show no `False` cases at all, while Romania has an almost even proportion (51% `False`). *It should not be used as an outlier filter*.
+- Of the 84 columns in the clean _dataset_, 13 are discarded categorical identifiers/metadata, 4 are kept unscaled (`site_id`, `latitude`, `longitude`, `outlier_flag`), and 67 are normalized numeric variables (`_z`) in the scaled _dataset_. The final subset of 34 predictors + 21 _targets_ (55 variables) is selected from these 67, not directly from the 84.

@@ -1,189 +1,189 @@
-== Guía de configuración y reproducibilidad \ (Anexo VII) <reproducibilidad-y-configuracion>
+== Configuration and reproducibility guide \ (Appendix VII) <reproducibilidad-y-configuracion>
 
-Este anexo funciona como *manual de usuario* para reproducir de principio a fin el _pipeline_ descrito en la #link(<arquitectura>)[*Arquitectura general*]: desde la configuración del entorno y las credenciales de los servicios externos, hasta la ejecución de los _notebooks_ de ingesta, procesamiento, modelado y evaluación.
+This appendix works as a *user manual* for reproducing the _pipeline_ described in the #link(<arquitectura>)[*General architecture*] from start to finish: from setting up the environment and the credentials of the external services, to running the ingestion, processing, modeling, and evaluation _notebooks_.
 
-El objetivo es que cualquier persona con acceso a los datos originales pueda replicar los resultados de este TFG siguiendo los pasos indicados a continuación, sin tener que reconstruir el proceso a partir de la memoria ni realizar procesamientos similares a los ya realizados.
+The goal is that anyone with access to the original data can replicate the results of this thesis by following the steps indicated below, without having to reconstruct the process from the report or carry out processing similar to what has already been done.
 
 #rect[
-  *Nota importante sobre los datos:* \  Los datos de campo del proyecto europeo SOB4ES (mediciones de las más de 400 parcelas, carpetas como `EARTHWORMS_RAW/` y el resto de ficheros base descritos en la sección 4) *no se distribuyen junto con el repositorio* ni son de acceso público, al pertenecer a un grupo de investigación propio dentro del marco del proyecto SOB4ES. \ \ Para poder ejecutar este _pipeline_ es imprescindible *solicitar dichos datos directamente al tutor o co-tutor de este TFG*, quien indicará el procedimiento de acceso y las condiciones de uso aplicables.\ \ Sin estos datos, únicamente pueden reproducirse las fases que dependen de fuentes públicas (GEE, Copernicus, ESDAC, CORINE), pero no el _pipeline_ completo.
+  *Important note about the data:* \  The field data from the European SOB4ES project (measurements from more than 400 plots, folders such as `EARTHWORMS_RAW/`, and the rest of the base files described in section 4) *are not distributed together with the repository* nor are they publicly accessible, as they belong to a research group within the framework of the SOB4ES project. \ \ To be able to run this _pipeline_, it is essential to *request said data directly from the supervisor or co-supervisor of this thesis*, who will indicate the access procedure and the applicable terms of use.\ \ Without this data, only the phases that depend on public sources (GEE, Copernicus, ESDAC, CORINE) can be reproduced, but not the complete _pipeline_.
 ]
 
-=== Antes de empezar: requisitos previos <requisitos-previos>
+=== Before starting: prerequisites <requisitos-previos>
 
-Antes de clonar el repositorio, comprueba que dispones de lo siguiente:
+Before cloning the repository, check that you have the following:
 
-- *Python* `3.14.x`, con `pip` disponible.
-- *Git*, para clonar el repositorio y poder cambiar entre las ramas descritas en el #link(<dist-ramas-y-notebooks>)[*Anexo VI*].
-- *Jupyter* y *nbconvert*, necesarios para ejecutar y automatizar los _notebooks_ (véase #link(<elementos-auxiliares>)[*Anexo IV*]).
-- Una cuenta de *Google Earth Engine* habilitada para uso no comercial/investigación, necesaria para hacer uso de `earthengine-api`.
-- Una cuenta en el *Copernicus Climate Data Store* con un _token_ de acceso personal, necesaria para hacer uso de `cdsapi`.
-- Opcionalmente, una *GPU* compatible con PyTorch/CUDA si se quiere reproducir el entrenamiento con CUDA de los modelos compatibles con dicha tecnología (véase #link(<hardware-recomendado>)[*Hardware recomendado*]).
+- *Python* `3.14.x`, with `pip` available.
+- *Git*, to clone the repository and be able to switch between the branches described in #link(<dist-ramas-y-notebooks>)[*Appendix VI*].
+- *Jupyter* and *nbconvert*, necessary to run and automate the _notebooks_ (see #link(<elementos-auxiliares>)[*Appendix IV*]).
+- A *Google Earth Engine* account enabled for non-commercial/research use, necessary to use `earthengine-api`.
+- An account on the *Copernicus Climate Data Store* with a personal access token, necessary to use `cdsapi`.
+- Optionally, a *GPU* compatible with PyTorch/CUDA if you want to reproduce training with CUDA for the compatible models (see #link(<hardware-recomendado>)[*Recommended hardware*]).
 
-=== Clonación del repositorio <clonar-repo>
+=== Cloning the repository <clonar-repo>
 
 ```bash
 git clone https://github.com/Akanenosketch/TFG-SOB4ES.git
 cd TFG-SOB4ES
 ```
 
-El repositorio sigue la distribución de ramas documentada en el #link(<dist-ramas-y-notebooks>)[*Anexo VI*]. Por defecto, tras clonar, se estará situado en la rama principal (`master`), pensada únicamente para tener una vista general del proyecto.
+The repository follows the branch distribution documented in #link(<dist-ramas-y-notebooks>)[*Appendix VI*]. By default, after cloning, you will be on the main branch (`master`), intended only to provide a general overview of the project.
 
-Para reproducir un experimento concreto, cambia a la rama correspondiente, por ejemplo:
+To reproduce a specific experiment, switch to the corresponding branch, for example:
 
 ```bash
-# Modelos base
+# Base models
 git switch model-prep
 
-# Prueba de eliminación de variables (cu_z, ni_z y mo_z a la vez)
+# Variable elimination test (cu_z, ni_z, and mo_z at once)
 git switch model-prep-var-1-2-3
 
-# Prueba de barrido de random_state (primera iteración)
+# random_state sweep test (first iteration)
 git switch model-prep-rs-group
 ```
 
-=== Configuración del entorno Python <configuracion-entorno>
+=== Python environment setup <configuracion-entorno>
 
-Existen dos formas equivalentes de crear el entorno; a continuación se describen las dos más comunes.
+There are two equivalent ways to create the environment; the two most common ones are described below.
 
-*Opción A: `venv` + `pip`*
+*Option A: `venv` + `pip`*
 
 ```bash
 python -m venv .venv
-source .venv/bin/activate   # En Windows: .venv\Scripts\activate
+source .venv/bin/activate   # On Windows: .venv\Scripts\activate
 
 pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-*Opción B: `uv`*
+*Option B: `uv`*
 
-*uv*#sub([@uv-docs]) es un gestor de paquetes y entornos de Python, compatible con `pip`/`requirements.txt`, pero significativamente más rápido gracias a su resolutor de dependencias escrito en Rust y a su caché global de paquetes.
+*uv*#sub([@uv-docs]) is a Python package and environment manager, compatible with `pip`/`requirements.txt`, but significantly faster thanks to its dependency resolver written in Rust and its global package cache.
 
-Es especialmente útil aquí porque este TFG instala librerías pesadas (PyTorch, XGBoost, rasterio) que con `pip` pueden tardar bastante en resolverse.
+It is especially useful here because this thesis installs heavy libraries (PyTorch, XGBoost, rasterio) that can take quite a while to resolve with `pip`.
 
-Para instalar `uv` en el dispositivo:
+To install `uv` on the device:
 
 ```bash
 curl -LsSf https://astral.sh/uv/install.sh | sh   # Linux/macOS
 
-# En Windows (PowerShell):
+# On Windows (PowerShell):
 
 powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
 ```
 
-Crear el entorno e instalar las dependencias:
+Create the environment and install the dependencies:
 
 ```bash
 uv venv --python 3.14
-source .venv/bin/activate   # En Windows: .venv\Scripts\activate
+source .venv/bin/activate   # On Windows: .venv\Scripts\activate
 
 uv pip install -r requirements.txt
 ```
 
-Para una reproducción más estricta (instala exactamente lo que hay en `requirements.txt`, eliminando cualquier paquete adicional que hubiera en el entorno), puede usarse en su lugar:
+For a stricter reproduction (installs exactly what is in `requirements.txt`, removing any additional package that was in the environment), the following can be used instead:
 
 ```bash
 uv pip sync requirements.txt
 ```
 
-También es posible ejecutar comandos puntuales sin activar el entorno manualmente, anteponiendo `uv run`, por ejemplo:
+It is also possible to run one-off commands without manually activating the environment, by prefixing them with `uv run`, for example:
 
 ```bash
 uv run jupyter nbconvert --to notebook --execute --inplace notebook.ipynb
 ```
 
 #rect[
-  *Nota:* \   Si se va a reproducir el entrenamiento de los modelos MLP (`torch`), instala la variante de PyTorch adecuada a tu hardware (CPU o CUDA) siguiendo las instrucciones oficiales de *pytorch.org#sub([@pytorchDocs])* antes de instalar el resto de `requirements.txt` (con `pip install` o con `uv pip install`, según la opción elegida), ya que la versión genérica instalada por defecto puede no aprovechar la GPU disponible.
+  *Note:* \   If you are going to reproduce the training of the MLP models (`torch`), install the PyTorch variant suited to your hardware (CPU or CUDA) following the official instructions at *pytorch.org#sub([@pytorchDocs])* before installing the rest of `requirements.txt` (with `pip install` or with `uv pip install`, depending on the option chosen), since the generic version installed by default may not take advantage of the available GPU.
 ]
 
 #colbreak()
 
-=== Configuración de las credenciales de los servicios externos <credenciales-externas>
+=== Configuring external service credentials <credenciales-externas>
 
 ==== Google Earth Engine (GEE)
 
-La forma recomendada de autenticarse es la misma que se usa dentro de los propios _notebooks_ de ingesta, ejecutando estas dos líneas en una celda de Python:
+The recommended way to authenticate is the same one used within the ingestion _notebooks_ themselves, by running these two lines in a Python cell:
 
 ```python
 import ee
 
-# abre el navegador para vincular la cuenta de Google (solo hace falta la primera vez)
+# opens the browser to link the Google account (only needed the first time)
 ee.Authenticate()
 
-ee.Initialize(project="<id-del-proyecto-en-GCloud>")
+ee.Initialize(project="<GCloud-project-id>")
 ```
 
-*`ee.Authenticate()`* guarda un _token_ de credenciales localmente (en `~/.config/earthengine/credentials` en Linux/macOS), de forma que en próximas ejecuciones, incluidas las de los propios _notebooks_ del _pipeline_, basta con llamar a *`ee.Initialize(project=...)`*, sin repetir *`ee.Authenticate()`*.
+*`ee.Authenticate()`* saves a credentials _token_ locally (at `~/.config/earthengine/credentials` on Linux/macOS), so that on future runs, including those of the _pipeline_'s own _notebooks_, it is enough to call *`ee.Initialize(project=...)`*, without repeating *`ee.Authenticate()`*.
 
-Es *necesario disponer de un proyecto de Google Cloud asociado* (gratuito para investigación no comercial) y su identificador es el que hay que indicar en *`project=`*.
+It is *necessary to have an associated Google Cloud project* (free for non-commercial research) whose identifier is what needs to be specified in *`project=`*.
 
 #rect[
-  *Problema conocido: bloqueo de la autenticación de GEE* \ \
-  Cuando el _pipeline_ se lanza, la llamada a `ee.Authenticate()` abre un navegador y levanta un servidor local para recibir la respuesta de OAuth. 
+  *Known issue: GEE authentication blocking* \ \
+  When the _pipeline_ is launched, the call to `ee.Authenticate()` opens a browser and starts a local server to receive the OAuth response. 
   
-  Una vez autenticado correctamente, el proceso es bloqueado directamente por los propios sistemas de seguridad de Google, que interpretan la petición automática como sospechosa (en la práctica, la infraestructura de Google acaba bloqueando la propia autenticación contra Google). \ \
-  *Solución:* autenticar la cuenta manualmente *una sola vez*, antes de lanzar cualquier ejecución automatizada, usando el modo de autenticación por CLI orientado a _notebooks_:
+  Once authenticated successfully, the process is directly blocked by Google's own security systems, which interpret the automated request as suspicious (in practice, Google's infrastructure ends up blocking the authentication against Google itself). \ \
+  *Solution:* authenticate the account manually *only once*, before launching any automated run, using the notebook-oriented CLI authentication mode:
 
   ```bash
   earthengine authenticate --auth_mode=notebook
   ```
 
-  Este modo genera una URL que se abre manualmente en cualquier navegador, tras lo cual se pega el código de verificación en la terminal. El _token_ resultante se guarda en `~/.config/earthengine/credentials`, igual que con `ee.Authenticate()`, por lo que las ejecuciones posteriores solo necesitan llamar a `ee.Initialize(project=...)` y no vuelven a disparar el flujo de navegador que provoca el bloqueo.
+  This mode generates a URL that is opened manually in any browser, after which the verification code is pasted into the terminal. The resulting _token_ is saved to `~/.config/earthengine/credentials`, just like with `ee.Authenticate()`, so subsequent runs only need to call `ee.Initialize(project=...)` and no longer trigger the browser flow that causes the block.
 ]
 
-Como alternativa por terminal (equivalente, pero fuera del _notebook_) existe también el comando `earthengine authenticate` sin argumentos, aunque para este _pipeline_ se recomienda el flujo anterior (`--auth_mode=notebook`) precisamente para evitar el problema descrito arriba, especialmente si se van a usar los _scripts_ de automatización del #link(<elementos-auxiliares>)[*Anexo IV*].
+As an alternative via terminal (equivalent, but outside the _notebook_), there is also the `earthengine authenticate` command with no arguments, although for this _pipeline_ the previous flow (`--auth_mode=notebook`) is recommended precisely to avoid the problem described above, especially if the automation _scripts_ from #link(<elementos-auxiliares>)[*Appendix IV*] are going to be used.
 
-*Documentación oficial:*
-- *Autenticación:* https://developers.google.com/earth-engine/guides/auth
-- *Instalación y primeros pasos con la API de Python:* https://developers.google.com/earth-engine/guides/python_install
+*Official documentation:*
+- *Authentication:* https://developers.google.com/earth-engine/guides/auth
+- *Installation and first steps with the Python API:* https://developers.google.com/earth-engine/guides/python_install
 
 #colbreak()
 
 ==== Copernicus Climate Data Store (CDS)
 
-Tras registrarse en el #link("https://cds.climate.copernicus.eu/")[*CDS*] y obtener el *Personal Access Token* desde el perfil creado (https://cds.climate.copernicus.eu/profile), se debe de crear el fichero `~/.cdsapirc` (en Windows, `C:\Users\<usuario>\.cdsapirc`) con el siguiente contenido:
+After registering on the #link("https://cds.climate.copernicus.eu/")[*CDS*] and obtaining the *Personal Access Token* from the created profile (https://cds.climate.copernicus.eu/profile), you must create the `~/.cdsapirc` file (on Windows, `C:\Users\<user>\.cdsapirc`) with the following content:
 
 ```
 url: https://cds.climate.copernicus.eu/api
 key: <Personal-Access-Token>
 ```
 
-La librería `cdsapi` lee este fichero automáticamente al ejecutar cualquier solicitud de descarga, independientemente de que se ejecute desde un _notebook_ o desde un _script_.
+The `cdsapi` library automatically reads this file when executing any download request, regardless of whether it is run from a _notebook_ or from a _script_.
 
-*Documentación oficial:* https://cds.climate.copernicus.eu/how-to-api
+*Official documentation:* https://cds.climate.copernicus.eu/how-to-api
 
-==== Copernicus DEM (vía AWS S3)
+==== Copernicus DEM (via AWS S3)
 
-*No requiere autenticación ni registro:* el _bucket_ público de AWS S3 que aloja el DEM (GLO-30) es accesible directamente mediante `rasterio` indicando la URL correspondiente, tal como se describe en la #link(<capa-ingesta>)[*Capa de ingesta de datos*].
+*Requires no authentication or registration:* the public AWS S3 _bucket_ hosting the DEM (GLO-30) is directly accessible via `rasterio` by pointing to the corresponding URL, as described in the #link(<capa-ingesta>)[*Data ingestion layer*].
 
-*Documentación oficial del _dataset_:* https://registry.opendata.aws/copernicus-dem/
+*Official _dataset_ documentation:* https://registry.opendata.aws/copernicus-dem/
 
 
-=== Obtención y ubicación de los datos base <datos-base>
+=== Obtaining and placing the base data <datos-base>
 
-Una vez recibidos los datos del proyecto SOB4ES por parte del tutor (véase el aviso al inicio de este anexo), colócalos en la estructura de carpetas que esperan los _notebooks_ de ingesta:
+Once the SOB4ES project data has been received from the supervisor (see the notice at the beginning of this appendix), place it in the folder structure expected by the ingestion _notebooks_:
 
 ```
 TFG-SOB4ES/
 ├── data/
 │   ├── raw/
 │   │   ├── EARTHWORMS_RAW/
-│   │   └── resto de carpetas/ficheros base del proyecto SOB4ES
+│   │   └── other base folders/files of the SOB4ES project
 │   └── external/
-│       └── capas ESDAC/CORINE si se distribuyen aparte
+│       └── ESDAC/CORINE layers if distributed separately
 ├── notebooks/
 └── ...
 ```
 
 #rect[
-  *Nota:* la estructura exacta de carpetas debe verificarse contra el `.gitignore` del repositorio y contra el primer _notebook_ de la #link(<capa-ingesta>)[*Capa de ingesta de datos*], ya que las rutas de lectura pueden haberse fijado como rutas relativas concretas durante el desarrollo.
+  *Note:* the exact folder structure should be verified against the repository's `.gitignore` and against the first _notebook_ of the #link(<capa-ingesta>)[*Data ingestion layer*], since the read paths may have been fixed as specific relative paths during development.
 ]
 
 #colbreak()
 
-=== Ejecución del _pipeline_ <orden-ejecucion>
+=== Running the _pipeline_ <orden-ejecucion>
 
-Los _notebooks_ deben ejecutarse siguiendo el mismo orden que las capas descritas en la #link(<arquitectura>)[*Arquitectura general*]. En la #ref(<tab-48>) se indica el orden de ejecución.
+The _notebooks_ must be run following the same order as the layers described in the #link(<arquitectura>)[*General architecture*]. #ref(<tab-48>) indicates the order of execution.
 
 #figure(
   align(center)[
@@ -191,59 +191,59 @@ Los _notebooks_ deben ejecutarse siguiendo el mismo orden que las capas descrita
       columns: (auto, 1fr),
       align: (center + horizon, left),
       fill: (col, row) => if row == 0 or col == 0 { rgb("d6e3da")},
-      table.header([*Orden*], 
-        table.cell(align: center)[*Fase*]),
-      [*1*], [Ingesta de datos locales y remotos (GEE, CDS, DEM).\ Genera los _datasets_ intermedios de la #link(<capa-ingesta>)[*Capa de ingesta*] (véase #link(<preparacion-de-datos>)[*Anexo III*]).],
-      [*2*], [Procesamiento y armonización de datos.\ Genera `clean.csv`, `imputation_flags.csv`, `scaler.pkl`, `label_encoders.pkl`.],
-      [*3*], [Partición de datos.\ Genera `train.csv`, `test.csv`, `eval.csv` #link(<capa-modelado>)[*Capa de modelado predictivo*].],
-      [*4*], [Desarrollo y entrenamiento de los modelos (véase #link(<modelos-empleados>)[*Anexo II*]).\ Genera los ficheros `.pkl` con cada modelo entrenado.],
-      [*5*], [Evaluación de modelos, _notebooks_ `comparador_modelos` y `comparador_clasificacion` (véase #link(<elementos-auxiliares>)[*Anexo IV*]).],
+      table.header([*Order*], 
+        table.cell(align: center)[*Phase*]),
+      [*1*], [Ingestion of local and remote data (GEE, CDS, DEM).\ Generates the intermediate _datasets_ of the #link(<capa-ingesta>)[*Ingestion layer*] (see #link(<preparacion-de-datos>)[*Appendix III*]).],
+      [*2*], [Data processing and harmonization.\ Generates `clean.csv`, `imputation_flags.csv`, `scaler.pkl`, `label_encoders.pkl`.],
+      [*3*], [Data partitioning.\ Generates `train.csv`, `test.csv`, `eval.csv` #link(<capa-modelado>)[*Predictive modeling layer*].],
+      [*4*], [Development and training of the models (see #link(<modelos-empleados>)[*Appendix II*]).\ Generates the `.pkl` files with each trained model.],
+      [*5*], [Model evaluation, `comparador_modelos` and `comparador_clasificacion` _notebooks_ (see #link(<elementos-auxiliares>)[*Appendix IV*]).],
     )
   ],
-  caption: [Orden de ejecución del _pipeline_ principal.]
+  caption: [Order of execution of the main _pipeline_.]
 )<tab-48>
 
 
-Para automatizar la ejecución de varios _notebooks_ de una misma rama sin tener que lanzarlos uno a uno, puede emplearse el #link(<autom-notebooks>)[*Script de automatización de _notebooks_*] localizado en el #link(<elementos-auxiliares>)[*Anexo IV*] o en los archivos de código proporcionados junto a esta memoria.
+To automate running several _notebooks_ from the same branch without having to launch them one by one, the #link(<autom-notebooks>)[*Notebook automation script*] located in #link(<elementos-auxiliares>)[*Appendix IV*] or in the code files provided with this report can be used.
 
 ```bash
-# Ejecuta todos los notebooks del directorio actual, en orden alfabético
+# Runs all notebooks in the current directory, in alphabetical order
 python ejecutar_pruebas.py
 
-# Ejecuta solo los notebooks indicados, en el orden dado
+# Runs only the specified notebooks, in the given order
 python ejecutar_pruebas.py 01_ingesta.ipynb 02_procesamiento.ipynb 03_particion.ipynb
 ```
 
 #rect[
-  *Recordatorio:* antes de lanzar `ejecutar_pruebas.py` (o cualquier automatización que ejecute los _notebooks_ de la Capa de ingesta), autentica GEE manualmente con `earthengine authenticate --auth_mode=notebook` siguiendo lo indicado en el #link(<credenciales-externas>)[*Google Earth Engine (GEE)*]. De lo contrario, la ejecución automática puede quedarse bloqueada o fallar al intentar abrir el navegador.
+  *Reminder:* before launching `ejecutar_pruebas.py` (or any automation that runs the Ingestion layer's _notebooks_), authenticate GEE manually with `earthengine authenticate --auth_mode=notebook` following what is indicated in #link(<credenciales-externas>)[*Google Earth Engine (GEE)*]. Otherwise, the automated run may get stuck or fail when trying to open the browser.
 ]
 
-Para reproducir varias ramas de forma encadenada (por ejemplo, todas las pruebas de eliminación de variables del #link(<pruebas-llevadas-a-cabo>)[*Anexo V*]), puede adaptarse el #link(<autom-general>)[*Script de automatización general*], sustituyendo el contenido del array `ramas` por las ramas que se quieran reproducir.
+To reproduce several branches in a chained manner (for example, all the variable-elimination tests from #link(<pruebas-llevadas-a-cabo>)[*Appendix V*]), the #link(<autom-general>)[*General automation script*] can be adapted, replacing the contents of the `ramas` array with the branches to be reproduced.
 
-=== Verificación de la instalación <verificacion-instalacion>
+=== Verifying the installation <verificacion-instalacion>
 
-Antes de lanzar el _pipeline_ completo, conviene comprobar que el entorno está correctamente configurado:
+Before launching the complete _pipeline_, it is worth checking that the environment is correctly configured:
 
 ```bash
-python -c "import pandas, numpy, sklearn, xgboost, torch, shap; print('Librerías OK')"
+python -c "import pandas, numpy, sklearn, xgboost, torch, shap; print('Libraries OK')"
 python -c "import cdsapi; cdsapi.Client(); print('CDS OK')"
 ```
 
-Para GEE, la comprobación debe hacerse desde una celda de _notebook_ (o desde una sesión interactiva de Python), no con `python -c` en una sola línea, ya que `ee.Authenticate()` necesita abrir el navegador de forma interactiva la primera vez:
+For GEE, the check must be done from a _notebook_ cell (or from an interactive Python session), not with `python -c` on a single line, since `ee.Authenticate()` needs to open the browser interactively the first time:
 
 ```python
 import ee
 
-ee.Authenticate()  # solo la primera vez. Si ya se autenticó antes, se puede omitir esta línea
-ee.Initialize(project="<id-del-proyecto-en-GCloud>")
+ee.Authenticate()  # only the first time. If already authenticated before, this line can be omitted
+ee.Initialize(project="<GCloud-project-id>")
 print(ee.String("GEE OK").getInfo())
 ```
 
-=== Solución de problemas <solucion-problemas>
+=== Troubleshooting <solucion-problemas>
 
-Si alguno de los pasos anteriores falla, revisa primero la sección correspondiente de este anexo antes de continuar con la ejecución de los _notebooks_. 
+If any of the previous steps fails, first review the corresponding section of this appendix before continuing with running the _notebooks_. 
 
-En la #ref(<tab-49>) se muestran los errores más comunes y en qué sección se tiene que consultar para resolverlo.
+#ref(<tab-49>) shows the most common errors and where to check to resolve them.
 
 #figure(
   align(center)[
@@ -251,22 +251,22 @@ En la #ref(<tab-49>) se muestran los errores más comunes y en qué sección se 
       columns: (auto, 1fr),
       align: (left + horizon, left+horizon),
       fill: (col, row) => if row == 0 or col == 0 { rgb("d6e3da")},
-      table.header([*Síntoma*], [*Dónde revisar*]),
-      [*Fallo al importar librerías \ (`pandas`, `torch`, `xgboost`...)*], [#link(<configuracion-entorno>)[*Configuración del entorno Python*]],
-      [*Fallo de `cdsapi.Client()` o\ error de credenciales de CDS.*], [#link(<credenciales-externas>)[*Copernicus CDS*]],
-      [*`ee.Authenticate()` no abre el\ navegador o se queda colgado al\ ejecutarse.*], [#link(<credenciales-externas>)[*Google Earth Engine*], apartado "Problema conocido: bloqueo de la autenticación de GEE".  Solución rápida: `earthengine authenticate --auth_mode=notebook` una sola vez, antes de automatizar.],
-      [*Rutas de datos no encontradas al\ ejecutar los notebooks de ingesta*], [#link(<datos-base>)[*Obtención y ubicación de los datos base*]],
+      table.header([*Symptom*], [*Where to check*]),
+      [*Failure importing libraries \ (`pandas`, `torch`, `xgboost`...)*], [#link(<configuracion-entorno>)[*Python environment setup*]],
+      [*Failure of `cdsapi.Client()` or\ CDS credential error.*], [#link(<credenciales-externas>)[*Copernicus CDS*]],
+      [*`ee.Authenticate()` does not open the\ browser or hangs when\ executed.*], [#link(<credenciales-externas>)[*Google Earth Engine*], "Known issue: GEE authentication blocking" section.  Quick fix: `earthengine authenticate --auth_mode=notebook` once, before automating.],
+      [*Data paths not found when\ running the ingestion notebooks*], [#link(<datos-base>)[*Obtaining and placing the base data*]],
     )
   ],
-  caption: [Errores comunes y zona de consulta.],
+  caption: [Common errors and where to look them up.],
   kind: table 
 )<tab-49>
 
 
 
-=== Hardware recomendado <hardware-recomendado>
+=== Recommended hardware <hardware-recomendado>
 
-En la #ref(<tab-50>) se muestran las recomendaciones de hardware a tener en cuenta dependiendo de los modelos que se vayan a ejecutar.
+#ref(<tab-50>) shows the hardware recommendations to take into account depending on which models are going to be run.
 
 #figure(
   align(center)[
@@ -275,18 +275,18 @@ En la #ref(<tab-50>) se muestran las recomendaciones de hardware a tener en cuen
       align: (center + horizon, left+horizon),
       fill: (col, row) => if row == 0 or col == 0 { rgb("d6e3da")},
       table.header(
-        table.cell(align: center)[*Modelo*],
-        table.cell(align: center)[*Requisito*]),
-        [*Ridge \ Random Forest\ RegressorChain*], [CPU estándar, no requieren GPU, al no tener soporte para CUDA en la librería de `scikit-learn`.],
-        [*XGBoost \ MLP (multisalida y custom loss)*], [Se recomienda GPU con soporte CUDA para acelerar el entrenamiento. \ En caso de no tener GPU dedicada se pueden ejecutar con CPU estándar, tardando más tiempo.],
+        table.cell(align: center)[*Model*],
+        table.cell(align: center)[*Requirement*]),
+        [*Ridge \ Random Forest\ RegressorChain*], [Standard CPU, no GPU required, since `scikit-learn` does not support CUDA.],
+        [*XGBoost \ MLP (multi-output and custom loss)*], [A GPU with CUDA support is recommended to speed up training. \ In the absence of a dedicated GPU, they can be run on standard CPU, taking longer.],
     )
   ],
-  caption:[Hardware recomendado.],
+  caption:[Recommended hardware.],
   kind: table
 )<tab-50>
 
-=== Limitaciones de la reproducibilidad <limitaciones-reproducibilidad>
+=== Reproducibility limitations <limitaciones-reproducibilidad>
 
-- *Los datos de SOB4ES son de acceso restringido* (véase la nota al inicio de este anexo). Sin ellos, solo puede reproducirse la parte del _pipeline_ que depende de fuentes públicas.
-  - En caso de querer comprobar la completa reproducibilidad con los datos, estos se deben de solicitar al *tutor de este TFG* (`Javier Rodeiro Iglesias`).
-- Las capas remotas de GEE y Copernicus pueden actualizarse o reprocesarse con el tiempo (nuevas versiones de los productos Sentinel-2, revisiones del reanálisis ERA5, etc.), por lo que una nueva extracción en una fecha distinta a la original podría no devolver exactamente los mismos valores, aunque se usen las mismas coordenadas y el mismo rango temporal.
+- *The SOB4ES data has restricted access* (see the note at the beginning of this appendix). Without it, only the part of the _pipeline_ that depends on public sources can be reproduced.
+  - If you wish to check full reproducibility with the data, it must be requested from the *supervisor of this thesis* (`Javier Rodeiro Iglesias`).
+- The remote GEE and Copernicus layers may be updated or reprocessed over time (new versions of Sentinel-2 products, revisions of the ERA5 reanalysis, etc.), so a new extraction on a different date from the original one might not return exactly the same values, even using the same coordinates and the same time range.

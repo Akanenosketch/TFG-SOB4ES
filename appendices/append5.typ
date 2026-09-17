@@ -1,21 +1,21 @@
-== Pruebas llevadas a cabo (Anexo V) <pruebas-llevadas-a-cabo>
+== Tests carried out (Appendix V) <pruebas-llevadas-a-cabo>
 
-En este anexo se indican las pruebas adicionales realizadas y los resultados que estas mismas han mostrado.
-Todas estas pruebas, junto con sus iteraciones o fases se han realizado en ramas independientes, por lo tanto los resultados se podrán comparar de forma independiente dentro del repositorio de GitHub. La distribución de las ramas se puede ver en el #link(<dist-ramas-y-notebooks>)[*Anexo VI*]. 
+This appendix indicates the additional tests carried out and the results they have shown.
+All these tests, together with their iterations or phases, have been carried out on independent branches, so the results can be compared independently within the GitHub repository. The branch distribution can be seen in #link(<dist-ramas-y-notebooks>)[*Appendix VI*]. 
 
-Cabe tener en cuenta que el ajuste de hiperparámetros de cada modelo no se contabiliza como una prueba independiente al escogerse siempre la combinación que presente el mayor $R²$ de validación, no es un experimento con un resultado abierto del que se pueda llevar a una discusión, sino un paso rutinario de optimización.
+It should be noted that hyperparameter tuning for each model is not counted as an independent test, since the combination with the highest validation $R²$ is always chosen; it is not an experiment with an open-ended result that could lead to a discussion, but rather a routine optimization step.
 
-=== Prueba de eliminación de variables <prueba-1>
+=== Variable elimination test <prueba-1>
 
-El objetivo de esta primera prueba es evaluar si todas las variables escogidas, un total de 34 dentro de `FEATURES_AUTORIZADAS`, aportan capacidad predictiva real o si existen variables redundantes o de bajo peso cuya eliminación simplifica el modelo sin perjudicar, o incluso mejorando, su rendimiento.
+The objective of this first test is to evaluate whether all the selected variables, a total of 34 within `FEATURES_AUTORIZADAS`, provide real predictive capacity, or whether there are redundant or low-weight variables whose removal simplifies the model without harming, or even improving, its performance.
 
-Esto se hace evaluando las 21 variables objetivo, no solo sobre los _targets_ de referencia (`earthworm_shannon` y `earthworm_richness`).
+This is done by evaluating the 21 target variables, not only on the reference _targets_ (`earthworm_shannon` and `earthworm_richness`).
 
-Para decidir qué variables son candidatas a eliminarse se parte de los criterios de importancia ya calculados en los propios _notebooks_ de modelado: el coeficiente de _Ridge_ (`|coef_|`, por _target_ y agregado en media global) y, para _Random Forest_/RegressorChain, la importancia MDI y SHAP (`TreeExplainer`) sobre el primer modelo de la cadena. Se descartan las variables que aparecen de forma consistente en el _bottom-10_ de ambos criterios.
+To decide which variables are candidates for removal, the importance criteria already calculated in the modeling _notebooks_ themselves are used: the _Ridge_ coefficient (`|coef_|`, per _target_ and aggregated as a global average) and, for _Random Forest_/RegressorChain, the MDI importance and SHAP (`TreeExplainer`) on the first model in the chain. Variables that consistently appear in the _bottom-10_ of both criteria are discarded.
 
-Sobre el conjunto base de 34 variables se prueban varios pasos, reentrenando los 8 modelos del _pipeline_ en cada uno (mismo `random_state=42` e hiperparámetros ya optimizados para la configuración base, sin re-tunear, para aislar el efecto de las variables) y evaluando sobre los 21 _targets_. Las tres candidatas de baja importancia identificadas como _bottom-10_ en el cruce de criterios (`cu_z`, `ni_z` y `mo_z`) se eliminan tanto de forma individual como en combinación (`cu_z`+`ni_z`, `cu_z`+`mo_z`, `mo_z`+`ni_z` y las tres a la vez).
+On the base set of 34 variables, several steps are tested, retraining the 8 _pipeline_ models at each step (same `random_state=42` and hyperparameters already optimized for the base configuration, without re-tuning, in order to isolate the effect of the variables) and evaluating on the 21 _targets_. The three low-importance candidates identified as _bottom-10_ at the intersection of criteria (`cu_z`, `ni_z`, and `mo_z`) are removed both individually and in combination (`cu_z`+`ni_z`, `cu_z`+`mo_z`, `mo_z`+`ni_z`, and all three at once).
 
-Como se puede ver en la #ref(<tab-59>) y en la #ref(<fig-23>), se muestran los resultados de la eliminación de variables en todas sus iteraciones.
+As can be seen in #ref(<tab-59>) and in #ref(<fig-23>), the results of the variable elimination are shown across all its iterations.
 
 #figure(
   table(
@@ -23,28 +23,28 @@ Como se puede ver en la #ref(<tab-59>) y en la #ref(<fig-23>), se muestran los r
     align: (left+horizon, center+horizon, center+horizon, center+horizon, center+horizon, center+horizon, center+horizon, center+horizon, center+horizon),
     fill: (col, row) => if row == 0 or col == 0 { rgb("d6e3da")},
     table.header(
-      [*Modelo*], [*_Baseline_*], [*sin cu_z*], [*sin ni_z*], [*sin cu_z\ +ni_z*], [*sin mo_z*], [*sin cu_z\ +mo_z*], [*sin mo_z\ +ni_z*], [*sin cu_z\ +mo_z\ +ni_z*],
+      [*Model*], [*_Baseline_*], [*w/o cu_z*], [*w/o ni_z*], [*w/o cu_z\ +ni_z*], [*w/o mo_z*], [*w/o cu_z\ +mo_z*], [*w/o mo_z\ +ni_z*], [*w/o cu_z\ +mo_z\ +ni_z*],
     ),
     [*_Ridge_*],               [-0.016], [-0.016], [-0.013], [-0.013], [-0.024], [-0.027], [-0.021], [-0.026],
     [*_Random Forest_*],     [0.090],  [0.089],  [0.094],  [0.087],  [0.096],  [0.087],  [0.092],  [0.091],
-    [*RF multisalida*],      [0.096],  [0.090],  [0.091],  [0.097],  [0.091],  [0.098],  [0.096],  [0.098],
+    [*RF multi-output*],      [0.096],  [0.090],  [0.091],  [0.097],  [0.091],  [0.098],  [0.096],  [0.098],
     [*XGBoost*],             [0.067],  [0.069],  [0.068],  [0.067],  [0.072],  [0.068],  [0.067],  [0.068],
-    [*XGBoost multisalida*], [0.084],  [0.078],  [0.083],  [0.080],  [0.088],  [0.081],  [0.079],  [0.080],
+    [*Multi-output XGBoost*], [0.084],  [0.078],  [0.083],  [0.080],  [0.088],  [0.081],  [0.079],  [0.080],
     [*RegressorChain*],      [0.081],  [0.078],  [0.080],  [0.076],  [0.081],  [0.078],  [0.079],  [0.083],
-    [*MLP multisalida*],     [0.002],  [-0.009], [-0.080], [-0.010], [-0.029], [0.047],  [-0.063], [0.055],
+    [*MLP multi-output*],     [0.002],  [-0.009], [-0.080], [-0.010], [-0.029], [0.047],  [-0.063], [0.055],
     [*MLP _custom loss_*],     [-0.098], [-0.021], [-0.080], [-0.020], [-0.036], [-0.081], [-0.105], [-0.043],
   ),
-  caption: [Resultados agregados de $R²$ (media sobre los 21 _targets_) por modelo y variante de eliminación de variables.],
+  caption: [Aggregated $R²$ results (average across the 21 _targets_) by model and variable-elimination variant.],
   kind: table
 )<tab-59>
 
 #figure(
   image("../media/heatmap_var_elimination.png"),
-  caption: [Heatmap $R²$ por modelo y variante de eliminación de variables, con el Δ respecto al _baseline_ de cada celda.],
+  caption: [$R²$ heatmap by model and variable-elimination variant, with the Δ relative to the _baseline_ for each cell.],
   kind: image
 )<fig-23>
 
-En los dos _targets_ prioritarios los resultados apenas cambian respecto al _baseline_, dichos resultados se pueden ver en la #ref(<tab-60>):
+For the two priority _targets_, the results barely change compared to the _baseline_; these results can be seen in #ref(<tab-60>):
 
 #figure(
   table(
@@ -52,42 +52,42 @@ En los dos _targets_ prioritarios los resultados apenas cambian respecto al _bas
     align: (left+horizon, center+horizon, center+horizon, center+horizon, center+horizon),
     fill: (col, row) => if row == 0 or col == 0 { rgb("d6e3da")},
     table.header(
-      [*Modelo*], [*R² Shannon\ (_Baseline_)*], [*R² Shannon\ (sin cu_z + mo_z + ni_z)*], [*R² Richness\ (_Baseline_)*], [*R² Richness\ (sin cu_z + mo_z + ni_z)*],
+      [*Model*], [*Shannon R²\ (_Baseline_)*], [*Shannon R²\ (w/o cu_z + mo_z + ni_z)*], [*Richness R²\ (_Baseline_)*], [*Richness R²\ (w/o cu_z + mo_z + ni_z)*],
     ),
     [*_Ridge_*],               [0.2395], [0.2430], [0.2789], [0.2775],
     [*_Random Forest_*],     [0.5041], [0.5081], [0.5722], [0.5620],
-    [*RF multisalida*],      [0.4160], [0.4178], [0.4509], [0.4581],
+    [*RF multi-output*],      [0.4160], [0.4178], [0.4509], [0.4581],
     [*XGBoost*],             [0.4946], [0.5012], [0.5171], [0.5124],
-    [*XGBoost\ multisalida*], [0.5375], [0.5482], [0.5893], [0.5960],
+    [*Multi-output\ XGBoost*], [0.5375], [0.5482], [0.5893], [0.5960],
     [*RegressorChain*],      [0.4876], [0.4742], [0.5359], [0.5242],
-    [*MLP multisalida*],     [0.3583], [0.4029], [0.4539], [0.4809],
+    [*MLP multi-output*],     [0.3583], [0.4029], [0.4539], [0.4809],
     [*MLP _custom loss_*],     [0.3438], [0.3776], [0.4543], [0.4551],
   ),
-  caption: [$R²$ en los dos _targets_ prioritarios (`earthworm_shannon_z`, `earthworm_richness_z`) para el _baseline_ y la variante sin `cu_z+mo_z+ni_z`.],
+  caption: [$R²$ on the two priority _targets_ (`earthworm_shannon_z`, `earthworm_richness_z`) for the _baseline_ and the variant without `cu_z+mo_z+ni_z`.],
   kind: table
 )<tab-60>
 
-Los *modelos basados en árboles* (_Random Forest_, XGBoost, RegressorChain, en ambas variantes) mantienen un $R²$ agregado estable entre 0.07 y 0.10 con independencia de qué variables de baja importancia se eliminen, por lo que la elección entre `cu_z`, `ni_z` y `mo_z` (o sus combinaciones) apenas les afecta. 
+The *tree-based models* (_Random Forest_, XGBoost, RegressorChain, in both variants) maintain a stable aggregated $R²$ between 0.07 and 0.10 regardless of which low-importance variables are removed, so the choice between `cu_z`, `ni_z`, and `mo_z` (or their combinations) barely affects them. 
 
-_Ridge_ se mantiene siempre en valores bajos o negativos, coherente con su incapacidad de capturar relaciones no lineales sobre la mayoría de los 21 _targets_. Los dos MLP son los más sensibles, fluctuando entre -0.10 y +0.06 sin un patrón claro, lo que apunta más a inestabilidad de entrenamiento que a un efecto real de las variables eliminadas.
-
-#colbreak()
-
-El hallazgo más relevante de esta prueba, sin embargo, no es sobre las variables sino sobre los _targets_: el $R²$ medio sobre los 21 _targets_ es sustancialmente más bajo que el $R²$ sobre los dos _targets_ prioritarios de lombrices (p. ej. RF multisalida: ~0.09-0.10 agregado frente a ~0.42-0.46 en Shannon/Richness), y esto no cambia con ninguna variante de variables probada. 
-
-Es una confirmación empírica del riesgo de _negative transfer_ planteado de forma teórica en el apartado 1.2: al forzar una representación compartida entre 21 indicadores muy heterogéneos, el modelo optimiza bien para los _targets_ dominantes a costa de rendir mal en el resto. Esto lleva a matizar que XGBoost (en ambas variantes) es el modelo que mejor generaliza sobre los dos _targets_ prioritarios, mientras que RF multisalida es el que mejor generaliza al conjunto completo de 21 _targets_.
-
-Como conclusión, se mantienen las 34 variables originales como configuración definitiva del TFG: ninguna variante probada mejora de forma clara y generalizada todos los modelos a la vez, y la ganancia en simplicidad del _pipeline_ de ingesta sería mínima.
+_Ridge_ always remains at low or negative values, consistent with its inability to capture non-linear relationships across most of the 21 _targets_. The two MLPs are the most sensitive, fluctuating between -0.10 and +0.06 with no clear pattern, which points more toward training instability than a real effect from the removed variables.
 
 #colbreak()
 
-=== Prueba de sensibilidad al random state <prueba-2>
+The most relevant finding of this test, however, is not about the variables but about the _targets_: the mean $R²$ across the 21 _targets_ is substantially lower than the $R²$ on the two priority earthworm _targets_ (e.g. RF multi-output: ~0.09-0.10 aggregated versus ~0.42-0.46 on Shannon/Richness), and this does not change with any of the variable variants tested. 
 
-El objetivo de esta prueba es evaluar cuánto varía el rendimiento de cada modelo al cambiar únicamente la semilla aleatoria (`random_state`), manteniendo el resto de la configuración fija (hiperparámetros, variables, partición de datos), para estimar cuánto del rendimiento observado se debe al modelo/variables y cuánto a la inicialización aleatoria. 
+This is an empirical confirmation of the _negative transfer_ risk raised theoretically in section 1.2: by forcing a shared representation across 21 very heterogeneous indicators, the model optimizes well for the dominant _targets_ at the cost of performing poorly on the rest. This leads to the nuance that XGBoost (in both variants) is the model that generalizes best on the two priority _targets_, while RF multi-output is the model that generalizes best to the complete set of 21 _targets_.
 
-Es una pregunta directamente relevante dado que, salvo _Ridge_, todos los modelos de este TFG se entregan en producción como un ensamble de varias semillas.
+As a conclusion, the original 34 variables are kept as the thesis's definitive configuration: no variant tested clearly and generally improves all the models at once, and the gain in ingestion _pipeline_ simplicity would be minimal.
 
-Se reentrenan los 8 modelos con tres semillas concretas (`random_state` = 27, 42 y 128), manteniendo fijos hiperparámetros, variables y partición de datos, y se evalúa el $R²$ sobre los 21 _targets_. Los resultados de esta prueba se pueden ver en la #ref(<tab-61>) y de forma gráfica en la #ref(<fig-24>).
+#colbreak()
+
+=== Random state sensitivity test <prueba-2>
+
+The objective of this test is to evaluate how much each model's performance varies when changing only the random seed (`random_state`), keeping the rest of the configuration fixed (hyperparameters, variables, data split), in order to estimate how much of the observed performance is due to the model/variables and how much to the random initialization. 
+
+This is a directly relevant question given that, except for _Ridge_, all the models in this thesis are delivered in production as an ensemble of several seeds.
+
+The 8 models are retrained with three specific seeds (`random_state` = 27, 42, and 128), keeping hyperparameters, variables, and data split fixed, and the $R²$ is evaluated on the 21 _targets_. The results of this test can be seen in #ref(<tab-61>) and graphically in #ref(<fig-24>).
 
 #figure(
   table(
@@ -95,30 +95,30 @@ Se reentrenan los 8 modelos con tres semillas concretas (`random_state` = 27, 42
     align: (left, center, center, center, center, center),
     fill: (col, row) => if row == 0 or col == 0 { rgb("d6e3da")},
     table.header(
-      [*Modelo*], [*rs=27*], [*rs=42*], [*rs=128*], [*Media*], [*Desv. típica*],
+      [*Model*], [*rs=27*], [*rs=42*], [*rs=128*], [*Mean*], [*Std. deviation*],
     ),
     [*_Ridge_*], [-0.0164], [-0.0164], [-0.0164], [-0.0164], [0.0000],
     [*_Random Forest_*], [0.0890], [0.0904], [0.0933], [0.0909], [0.0022],
-    [*RF multisalida*], [0.1205], [0.0964], [0.1175], [0.1115], [0.0132],
+    [*RF multi-output*], [0.1205], [0.0964], [0.1175], [0.1115], [0.0132],
     [*XGBoost*], [0.0591], [0.0670], [0.0680], [0.0647], [0.0049],
-    [*XGBoost multisalida*], [0.0872], [0.0835], [0.0874], [0.0861], [0.0022],
+    [*Multi-output XGBoost*], [0.0872], [0.0835], [0.0874], [0.0861], [0.0022],
     [*RegressorChain*], [0.0549], [0.0809], [0.0769], [0.0709], [0.0140],
-    [*MLP multisalida*], [-0.0235], [-0.0380], [-0.0400], [-0.0339], [0.0090],
+    [*MLP multi-output*], [-0.0235], [-0.0380], [-0.0400], [-0.0339], [0.0090],
     [*MLP _custom loss_*], [-0.0978], [-0.1316], [-0.0023], [-0.0773], [0.0670],
   ),
-  caption: [$R²$ agregado (media sobre los 21 _targets_) por modelo y semilla (`random_state` = 27, 42, 128).],
+  caption: [Aggregated $R²$ (mean over the 21 _targets_) by model and seed (`random_state` = 27, 42, 128).],
   kind: table
 )<tab-61>
 
 #figure(
   image("../media/heatmap_sensibilidad_rs.png", height: 45% ),
-  caption: [Heatmap $R²$ por modelo y random_state.],
+  caption: [$R²$ heatmap by model and random_state.],
   kind:image
 )<fig-24>
 
 #colbreak()
 
-En la #ref(<tab-62>) se puede ver el _ranking_ calculado agregado con `comparador_sensibilidad_rs.py` sobre los 21 _targets_ × 3 semillas (63 evaluaciones por modelo, _rank_ 1 = mejor $R²$ en esa combinación _target_/semilla):
+#ref(<tab-62>) shows the ranking calculated in aggregate with `comparador_sensibilidad_rs.py` across the 21 _targets_ × 3 seeds (63 evaluations per model, _rank_ 1 = best $R²$ for that _target_/seed combination):
 
 #figure(
   table(
@@ -126,22 +126,22 @@ En la #ref(<tab-62>) se puede ver el _ranking_ calculado agregado con `comparado
     align: (left, center, center, center),
     fill: (col, row) => if row == 0 or col == 0 { rgb("d6e3da")},
     table.header(
-      [*Modelo*], [*_Rank_ medio*], [*Desv. típica del _rank_*], [*% de veces 1º*],
+      [*Model*], [*Mean _rank_*], [*Std. deviation of the _rank_*], [*% of times 1st*],
     ),
-    [*RF multisalida*],      [2.86], [1.71], [30.2%],
+    [*RF multi-output*],      [2.86], [1.71], [30.2%],
     [*_Random Forest_*],     [3.33], [1.51], [9.5%],
     [*RegressorChain*],      [3.48], [1.57], [6.3%],
-    [*XGBoost multisalida*], [3.90], [2.47], [30.2%],
+    [*Multi-output XGBoost*], [3.90], [2.47], [30.2%],
     [*XGBoost*],             [4.52], [1.66], [3.2%],
-    [*MLP multisalida*],     [5.48], [2.33], [11.1%],
+    [*MLP multi-output*],     [5.48], [2.33], [11.1%],
     [*_Ridge_*],               [6.14], [2.27], [7.9%],
     [*MLP _custom loss_*],   [6.27], [1.76], [1.6%],
   ),
-  caption: [_Ranking_ agregado por modelo sobre los 21 _targets_ × 3 semillas (63 evaluaciones por modelo).],
+  caption: [Aggregated ranking by model over the 21 _targets_ × 3 seeds (63 evaluations per model).],
   kind:table
 )<tab-62>
 
-En la #ref(<tab-63>) se pueden ver los resultados, pero enfocándolo a los dos _targets_ prioritarios:
+#ref(<tab-63>) shows the results, but focused on the two priority _targets_:
 
 #figure(
   table(
@@ -149,38 +149,38 @@ En la #ref(<tab-63>) se pueden ver los resultados, pero enfocándolo a los dos _
     align: (left+horizon, center+horizon, center+horizon, center+horizon, center+horizon, center+horizon, center+horizon),
     fill: (col, row) => if row == 0 or col == 0 { rgb("d6e3da")},    
     table.header(
-      [*Modelo*], [*Shannon (rs=27)*], [*Shannon (rs=42)*], [*Shannon (rs=128)*], [*Richness (rs=27)*], [*Richness (rs=42)*], [*Richness (rs=128)*],
+      [*Model*], [*Shannon (rs=27)*], [*Shannon (rs=42)*], [*Shannon (rs=128)*], [*Richness (rs=27)*], [*Richness (rs=42)*], [*Richness (rs=128)*],
     ),
     [*_Ridge_*],               [0.2395], [0.2395], [0.2395], [0.2789], [0.2789], [0.2789],
     [*_Random Forest_*],     [0.5068], [0.5041], [0.5067], [0.5636], [0.5722], [0.5672],
-    [*RF\ multisalida*],      [0.4709], [0.4160], [0.4900], [0.5195], [0.4509], [0.5318],
+    [*RF\ multi-output*],      [0.4709], [0.4160], [0.4900], [0.5195], [0.4509], [0.5318],
     [*XGBoost*],             [0.4722], [0.4946], [0.4992], [0.4923], [0.5171], [0.5219],
-    [*XGBoost multisalida*], [0.5433], [0.5375], [0.5395], [0.5947], [0.5893], [0.5977],
+    [*Multi-output XGBoost*], [0.5433], [0.5375], [0.5395], [0.5947], [0.5893], [0.5977],
     [*RegressorChain*],      [0.4940], [0.4876], [0.4988], [0.5440], [0.5359], [0.5401],
-    [*MLP\ multisalida*],     [0.3039], [0.4264], [0.3852], [0.4111], [0.5176], [0.4910],
+    [*MLP\ multi-output*],     [0.3039], [0.4264], [0.3852], [0.4111], [0.5176], [0.4910],
     [*MLP\ _custom loss_*],   [0.3438], [0.3750], [0.3804], [0.4543], [0.4671], [0.4899],
   ),
-  caption: [$R²$ en los dos _targets_ prioritarios por semilla (`random_state` = 27, 42, 128).],
+  caption: [$R²$ on the two priority _targets_, by seed (`random_state` = 27, 42, 128).],
   kind: table
 )<tab-63>
 
-_Ridge_ da exactamente el mismo $R²$ en las tres semillas, lo cual tiene sentido: `GridSearchCV` con `alpha` fijo y una solución cerrada no introduce ninguna aleatoriedad real en el ajuste, siendo el único modelo perfectamente reproducible entre semillas. MLP _custom loss_ es, con diferencia, el más sensible, con un $R²$ agregado que varía entre -0.132 y -0.002 (más de 5 veces la desviación típica de _Random Forest_ o XGBoost multisalida). Esto confirma empíricamente que el MLP, al depender de una inicialización de pesos aleatoria y de un orden de lotes aleatorio, es estructuralmente más sensible a la semilla que los modelos basados en árboles, y justifica que se ensamblen 5 redes en producción en vez de confiar en una sola.
+_Ridge_ gives exactly the same $R²$ across the three seeds, which makes sense: `GridSearchCV` with a fixed `alpha` and a closed-form solution does not introduce any real randomness into the fit, making it the only model perfectly reproducible across seeds. Custom Loss MLP is, by far, the most sensitive, with an aggregated $R²$ that varies between -0.132 and -0.002 (more than 5 times the standard deviation of _Random Forest_ or multi-output XGBoost). This empirically confirms that the MLP, depending on a random weight initialization and a random batch order, is structurally more sensitive to the seed than the tree-based models, and justifies ensembling 5 networks in production instead of relying on a single one.
 
-En cuanto al _ranking_, RF multisalida y XGBoost multisalida empatan como los modelos que más veces quedan 1º (30.2% cada uno), pero RF multisalida tiene mejor _rank_ medio (2.86 vs. 3.90) y menor desviación típica de _rank_, es decir, es más consistentemente bueno sin ser tan extremo en ninguna dirección. _Ridge_ y MLP _custom loss_ ocupan de forma consistente las dos últimas posiciones.
+Regarding the ranking, RF multi-output and multi-output XGBoost tie as the models that come 1st most often (30.2% each), but RF multi-output has a better mean _rank_ (2.86 vs. 3.90) and a lower rank standard deviation, that is, it is more consistently good without being as extreme in either direction. _Ridge_ and Custom Loss MLP consistently occupy the last two positions.
 
-Como conclusión, `random_state=42` no es ni la mejor ni la peor semilla para ningún modelo de forma sistemática, está dentro del rango normal de variación observado.
+As a conclusion, `random_state=42` is neither the best nor the worst seed for any model systematically; it falls within the normal range of variation observed.
 
 #colbreak()
 
-=== Prueba de barrido de random_state <prueba-3>
+=== Random state sweep test <prueba-3>
 
-Esta prueba automatiza la anterior sobre un rango amplio de semillas para caracterizar la distribución completa del rendimiento, no solo un puñado de valores puntuales, con el objetivo de justificar con datos el tamaño de ensamble elegido para cada modelo en producción (5 semillas para _Random Forest_, XGBoost y MLP. 10 cadenas para RegressorChain).
+This test automates the previous one over a wide range of seeds in order to characterize the complete performance distribution, not just a handful of point values, with the aim of justifying with data the ensemble size chosen for each model in production (5 seeds for _Random Forest_, XGBoost, and MLP; 10 chains for RegressorChain).
 
-Se reentrenan los 8 modelos sobre dos barridos independientes de `random_state`: uno de 101 semillas (rama `model-prep-rs-group`) y otro de 491 semillas (rama `model-prep-rs-group-1`), evaluando en cada caso el $R²$ sobre los 21 _targets_ (agregado como "GLOBAL") y, por separado, sobre los dos _targets_ prioritarios. 
+The 8 models are retrained over two independent `random_state` sweeps: one of 101 seeds (branch `model-prep-rs-group`) and another of 491 seeds (branch `model-prep-rs-group-1`), evaluating in each case the $R²$ on the 21 _targets_ (aggregated as "GLOBAL") and, separately, on the two priority _targets_. 
 
-Los dos barridos se mantienen como ramas independientes en vez de fusionarse, lo que además permite usar el segundo como comprobación de estabilidad del primero.
+The two sweeps are kept as independent branches rather than being merged, which also allows using the second as a stability check for the first.
 
-En la #ref(<tab-64>) se pueden ver los resultados de ambas iteraciones a nivel global, mientras que en la #ref(<tab-65>) se pueden ver los resultados a nivel de los _targets_ prioritarios. Estos resultados se pueden ver de forma más gráfica en la #ref(<fig-25>).
+#ref(<tab-64>) shows the results of both iterations at the global level, while #ref(<tab-65>) shows the results at the priority-_target_ level. These results can be seen more graphically in #ref(<fig-25>).
 
 #figure(
   table(
@@ -188,18 +188,18 @@ En la #ref(<tab-64>) se pueden ver los resultados de ambas iteraciones a nivel g
     align: (left, center, center, center, center),
     fill: (col, row) => if row == 0 or col == 0 { rgb("d6e3da")},
     table.header(
-      [*Modelo*], [*Media (101 semillas)*], [*Desv. típica*], [*Media (491 semillas)*], [*Desv. típica*],
+      [*Model*], [*Mean (101 seeds)*], [*Std. dev.*], [*Mean (491 seeds)*], [*Std. dev.*],
     ),
-    [*RF multisalida*],      [0.0953],  [0.0030], [0.0953],  [0.0033],
+    [*RF multi-output*],      [0.0953],  [0.0030], [0.0953],  [0.0033],
     [*_Random Forest_*],     [0.0890],  [0.0040], [0.0892],  [0.0042],
-    [*XGBoost multisalida*], [0.0780],  [0.0055], [0.0786],  [0.0049],
+    [*Multi-output XGBoost*], [0.0780],  [0.0055], [0.0786],  [0.0049],
     [*XGBoost*],             [0.0650],  [0.0043], [0.0655],  [0.0044],
     [*RegressorChain*],      [0.0635],  [0.0104], [0.0643],  [0.0116],
     [*_Ridge_*],             [-0.0164], [0.0000], [-0.0164], [0.0000],
-    [*MLP multisalida*],     [-0.0271], [0.0342], [-0.0678], [0.0516],
+    [*MLP multi-output*],     [-0.0271], [0.0342], [-0.0678], [0.0516],
     [*MLP _custom loss_*],   [-0.0495], [0.0312], [-0.0588], [0.0348],
   ),
-  caption: [Media y desviación típica de $R²$ GLOBAL (21 _targets_) en los barridos de 101 y 491 semillas.],
+  caption: [Mean and standard deviation of GLOBAL $R²$ (21 _targets_) in the 101- and 491-seed sweeps.],
 )<tab-64>
 
 #figure(
@@ -208,24 +208,24 @@ En la #ref(<tab-64>) se pueden ver los resultados de ambas iteraciones a nivel g
     align: (left+horizon, center+horizon, center+horizon, center+horizon, center+horizon),
     fill: (col, row) => if row == 0 or col == 0 { rgb("d6e3da")},
     table.header(
-      [*Modelo*], [*Shannon (101 s.)*], [*Shannon (491 s.)*], [*Richness (101 s.)*], [*Richness (491 s.)*],
+      [*Model*], [*Shannon (101 s.)*], [*Shannon (491 s.)*], [*Richness (101 s.)*], [*Richness (491 s.)*],
     ),
-    [*XGBoost\ multisalida*], [0.5343], [0.5330], [0.5866], [0.5867],
+    [*Multi-output\ XGBoost*], [0.5343], [0.5330], [0.5866], [0.5867],
     [*_Random Forest_*],      [0.4990], [0.5018], [0.5643], [0.5635],
     [*XGBoost*],              [0.4921], [0.4914], [0.5140], [0.5135],
     [*RegressorChain*],       [0.4789], [0.4792], [0.5270], [0.5279],
-    [*RF multisalida*],       [0.4140], [0.4142], [0.4493], [0.4494],
-    [*MLP multisalida*],      [0.3452], [0.3653], [0.4354], [0.4592],
+    [*RF multi-output*],       [0.4140], [0.4142], [0.4493], [0.4494],
+    [*MLP multi-output*],      [0.3452], [0.3653], [0.4354], [0.4592],
     [*MLP _custom loss_*],    [0.3169], [0.3464], [0.4185], [0.4491],
     [*_Ridge_*],              [0.2395], [0.2395], [0.2789], [0.2789],
   ),
-  caption: [Media de $R²$ en los dos _targets_ prioritarios sobre los barridos de 101 y 491 semillas.],
+  caption: [Mean $R²$ on the two priority _targets_ across the 101- and 491-seed sweeps.],
 )<tab-65>
 
 
 #figure(
   image("../media/heatmap_barrido_rs.png"),
-  caption: [Boxplot de $R²$ sobre el barrido de random_state (3 paneles: GLOBAL y los dos _targets_ prioritarios, comparando las dos ramas del barrido).],
+  caption: [Boxplot of $R²$ over the random_state sweep (3 panels: GLOBAL and the two priority _targets_, comparing the two sweep branches).],
   kind: image
 )<fig-25>
 
@@ -236,38 +236,38 @@ En la #ref(<tab-64>) se pueden ver los resultados de ambas iteraciones a nivel g
     align: (left, center, center, center, center),
     fill: (col, row) => if row == 0 or col == 0 { rgb("d6e3da")},
     table.header(
-      [*Modelo*], [*_Rank_ medio (101 s.)*], [*Desv. típica*], [*_Rank_ medio (491 s.)*], [*Desv. típica*],
+      [*Model*], [*Mean _rank_ (101 s.)*], [*Std. dev.*], [*Mean _rank_ (491 s.)*], [*Std. dev.*],
     ),
-    [*RF multisalida*],      [1.11], [0.34], [1.12], [0.34],
+    [*RF multi-output*],      [1.11], [0.34], [1.12], [0.34],
     [*_Random Forest_*],     [1.96], [0.37], [1.95], [0.42],
-    [*XGBoost multisalida*], [3.09], [0.45], [3.10], [0.45],
+    [*Multi-output XGBoost*], [3.09], [0.45], [3.10], [0.45],
     [*XGBoost*],             [4.38], [0.56], [4.44], [0.55],
     [*RegressorChain*],      [4.48], [0.74], [4.38], [0.76],
     [*_Ridge_*],             [6.48], [0.63], [6.25], [0.51],
-    [*MLP multisalida*],     [6.90], [0.79], [7.42], [0.72],
+    [*MLP multi-output*],     [6.90], [0.79], [7.42], [0.72],
     [*MLP _custom loss_*],   [7.61], [0.60], [7.33], [0.61],
   ),
-  caption: [_Ranking_ medio por modelo a lo largo de las semillas, en cada uno de los dos barridos.],
+  caption: [Mean ranking by model across the seeds, in each of the two sweeps.],
   kind: table
 )<tab-66>
 
-_Ridge_ es el único modelo con desviación típica exactamente 0.0000 en ambos barridos, es decir, completamente determinista frente a `random_state`, comportamiento ya confirmado en la @prueba-2 y esperado por tratarse de una solución cerrada. En una primera ejecución de este barrido, XGBoost (variante _single-target_) mostró el mismo patrón (desviación 0.0000), lo cual resultaba anómalo dado que su configuración de `subsample` y `colsample_bytree` sí debería introducir variabilidad entre semillas. Tras repetir el experimento, la desviación observada para XGBoost _single-target_ es de 0.0043-0.0044, en línea con el resto de modelos basados en árboles (véanse las tablas anteriores), no se ha podido aislar con certeza qué causó el determinismo de la primera ejecución, por lo que los valores considerados válidos para esta memoria son los de la segunda.
+_Ridge_ is the only model with exactly 0.0000 standard deviation in both sweeps, i.e. completely deterministic with respect to `random_state`, a behavior already confirmed in @prueba-2 and expected since it is a closed-form solution. In a first run of this sweep, XGBoost (single-target variant) showed the same pattern (0.0000 deviation), which was anomalous given that its `subsample` and `colsample_bytree` configuration should indeed introduce variability between seeds. After repeating the experiment, the deviation observed for single-target XGBoost is 0.0043-0.0044, in line with the rest of the tree-based models (see the previous tables); it was not possible to conclusively isolate what caused the determinism in the first run, so the values considered valid for this thesis are those from the second run.
 
-El _ranking_, como se puede ver en la #ref(<tab-66>), es prácticamente idéntico entre los dos barridos pese a que uno tiene casi 5 veces más semillas que el otro, lo que es una fuerte evidencia de que 101 semillas ya son suficientes para estimar el _ranking_ de forma estable. RF multisalida es, con diferencia, el modelo más estable y con mejor _rank_ medio en ambos barridos, sin bajar nunca de la 2ª posición. Esto contrasta con la #link(<prueba-1>)[*Prueba de eliminación de variables*], donde XGBoost destacaba sobre los _targets_ prioritarios: en $R²$ global sobre los 21 _targets_ gana RF multisalida, en $R²$ sobre los dos _targets_ prioritarios gana XGBoost multisalida, son conclusiones distintas según qué métrica se priorice, no contradictorias.
+The ranking, as can be seen in #ref(<tab-66>), is practically identical between the two sweeps despite one having almost 5 times more seeds than the other, which is strong evidence that 101 seeds is already enough to estimate the ranking stably. RF multi-output is, by far, the most stable model and the one with the best mean _rank_ in both sweeps, never dropping below 2nd place. This contrasts with the #link(<prueba-1>)[*Variable elimination test*], where XGBoost stood out on the priority _targets_: for global $R²$ over the 21 _targets_, RF multi-output wins; for $R²$ on the two priority _targets_, multi-output XGBoost wins; these are different conclusions depending on which metric is prioritized, not contradictory ones.
 
-Como conclusión, el barrido confirma que 5 semillas es un tamaño de ensamble razonable para _Random Forest_, XGBoost (ambas variantes) y RegressorChain, pero probablemente insuficiente para MLP dada su desviación típica varias veces mayor que el resto. Se recomienda considerar un ensamble mayor (p. ej. 10-15 redes) para las dos variantes de MLP, o al menos reportar esta limitación en las conclusiones finales.
+As a conclusion, the sweep confirms that 5 seeds is a reasonable ensemble size for _Random Forest_, XGBoost (both variants), and RegressorChain, but probably insufficient for MLP given its several-times-larger standard deviation compared to the rest. It is recommended to consider a larger ensemble (e.g. 10-15 networks) for both MLP variants, or at least to report this limitation in the final conclusions.
 
-=== Prueba de ensamblado de predicciones <prueba-4>
+=== Prediction ensembling test <prueba-4>
 
-El objetivo de esta prueba es evaluar si combinar las predicciones de varios modelos base mejora el error frente al mejor modelo individual para el mismo _target_, probando dos enfoques distintos: combinación no supervisada (media y variantes) y combinación aprendida (`meta-modelo` de _stacking_).
+The objective of this test is to evaluate whether combining the predictions of several base models improves the error compared to the best individual model for the same _target_, testing two different approaches: unsupervised combination (average and variants) and learned combination (_stacking_ `meta-model`).
 
-Se cargan los 8 modelos de producción (cada uno como ensamblado interno de sus miembros: _Ridge_ sin ensamblado, el resto con 5 miembros salvo RegressorChain con 10) y se ejecuta el _smoke test_ habitual sobre la totalidad de `eval.csv` (65 filas), evaluando sobre los 21 _targets_ completos para tener una imagen comparable a las pruebas anteriores. Para evitar que las variantes que calibran algo con datos (pesos, _ranking_, coeficientes) se beneficien de ver la respuesta de antemano, `eval.csv` se separa en `meta-train` (70%, 45 filas) y _holdout_ (30%, 20 filas, `random_state=42`); todas las variantes se evalúan sobre el mismo _holdout_.
+The 8 production models are loaded (each as an internal ensemble of its members: _Ridge_ with no ensembling, the rest with 5 members except RegressorChain with 10) and the usual _smoke test_ is run on the entirety of `eval.csv` (65 rows), evaluating on the complete set of 21 _targets_ to have a picture comparable to the previous tests. To prevent the variants that calibrate something with data (weights, ranking, coefficients) from benefiting from having seen the answer beforehand, `eval.csv` is split into `meta-train` (70%, 45 rows) and _holdout_ (30%, 20 rows, `random_state=42`); all variants are evaluated on the same _holdout_.
 
-==== Combinación no supervisada de modelos base
+==== Unsupervised combination of base models
 
-Se prueban cinco formas de combinar los 8 modelos base: media simple, media ponderada por $R²$ (peso proporcional a max($R²$, 0) en `meta-train`), `top-k` (k=4, los mejores en `meta-train`), `mediana`, y `_stacking_ convexo` (pesos $w gt.eq 0$, $sum_i w_i = 1$, optimizados por SLSQP en `meta-train`).
+Five ways of combining the 8 base models are tested: simple average, R²-weighted average (weight proportional to max($R²$, 0) on `meta-train`), `top-k` (k=4, the best on `meta-train`), `median`, and `convex _stacking_` (weights $w gt.eq 0$, $sum_i w_i = 1$, optimized via SLSQP on `meta-train`).
 
-Solo en 4 de 21 _targets_ (19%) alguna combinación supera al mejor modelo individual, y 15 de 21 (71%) muestran señal predictiva real. Cuando la mejor combinación no gana al individual, la mediana es la variante que más veces queda como mejor combinación (8/21), seguida del _stacking_ convexo (7/21), top-4 (4/21), media ponderada (1/21) y media simple (1/21). Estos resultados se pueden ver reflejados en la #ref(<tab-67>).
+Only in 4 of 21 _targets_ (19%) does some combination beat the best individual model, and 15 of 21 (71%) show real predictive signal. When the best combination does not beat the individual model, the median is the variant that most often ends up being the best combination (8/21), followed by convex _stacking_ (7/21), top-4 (4/21), weighted average (1/21), and simple average (1/21). These results are reflected in #ref(<tab-67>).
 
 #figure(
   table(
@@ -276,55 +276,55 @@ Solo en 4 de 21 _targets_ (19%) alguna combinación supera al mejor modelo indiv
     fill: (col, row) => if row == 0 or col == 0 { rgb("d6e3da")},
     table.header(
       table.cell(align:center)[*_Target_*], 
-      table.cell(align: center)[*Mejor\ individual*], 
-      [*R²\ individual*], [*Mejor\ combinación*], [*R² \ combinación*], [*¿Gana?*],
+      table.cell(align: center)[*Best\ individual*], 
+      [*R²\ individual*], [*Best\ combination*], [*R² \ combination*], [*Wins?*],
     ),
-    [*macro_order_richness_z*],  [XGBoost\ multisalida], [0.5090],  [Top-4],                 [0.4580],  [No],
-    [*earthworm_richness_z*],    [XGBoost\ multisalida], [0.5087],  [Stacking\ convexo],     [0.4970],  [No],
-    [*cerc_asv_richness_z*],     [XGBoost\ multisalida], [0.4049],  [Mediana],               [0.3275],  [No],
+    [*macro_order_richness_z*],  [Multi-output\ XGBoost], [0.5090],  [Top-4],                 [0.4580],  [No],
+    [*earthworm_richness_z*],    [Multi-output\ XGBoost], [0.5087],  [Convex\ stacking],     [0.4970],  [No],
+    [*cerc_asv_richness_z*],     [Multi-output\ XGBoost], [0.4049],  [Median],               [0.3275],  [No],
     [*macro_shannon_z*],         [RegressorChain],       [0.4041],  [Top-4],                 [0.3749],  [No],
     [*earthworm_shannon_z*],     [RegressorChain],       [0.3750],  [Top-4],                 [0.3537],  [No],
-    [*oomy_asv_richness_z*],     [RegressorChain],       [0.3043],  [Stacking\ convexo],     [0.3026],  [No],
-    [*nematode_shannon_z*],      [XGBoost\ multisalida], [0.2808],  [Stacking\ convexo],     [0.2382],  [No],
-    [*euk_asv_richness_z*],      [_Random\ Forest_],     [0.2195],  [Mediana],               [0.2165],  [No],
-    [*cerc_shannon_z*],          [RF\ multisalida],      [0.1216],  [Mediana],               [0.0720],  [No],
-    [*oomy_shannon_z*],          [MLP\ multisalida],     [0.1099],  [Stacking\ convexo],     [0.0850],  [No],
-    [*euk_shannon_z*],           [RF\ multisalida],      [0.1038],  [Mediana],               [0.0569],  [No],
-    [*meso_species_richness_z*], [_Random Forest_],      [0.0531],  [Mediana],               [0.0439],  [No],
-    [*coll_shannon_z*],          [RF\ multisalida],      [-0.0590], [Mediana],               [0.0325],  [*Sí*],
-    [*orib_shannon_z*],          [MLP\ _custom loss_],   [-0.0014], [Media\ ponderada (R²)], [0.0107],  [*Sí*],
-    [*meso_shannon_z*],          [RegressorChain],       [0.0069],  [Mediana],               [-0.0618], [No],
-    [*coll_species_richness_z*], [RF\ multisalida],      [-0.0691], [Stacking\ convexo],     [-0.0148], [*Sí*],
-    [*fun_shannon_z*],           [_Ridge_],                [-0.0454], [Media simple],          [-0.0976], [No],
-    [*orib_species_richness_z*], [RegressorChain],       [-0.0544], [Mediana],               [-0.0677], [No],
-    [*fun_asv_richness_z*],      [_Ridge_],                [-0.0873], [Stacking\ convexo],     [-0.0863], [*Sí*],
-    [*bac_asv_richness_z*],      [XGBoost\ multisalida], [-0.0890], [Stacking\ convexo],     [-0.1089], [No],
+    [*oomy_asv_richness_z*],     [RegressorChain],       [0.3043],  [Convex\ stacking],     [0.3026],  [No],
+    [*nematode_shannon_z*],      [Multi-output\ XGBoost], [0.2808],  [Convex\ stacking],     [0.2382],  [No],
+    [*euk_asv_richness_z*],      [_Random\ Forest_],     [0.2195],  [Median],               [0.2165],  [No],
+    [*cerc_shannon_z*],          [RF\ multi-output],      [0.1216],  [Median],               [0.0720],  [No],
+    [*oomy_shannon_z*],          [MLP\ multi-output],     [0.1099],  [Convex\ stacking],     [0.0850],  [No],
+    [*euk_shannon_z*],           [RF\ multi-output],      [0.1038],  [Median],               [0.0569],  [No],
+    [*meso_species_richness_z*], [_Random Forest_],      [0.0531],  [Median],               [0.0439],  [No],
+    [*coll_shannon_z*],          [RF\ multi-output],      [-0.0590], [Median],               [0.0325],  [*Yes*],
+    [*orib_shannon_z*],          [MLP\ _custom loss_],   [-0.0014], [Weighted\ average (R²)], [0.0107],  [*Yes*],
+    [*meso_shannon_z*],          [RegressorChain],       [0.0069],  [Median],               [-0.0618], [No],
+    [*coll_species_richness_z*], [RF\ multi-output],      [-0.0691], [Convex\ stacking],     [-0.0148], [*Yes*],
+    [*fun_shannon_z*],           [_Ridge_],                [-0.0454], [Simple\ average],          [-0.0976], [No],
+    [*orib_species_richness_z*], [RegressorChain],       [-0.0544], [Median],               [-0.0677], [No],
+    [*fun_asv_richness_z*],      [_Ridge_],                [-0.0873], [Convex\ stacking],     [-0.0863], [*Yes*],
+    [*bac_asv_richness_z*],      [Multi-output\ XGBoost], [-0.0890], [Convex\ stacking],     [-0.1089], [No],
     [*bac_shannon_z*],           [RegressorChain],       [-0.1355], [Top-4],                 [-0.2458], [No],
   ),
-  caption: [Comparación entre el mejor modelo individual y la mejor combinación no supervisada, por _target_.],
+  caption: [Comparison between the best individual model and the best unsupervised combination, per _target_.],
   kind: table
 )<tab-67>
 
-Los 4 casos en los que "gana" la combinación son, sin excepción, _targets_ donde el mejor modelo individual ya tenía $R²$ negativo o casi nulo, es decir, la combinación no mejora una señal fuerte, sino que suaviza el ruido cuando no hay señal real que explotar. 
+The 4 cases where the combination "wins" are, without exception, _targets_ where the best individual model already had a negative or near-zero $R²$, that is, the combination does not improve a strong signal, but rather smooths out the noise when there is no real signal to exploit. 
 
-En los _targets_ con señal fuerte ($R²$ > 0.2) el mejor modelo individual gana siempre, y por márgenes que no son pequeños, lo cual es coherente con la intuición de que promediar un modelo fuerte con modelos más débiles diluye la señal en vez de reforzarla.
+For the _targets_ with a strong signal ($R²$ > 0.2), the best individual model always wins, and by margins that are not small, which is consistent with the intuition that averaging a strong model with weaker ones dilutes the signal rather than reinforcing it.
 
 #colbreak()
 
-==== _Stacking_ con `meta-modelo`
+==== _Stacking_ with `meta-model`
 
-En vez de combinar a mano, se entrena un `meta-modelo` por _target_ que aprende, a partir de las predicciones de los 8 modelos base sobre el meta-train, cómo combinarlas para acertar el valor real. 
+Instead of combining by hand, a `meta-model` is trained per _target_ that learns, from the predictions of the 8 base models on the meta-train, how to combine them to hit the real value. 
 
-Se prueban 5 candidatos en paralelo, sobre el mismo _holdout_ de 20 filas: 
+5 candidates are tested in parallel, on the same 20-row _holdout_: 
 - _Ridge_.
 - Lasso ($alpha = 0.1$).
 - ElasticNet ($alpha = 0.1$, `l1_ratio=0.5`)
-- Regresión lineal sin regularizar. 
+- Unregularized linear regression. 
 - _Random Forest_ (`n_estimators=200`, `max_depth=3`).
 
-Como se puede ver en la #ref(<tab-68>), 9 de 21 _targets_ (43%), más del doble que con las combinaciones no supervisadas, tienen un `meta-modelo` (o el ensamblado simple por media) que supera al mejor modelo individual, y 18 de 21 (86%) muestran señal predictiva real frente al 71% anterior: el propio proceso de _stacking_ añade señal en _targets_ donde antes no la había. 
+As can be seen in #ref(<tab-68>), 9 of 21 _targets_ (43%), more than double compared to the unsupervised combinations, have a `meta-model` (or the simple average ensemble) that beats the best individual model, and 18 of 21 (86%) show real predictive signal versus the previous 71%: the _stacking_ process itself adds signal in _targets_ where there previously was none. 
 
-El reparto de victorias entre los "no individuales" está repartido sin un ganador claramente dominante: `ensamblado por media` (5/21), `meta-modelo _Random Forest_` (4/21), `_Ridge_` (3/21), `Linear` (3/21), `ElasticNet` (3/21), `Lasso` (3/21).
+The distribution of wins among the "non-individual" options is spread out with no clearly dominant winner: `average ensembling` (5/21), `_Random Forest_ meta-model` (4/21), `_Ridge_` (3/21), `Linear` (3/21), `ElasticNet` (3/21), `Lasso` (3/21).
 
 #figure(
   table(
@@ -333,36 +333,36 @@ El reparto de victorias entre los "no individuales" está repartido sin un ganad
     fill: (col, row) => if row == 0 or col == 0 { rgb("d6e3da")},    
     table.header(
       table.cell(align: center)[*_Target_*], 
-      table.cell(align: center)[*Mejor\ individual*], [*R²\ individual*], 
-      table.cell(align: center)[*Mejor\ no-individual*], [*R²\ no-individual*], [*¿Gana?*],
+      table.cell(align: center)[*Best\ individual*], [*R²\ individual*], 
+      table.cell(align: center)[*Best\ non-individual*], [*R²\ non-individual*], [*Wins?*],
     ),
-    [*earthworm_richness_z*],    [XGBoost\ multisalida],  [0.5087],  [Meta-modelo\  (_Ridge_)],           [0.5299],  [*Sí*],
-    [*coll_species_richness_z*], [RF\ multisalida],       [-0.0691], [Meta-modelo\  (_Random Forest_)], [0.5264],  [*Sí*],
-    [*macro_order_richness_z*],  [XGBoost\ multisalida],  [0.5090],  [Ensamblado \ (media)],            [0.4026],  [No],
-    [*cerc_asv_richness_z*],     [XGBoost\ multisalida],  [0.4049],  [Meta-modelo\  (_Random Forest_)], [0.4742],  [*Sí*],
-    [*macro_shannon_z*],         [Regressor\ Chain],      [0.4041],  [Ensamblado \ (media)],            [0.3036],  [No],
-    [*coll_shannon_z*],          [RF\ multisalida],       [-0.0590], [Meta-modelo\  (Linear)],          [0.3928],  [*Sí*],
-    [*earthworm_shannon_z*],     [Regressor\ Chain],      [0.3750],  [Meta-modelo\  (_Random Forest_)], [0.3411],  [No],
-    [*oomy_asv_richness_z*],     [Regressor\ Chain],      [0.3043],  [Meta-modelo\  (_Ridge_)],           [0.2664],  [No],
-    [*nematode_shannon_z*],      [XGBoost\ multisalida],  [0.2808],  [Meta-modelo\  (_Ridge_)],           [0.2550],  [No],
-    [*euk_asv_richness_z*],      [_Random\ Forest_],      [0.2195],  [Meta-modelo\  (ElasticNet)],      [0.2099],  [No],
-    [*cerc_shannon_z*],          [RF\ multisalida],       [0.1216],  [Ensamblado \ (media)],            [0.0665],  [No],
-    [*oomy_shannon_z*],          [MLP\ multisalida],      [0.1099],  [Meta-modelo\  (_Random Forest_)], [0.0507],  [No],
-    [*euk_shannon_z*],           [RF\ multisalida],       [0.1038],  [Meta-modelo\  (Lasso)],           [0.0788],  [No],
-    [*meso_species_richness_z*], [_Random\ Forest_],      [0.0531],  [Ensamblado \ (media)],            [-0.0027], [No],
-    [*fun_shannon_z*],           [_Ridge_],                 [-0.0454], [Meta-modelo\  (Linear)],          [0.0301],  [*Sí*],
-    [*bac_asv_richness_z*],      [XGBoost\ multisalida],  [-0.0890], [Meta-modelo\  (ElasticNet)],      [0.0269],  [*Sí*],
-    [*orib_shannon_z*],          [MLP\ _custom loss_],    [-0.0014], [Meta-modelo\  (Lasso)],           [0.0146],  [*Sí*],
-    [*meso_shannon_z*],          [Regressor\ Chain],      [0.0069],  [Meta-modelo\  (Linear)],          [-0.0665], [No],
-    [*fun_asv_richness_z*],      [_Ridge_],                 [-0.0873], [Meta-modelo\  (Lasso)],           [-0.0189], [*Sí*],
-    [*bac_shannon_z*],           [Regressor\ Chain],      [-0.1355], [Meta-modelo\  (ElasticNet)],      [-0.0500], [*Sí*],
-    [*orib_species_richness_z*], [Regressor\ Chain],      [-0.0544], [Ensamblado \ (media)],            [-0.0775], [No],
+    [*earthworm_richness_z*],    [Multi-output\ XGBoost],  [0.5087],  [Meta-model\  (_Ridge_)],           [0.5299],  [*Yes*],
+    [*coll_species_richness_z*], [RF\ multi-output],       [-0.0691], [Meta-model\  (_Random Forest_)], [0.5264],  [*Yes*],
+    [*macro_order_richness_z*],  [Multi-output\ XGBoost],  [0.5090],  [Ensemble \ (average)],            [0.4026],  [No],
+    [*cerc_asv_richness_z*],     [Multi-output\ XGBoost],  [0.4049],  [Meta-model\  (_Random Forest_)], [0.4742],  [*Yes*],
+    [*macro_shannon_z*],         [Regressor\ Chain],      [0.4041],  [Ensemble \ (average)],            [0.3036],  [No],
+    [*coll_shannon_z*],          [RF\ multi-output],       [-0.0590], [Meta-model\  (Linear)],          [0.3928],  [*Yes*],
+    [*earthworm_shannon_z*],     [Regressor\ Chain],      [0.3750],  [Meta-model\  (_Random Forest_)], [0.3411],  [No],
+    [*oomy_asv_richness_z*],     [Regressor\ Chain],      [0.3043],  [Meta-model\  (_Ridge_)],           [0.2664],  [No],
+    [*nematode_shannon_z*],      [Multi-output\ XGBoost],  [0.2808],  [Meta-model\  (_Ridge_)],           [0.2550],  [No],
+    [*euk_asv_richness_z*],      [_Random\ Forest_],      [0.2195],  [Meta-model\  (ElasticNet)],      [0.2099],  [No],
+    [*cerc_shannon_z*],          [RF\ multi-output],       [0.1216],  [Ensemble \ (average)],            [0.0665],  [No],
+    [*oomy_shannon_z*],          [MLP\ multi-output],      [0.1099],  [Meta-model\  (_Random Forest_)], [0.0507],  [No],
+    [*euk_shannon_z*],           [RF\ multi-output],       [0.1038],  [Meta-model\  (Lasso)],           [0.0788],  [No],
+    [*meso_species_richness_z*], [_Random\ Forest_],      [0.0531],  [Ensemble \ (average)],            [-0.0027], [No],
+    [*fun_shannon_z*],           [_Ridge_],                 [-0.0454], [Meta-model\  (Linear)],          [0.0301],  [*Yes*],
+    [*bac_asv_richness_z*],      [Multi-output\ XGBoost],  [-0.0890], [Meta-model\  (ElasticNet)],      [0.0269],  [*Yes*],
+    [*orib_shannon_z*],          [MLP\ _custom loss_],    [-0.0014], [Meta-model\  (Lasso)],           [0.0146],  [*Yes*],
+    [*meso_shannon_z*],          [Regressor\ Chain],      [0.0069],  [Meta-model\  (Linear)],          [-0.0665], [No],
+    [*fun_asv_richness_z*],      [_Ridge_],                 [-0.0873], [Meta-model\  (Lasso)],           [-0.0189], [*Yes*],
+    [*bac_shannon_z*],           [Regressor\ Chain],      [-0.1355], [Meta-model\  (ElasticNet)],      [-0.0500], [*Yes*],
+    [*orib_species_richness_z*], [Regressor\ Chain],      [-0.0544], [Ensemble \ (average)],            [-0.0775], [No],
   ),
-  caption: [Comparación entre el mejor modelo individual y el mejor meta-modelo o ensamblado, por _target_ (_holdout_ de 20 filas).],
+  caption: [Comparison between the best individual model and the best meta-model or ensemble, per _target_ (20-row _holdout_).],
   kind: table
 )<tab-68>
 
-En la #ref(<tab-69>) se pueden ver los resultados pero centrados en los dos _targets_ prioritarios:
+#ref(<tab-69>) shows the results, but centered on the two priority _targets_:
 
 #figure(
   table(
@@ -370,58 +370,58 @@ En la #ref(<tab-69>) se pueden ver los resultados pero centrados en los dos _tar
     align: (left+horizon, center+horizon, center+horizon),
     fill: (col, row) => if row == 0 or col == 0 { rgb("d6e3da")},    
     table.header(
-      table.cell(align: center)[*Modelo*], [*Shannon*], [*Richness*],
+      table.cell(align: center)[*Model*], [*Shannon*], [*Richness*],
     ),
     [*_Ridge_*],                           [-0.1160],  [-0.1531],
     [*_Random Forest_*],                 [0.3653],   [0.5028],
     [*XGBoost*],                         [0.3157],   [0.4989],
-    [*RF multisalida*],                  [0.3560],   [0.4353],
-    [*XGBoost multisalida*],             [0.3227],   [0.5087],
+    [*RF multi-output*],                  [0.3560],   [0.4353],
+    [*Multi-output XGBoost*],             [0.3227],   [0.5087],
     [*RegressorChain*],                  [*0.3750*], [0.4934],
-    [*MLP multisalida*],                 [-0.0194],  [0.1671],
+    [*MLP multi-output*],                 [-0.0194],  [0.1671],
     [*MLP _custom loss_*],               [0.0703],   [0.2336],
-    [*`Meta-modelo` (_Ridge_)*],           [0.2975],   [*0.5299*],
-    [*`Meta-modelo` (Lasso)*],           [0.3263],   [0.5175],
-    [*`Meta-modelo` (ElasticNet)*],      [0.3281],   [0.4762],
-    [*`Meta-modelo` (Linear)*],          [0.0092],   [0.5087],
-    [*`Meta-modelo` (_Random Forest_)*], [0.3411],   [0.1920],
+    [*`Meta-model` (_Ridge_)*],           [0.2975],   [*0.5299*],
+    [*`Meta-model` (Lasso)*],           [0.3263],   [0.5175],
+    [*`Meta-model` (ElasticNet)*],      [0.3281],   [0.4762],
+    [*`Meta-model` (Linear)*],          [0.0092],   [0.5087],
+    [*`Meta-model` (_Random Forest_)*], [0.3411],   [0.1920],
   ),
-  caption: [$R²$ de todos los candidatos (modelos base y `meta-modelos`) en los dos _targets_ prioritarios (_holdout_).],
+  caption: [$R²$ of all the candidates (base models and `meta-models`) on the two priority _targets_ (_holdout_).],
   kind: table
 )<tab-69>
 
-El _stacking_ aprendido bate claramente a las combinaciones no supervisadas (43% vs. 19% de _targets_ donde gana al mejor individual), lo cual tiene sentido: un `meta-modelo` puede aprender a ignorar a los modelos débiles en vez de darles peso fijo por su $R²$. 
+Learned _stacking_ clearly beats the unsupervised combinations (43% vs. 19% of _targets_ where it beats the best individual model), which makes sense: a `meta-model` can learn to ignore weak models instead of giving them a fixed weight based on their $R²$. 
 
-El caso más llamativo es `coll_species_richness_z`, donde ningún modelo individual tenía señal útil (mejor $R² = -0.069$) y el `meta-modelo` _Random Forest_ alcanza 0.526. Sin embargo, en los dos _targets_ prioritarios los resultados son mixtos: en Richness el `meta-modelo` _Ridge_ gana por un margen modesto (0.530 vs. 0.509), pero en Shannon ningún `meta-modelo` supera a RegressorChain (0.375), y la regresión lineal sin regularizar colapsa a $R² approx 0.01$, señal de sobreajuste al `meta-train` con solo 45 filas de entrenamiento.
-
-#colbreak()
-
-Como conclusión, ninguna de las dos familias de ensamblado justifica sustituir el _pipeline_ de 8 modelos independientes por un único combinador en producción: la ganancia es real pero concentrada en _targets_ que de partida no tenían señal predictiva, y en los _targets_ con señal fuerte, incluidos los dos prioritarios, el mejor modelo individual sigue siendo, en general, más fiable. 
-
-El _stacking_ con `meta-modelo` es la variante más prometedora si en el futuro se quisiera explorar esta vía más a fondo, pero con un `meta-train` de solo 45 filas el riesgo de sobreajuste recomienda tratarlo como línea de trabajo futura y no como alternativa lista para producción.
-
-=== Discusión general <discusion-general>
-
-Esta sección enlaza los hallazgos de las cuatro pruebas anteriores con la hipótesis de partida planteada en las principales aportaciones del TFG: que, con un _dataset_ reducido, los modelos basados en árboles igualan o superan al MLP.
-
-La hipótesis se confirma, aunque con matices sobre cuál es "el" modelo ganador. En las pruebas de este anexo, los modelos basados en árboles (_Random Forest_, XGBoost, RegressorChain, y sus variantes multisalida) ocupan de forma consistente las primeras posiciones, tanto en $R²$ agregado sobre los 21 _targets_ (#link(<prueba-1>)[*Prueba de eliminación de variables*], #link(<prueba-3>)[*Prueba de barrido de `random_state`*]) como en el _ranking_ por semilla (#link(<prueba-2>)[*Prueba de sensibilidad de `random_state`*], #link(<prueba-3>)[*Prueba de barrido de `random_state`*]). 
-
-Los dos MLP y _Ridge_ quedan sistemáticamente en las últimas posiciones. Sin embargo, "ganador" no es una etiqueta única: RF multisalida es el modelo con mejor $R²$ agregado sobre los 21 _targets_, confirmado en la #link(<prueba-1>)[*Prueba de eliminación de variables*] (0.096 _baseline_) y en la #link(<prueba-3>)[*Prueba de barrido de `random_state`*] (_rank_ medio 1.11--1.12 en 101 y 491 semillas), mientras que XGBoost multisalida es el modelo con mejor $R²$ sobre los dos _targets_ prioritarios de lombrices, también confirmado en ambas pruebas (#link(<prueba-1>)[*Prueba de eliminación de variables*]: 0.5375/0.5893; #link(<prueba-3>)[*Prueba de barrido de `random_state`*]: 0.5330,0.5343/0.5866,0.5867). 
-
-No es una contradicción entre pruebas, sino una diferencia real de comportamiento según qué métrica se priorice.
-
-El hallazgo más importante no es de modelo, sino de _target_: se trata de _negative transfer_. La #link(<prueba-1>)[*Prueba de eliminación de variables*] muestra que el $R²$ agregado sobre los 21 _targets_ es sustancialmente más bajo, en todos los modelos, que el $R²$ sobre los dos _targets_ prioritarios, no solo en los multisalida, sino también en los modelos _single-target_ evaluados sobre el mismo conjunto de 21 _targets_. 
-
-Esto confirma que el problema no es exclusivo de compartir representación entre salidas, sino que refleja la heterogeneidad real de los 21 _targets_ como problema de predicción. La variante multisalida añade además el riesgo teórico de _negative transfer_ (optimizar bien los _targets_ dominantes a costa del resto), pero el patrón de fondo es independiente de la arquitectura.
-
-Ni ensamblar variables ni ensamblar modelos cambia sustancialmente el panorama. La #link(<prueba-1>)[*Prueba de eliminación de variables*] confirma que ninguna variante de eliminación de variables mejora de forma clara y generalizada el conjunto de 8 modelos. La #link(<prueba-4>)[*prueba de ensamblado de predicciones*] confirma, de forma independiente, que combinar las predicciones de los 8 modelos, ya sea por `media`/`mediana`/`top-k`/`stacking convexo` o por un `meta-modelo` aprendido, solo supera al mejor modelo individual en _targets_ donde de partida no había señal predictiva real. 
-
-En los _targets_ con señal fuerte, incluidos los dos prioritarios, el mejor modelo individual sigue ganando en la gran mayoría de los casos. La combinación de ambos hallazgos sugiere que el techo de rendimiento actual (~0.50/0.59 en los _targets_ prioritarios, ~0.08/0.10 en el agregado) está limitado más por la relación real entre las 34 variables autorizadas y los 21 _targets_ que por la elección de modelo, arquitectura o combinador.
-
-La inestabilidad del MLP es el segundo hallazgo transversal más relevante. Las pruebas 2 y 3 muestran que los dos MLP tienen una desviación típica entre semillas varias veces superior a la de los modelos de árboles (hasta 0.052 en $R²$ global para MLP multisalida en el barrido de 491 semillas, frente a 0.003/0.005 en _Random Forest_/XGBoost multisalida). Esto refuerza la recomendación ya avanzada en la #link(<prueba-3>)[*Prueba de barrido de `random_state`*] de ampliar el ensamble de producción para los MLP más allá de las 5 redes actuales, o de reportar explícitamente un rango de rendimiento en vez de un valor puntual para estos dos modelos en las conclusiones finales.
+The most striking case is `coll_species_richness_z`, where no individual model had a useful signal (best $R² = -0.069$) and the _Random Forest_ `meta-model` reaches 0.526. However, on the two priority _targets_, results are mixed: on Richness the _Ridge_ `meta-model` wins by a modest margin (0.530 vs. 0.509), but on Shannon no `meta-model` beats RegressorChain (0.375), and the unregularized linear regression collapses to $R² approx 0.01$, a sign of overfitting to the `meta-train` with only 45 rows of training data.
 
 #colbreak()
 
-Por último, cabe destacar el determinismo de _Ridge_ frente a `random_state`, confirmado en las pruebas 2 y 3 y esperado por tratarse de una solución cerrada. XGBoost (variante _single-target_) mostró este mismo comportamiento en una primera ejecución de la #link(<prueba-3>)[*Prueba de barrido de random_state*], un hallazgo inesperado dado que su configuración de hiperparámetros sí incluye `subsample` y `colsample_bytree` por debajo de 1. Al repetir el experimento, la desviación típica de XGBoost _single-target_ resultó ser de 0.0043-0.0044, coherente con el resto de modelos basados en árboles, por lo que el ensamble de 5 semillas en producción sí aporta la diversidad esperada, no obstante, no se ha podido determinar con certeza la causa del determinismo observado en la primera ejecución, por lo que se documenta como una incidencia resuelta pero no explicada. 
+As a conclusion, neither of the two ensembling families justifies replacing the pipeline of 8 independent models with a single combiner in production: the gain is real but concentrated in _targets_ that initially had no predictive signal, and on the _targets_ with a strong signal, including the two priority ones, the best individual model remains, in general, more reliable. 
 
-En síntesis, los resultados respaldan la hipótesis de partida, los modelos basados en árboles igualan o superan al MLP en este _dataset_ reducido, pero matizan qué significa "el mejor modelo": depende de si se prioriza el rendimiento agregado sobre los 21 _targets_ (RF multisalida) o el rendimiento sobre los dos _targets_ prioritarios de lombrices (XGBoost multisalida). El factor que más limita el rendimiento global no es la elección de modelo, variables o método de combinación, sino la heterogeneidad intrínseca de los 21 _targets_.
+`Meta-model` _stacking_ is the most promising variant if this avenue were to be explored further in the future, but with a `meta-train` of only 45 rows the risk of overfitting recommends treating it as future work rather than a production-ready alternative.
+
+=== General discussion <discusion-general>
+
+This section links the findings of the four previous tests to the thesis's original hypothesis stated in the main contributions: that, with a small dataset, tree-based models match or outperform the MLP.
+
+The hypothesis is confirmed, although with nuances about which is "the" winning model. In the tests in this appendix, the tree-based models (_Random Forest_, XGBoost, RegressorChain, and their multi-output variants) consistently occupy the top positions, both in aggregated $R²$ over the 21 _targets_ (#link(<prueba-1>)[*Variable elimination test*], #link(<prueba-3>)[*random_state sweep test*]) and in the per-seed ranking (#link(<prueba-2>)[*random_state sensitivity test*], #link(<prueba-3>)[*random_state sweep test*]). 
+
+The two MLPs and _Ridge_ systematically remain in the last positions. However, "winner" is not a single label: RF multi-output is the model with the best aggregated $R^2$ over the 21 _targets_, confirmed in the #link(<prueba-1>)[*Variable elimination test*] (0.096 _baseline_) and in the #link(<prueba-3>)[*random_state sweep test*] (mean _rank_ 1.11--1.12 over 101 and 491 seeds), while multi-output XGBoost is the model with the best $R^2$ on the two priority earthworm _targets_, also confirmed in both tests (#link(<prueba-1>)[*Variable elimination test*]: 0.5375/0.5893; #link(<prueba-3>)[*random_state sweep test*]: 0.5330,0.5343/0.5866,0.5867). 
+
+It is not a contradiction between tests, but a real difference in behavior depending on which metric is prioritized.
+
+The most important finding is not about the model, but about the _target_: it is about _negative transfer_. The #link(<prueba-1>)[*Variable elimination test*] shows that the aggregated $R^2$ over the 21 _targets_ is substantially lower, across all models, than the $R^2$ on the two priority _targets_, not only in the multi-output ones, but also in the single-target models evaluated on the same set of 21 _targets_. 
+
+This confirms that the problem is not exclusive to sharing a representation between outputs, but rather reflects the real heterogeneity of the 21 _targets_ as a prediction problem. The multi-output variant additionally adds the theoretical risk of _negative transfer_ (optimizing the dominant _targets_ well at the cost of the rest), but the underlying pattern is independent of the architecture.
+
+Neither ensembling variables nor ensembling models substantially changes the picture. The #link(<prueba-1>)[*Variable elimination test*] confirms that no variable-elimination variant clearly and generally improves the set of 8 models. The #link(<prueba-4>)[*prediction ensembling test*] independently confirms that combining the predictions of the 8 models, whether by `average`/`median`/`top-k`/`convex stacking` or by a learned `meta-model`, only beats the best individual model on _targets_ that initially had no real predictive signal. 
+
+On the _targets_ with a strong signal, including the two priority ones, the best individual model still wins in the vast majority of cases. Combining both findings suggests that the current performance ceiling (~0.50/0.59 on the priority _targets_, ~0.08/0.10 on the aggregate) is limited more by the actual relationship between the 34 authorized variables and the 21 _targets_ than by the choice of model, architecture, or combiner.
+
+MLP instability is the second most relevant cross-cutting finding. Tests 2 and 3 show that the two MLPs have a standard deviation between seeds several times greater than that of the tree-based models (up to 0.052 in global $R^2$ for multi-output MLP in the 491-seed sweep, versus 0.003/0.005 in _Random Forest_/multi-output XGBoost). This reinforces the recommendation already put forward in the #link(<prueba-3>)[*random_state sweep test*] to expand the production ensemble for the MLPs beyond the current 5 networks, or to explicitly report a performance range instead of a single point value for these two models in the final conclusions.
+
+#colbreak()
+
+Finally, it is worth highlighting Ridge's determinism with respect to `random_state`, confirmed in tests 2 and 3 and expected since it is a closed-form solution. XGBoost (single-target variant) showed this same behavior in a first run of the #link(<prueba-3>)[*random_state sweep test*], an unexpected finding given that its hyperparameter configuration does include `subsample` and `colsample_bytree` below 1. Upon repeating the experiment, the standard deviation of single-target XGBoost turned out to be 0.0043-0.0044, consistent with the rest of the tree-based models, so the 5-seed ensemble in production does provide the expected diversity; however, it was not possible to determine with certainty the cause of the determinism observed in the first run, so it is documented as a resolved but unexplained incident. 
+
+In summary, the results support the original hypothesis: tree-based models match or outperform the MLP on this small dataset, but they qualify what "the best model" means: it depends on whether the aggregated performance over the 21 _targets_ is prioritized (RF multi-output) or the performance on the two priority earthworm _targets_ (multi-output XGBoost). The factor that most limits overall performance is not the choice of model, variables, or combination method, but the intrinsic heterogeneity of the 21 _targets_.

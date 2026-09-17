@@ -1,69 +1,69 @@
-= Resumen de la solución propuesta <resumen-de-la-solucion-propuesta>
+= Summary of the proposed solution <resumen-de-la-solucion-propuesta>
 
-La solución propuesta se basa en un enfoque integral de ciencia de datos, diseñado para abarcar desde la recopilación de múltiples fuentes de información hasta la evaluación de modelos predictivos.
+The proposed solution is based on a comprehensive data science approach, designed to cover everything from the collection of multiple sources of information to the evaluation of predictive models.
 
-Para estructurar este proceso, se ha adoptado la metodología de desarrollo CRISP-ML(Q) #sub([@crispML-Q]), que permitirá definir y realizar el trabajo de manera estructurada. Además de la metodología CRISP-ML(Q), a lo largo del desarrollo de este trabajo se aplicará en conjunto una metodología de desarrollo iterativa incremental #sub([@desarrolloIterativoIncremental]).
+To structure this process, the CRISP-ML(Q) development methodology #sub([@crispML-Q]) has been adopted, which will make it possible to define and carry out the work in a structured manner. In addition to the CRISP-ML(Q) methodology, an incremental iterative development methodology #sub([@desarrolloIterativoIncremental]) will be applied jointly throughout the development of this thesis.
 
-CRISP-ML(Q) (_Cross-Industry Standard Process of Machine Learning with Quality Assurance_) es el estándar de facto para la gestión del ciclo de vida en proyectos de aprendizaje automático. A diferencia de la ingeniería de software tradicional o la minería de datos clásica (CRISP-DM #sub([@crispDM])), el desarrollo de modelos predictivos exige una aproximación principalmente experimental, no lineal e iterativa, además de ser un proyecto en el cual el rendimiento de los modelos puede verse degradado con el tiempo.
+CRISP-ML(Q) (_Cross-Industry Standard Process of Machine Learning with Quality Assurance_) is the de facto standard for lifecycle management in machine learning projects. Unlike traditional software engineering or classic data mining (CRISP-DM #sub([@crispDM])), the development of predictive models requires a mainly experimental, non-linear, and iterative approach, in addition to being a project in which model performance can degrade over time.
 
-Para dotar a este proceso de un marco de ingeniería robusto y estricto, CRISP-ML(Q) organiza el flujo de trabajo en seis fases cíclicas interconectadas entre sí, integrando así, de forma transversal, los diversos controles de QA (_Quality Assurance_) en cada una de las transiciones. 
+To provide this process with a robust and strict engineering framework, CRISP-ML(Q) organizes the workflow into six interconnected cyclical phases, thereby integrating, in a cross-cutting manner, the various QA (_Quality Assurance_) controls at each transition.
 
 #figure(
   image("../media/crisp-ml-process.jpg", height: 17%),
-  caption: [Diagrama con las diferentes fases de CRISP-ML(Q)],
+  caption: [Diagram of the different phases of CRISP-ML(Q)],
 ) <fig-1>
 
-En el diagrama que se muestra en la #ref(<fig-1>), podemos distinguir las siguientes fases:
+In the diagram shown in #ref(<fig-1>), we can distinguish the following phases:
 
-+ *Comprensión del negocio y de los datos:* Definición del problema predictivo y auditoría inicial de la viabilidad de las fuentes proporcionadas.
++ *Business and data understanding:* Definition of the predictive problem and initial feasibility audit of the provided sources.
 
-+ *Preparación de los datos:* Fase de ingeniería de características y de datos, limpieza, unificación y estandarización de los datos de las fuentes base. Junto también con la obtención de datos externos.
++ *Data preparation:* Feature and data engineering phase, cleaning, unification, and standardization of the data from the base sources. Along with obtaining external data as well.
 
-+ *Ingeniería del modelo:* Selección de algoritmos/tipos de modelo, entrenamiento formal, ajuste de hiperparámetros y su consecuente desarrollo de los modelos necesarios.
++ *Model engineering:* Selection of algorithms/model types, formal training, hyperparameter tuning, and the corresponding development of the necessary models.
 
-+ *Evaluación del modelo:* Validación con los correspondientes parámetros de evaluación del rendimiento estadístico frente a datos de control ciegos (nunca empleados en entrenamiento ni en otras pruebas anteriores a la evaluación). 
++ *Model evaluation:* Validation with the corresponding statistical performance evaluation parameters against blind control data (never used in training nor in any other tests prior to evaluation).
 
-+ *Despliegue:* Entrega o integración del modelo o _pipeline_ reproducible en el entorno operativo.
++ *Deployment:* Delivery or integration of the model or reproducible _pipeline_ into the operational environment.
 
-+ *Monitoreo y mantenimiento:* Control continuo para mitigar la degradación de las predicciones en el tiempo y aplicar las correspondientes medidas de mantenimiento.
++ *Monitoring and maintenance:* Continuous monitoring to mitigate prediction degradation over time and to apply the corresponding maintenance measures.
 
-Además, el proyecto también cuenta con un componente metodológico iterativo incremental, descrito a continuación.
+In addition, the project also has an iterative incremental methodological component, described below.
 
-El *desarrollo iterativo incremental* se basa en la capacidad de poder dividir un proyecto en diversos bloques reducidos y asignarlos a franjas temporales generalmente fijas, las cuales pueden ser adaptadas a futuro. Estos bloques reducidos se denominan *iteraciones*.
+*Incremental iterative development* is based on the ability to divide a project into several small blocks and assign them to generally fixed time frames, which can be adapted in the future. These small blocks are called *iterations*.
 
-De forma más específica, las iteraciones se pueden definir como miniproyectos o como un set de tareas en las cuales "_se repite un proceso de trabajo similar para proporcionar un resultado completo sobre el producto final_" #sub([@desarrolloIterativoIncremental]). Cada iteración tiene como resultado una parte del producto final funcional, el cual se va integrando a lo largo de las iteraciones hasta crear el producto final.
+More specifically, iterations can be defined as mini-projects or as a set of tasks in which "_a similar work process is repeated to provide a complete result regarding the final product_" #sub([@desarrolloIterativoIncremental]). Each iteration results in a functional part of the final product, which is progressively integrated throughout the iterations until the final product is created.
 
-Todos los detalles relacionados con las fases, hitos y los tiempos de realización de todo el proyecto se pueden encontrar en #link(<planificacion-y-seguimiento>)[*Planificación y seguimiento*].
+All details related to the phases, milestones, and completion times of the entire project can be found in #link(<planificacion-y-seguimiento>)[*Planning and monitoring*].
 
-La aplicación conjunta de ambas metodologías (CRISP-ML(Q), junto con desarrollo iterativo incremental) se justifica por los siguientes motivos:
+The joint application of both methodologies (CRISP-ML(Q), together with incremental iterative development) is justified for the following reasons:
 
-+ *Permite acortar en el tiempo las fases de mayor incertidumbre de CRISP-ML(Q).*
-  - Las fases de Ingeniería del modelo y Evaluación del modelo son, por su propia naturaleza, las que más ciclos de prueba-error requieren en un proyecto de aprendizaje automático. Tratarlas como un bloque monolítico dificultaría la estimación de tiempos y la detección de desviaciones en el tiempo, al dividirlas en iteraciones concretas, cada una entrega un resultado evaluable en el plazo acotado.
++ *It allows shortening the time of the highest-uncertainty phases of CRISP-ML(Q).*
+  - The Model Engineering and Model Evaluation phases are, by their very nature, the ones that require the most trial-and-error cycles in a machine learning project. Treating them as a monolithic block would make it harder to estimate timelines and detect deviations over time; by dividing them into concrete iterations, each one delivers an evaluable result within the bounded time frame.
 
-+ *Cada iteración produce un incremento funcional y evaluable.*
-  - En este caso, un modelo entrenado junto con sus métricas de rendimiento, en lugar de posponer cualquier resultado tangible hasta el final del proyecto. Esto permite detectar pronto problemas transversales, como el rendimiento inesperado de un modelo o la necesidad de revisar alguna variable predictora, sin tener que esperar a que todo el _pipeline_ esté terminado.
++ *Each iteration produces a functional and evaluable increment.*
+  - In this case, a trained model along with its performance metrics, instead of postponing any tangible result until the end of the project. This allows early detection of cross-cutting problems, such as unexpected model performance or the need to review some predictor variable, without having to wait until the entire _pipeline_ is finished.
 
-+ *Facilita adaptar el alcance y las decisiones de modelado a medida que se dispone de más información.*
-  - En lugar de fijar de antemano qué algoritmos, variables o hiperparámetros se van a emplear. Esto es especialmente relevante en un trabajo que parte de datos ambientales heterogéneos y en evolución dentro de un proyecto europeo en curso (SOB4ES), donde el conocimiento sobre qué variables resultan realmente predictivas se afina en cada iteración.
++ *It facilitates adapting the scope and modeling decisions as more information becomes available.*
+  - Instead of fixing in advance which algorithms, variables, or hyperparameters will be used. This is especially relevant in a thesis that starts from heterogeneous and evolving environmental data within an ongoing European project (SOB4ES), where the knowledge of which variables are actually predictive is refined at each iteration.
 
-+ *Mantiene el control de calidad transversal propio de CRISP-ML(Q).*
-  - Mantener dicho control en cada iteración nos permite evitar que la naturaleza iterativa del desarrollo derive en una pérdida de rigor a nivel metodológico: cada incremento pasa por las mismas comprobaciones de validación y evaluación antes de darse por válido, en lugar de acumular deuda técnica o metodológica de una iteración a la siguiente.
++ *It maintains the cross-cutting quality control inherent to CRISP-ML(Q).*
+  - Maintaining this control at each iteration allows us to prevent the iterative nature of the development from leading to a loss of methodological rigor: each increment goes through the same validation and evaluation checks before being considered valid, instead of accumulating technical or methodological debt from one iteration to the next.
 
-A continuación se da un pequeño desglose de las partes en las que se divide esta solución que se propone. La división detallada, como también los elementos que se van a emplear, se encuentran en la siguiente sección (véase #link(<marco-teorico-o-practico>)[*Marco teórico y práctico*]).
+Below is a brief breakdown of the parts into which this proposed solution is divided. The detailed breakdown, as well as the elements to be used, can be found in the following section (see #link(<marco-teorico-o-practico>)[*Theoretical and practical framework*]).
 
-+ *Adquisición e Integración de Datos:* 
-  Para alimentar los modelos, no solo se utilizarán los datos propios del proyecto SOB4ES (disponibles en archivos y carpetas como `EARTHWORMS_RAW/`), sino que se complementarán y completarán con bases de datos y mapas europeos de resolución variable. Las fuentes externas empleadas son las siguientes:
-  
-  - Bases de datos geoespaciales como la *_European Soil Database_* (ESDAC) y *_CORINE Land Cover_* para clasificar el tipo de suelo, uso de la tierra, propiedades físicas (arena, arcilla, densidad) y propiedades químicas (pH, metales pesados, carbono orgánico) de las parcelas.
-  
-  - Uso de APIs como *_Google Earth Engine_* (`earthengine-api`) para extraer medias de temperatura diaria, humedad relativa e índices de vegetación (NDVI).
-  
-  - Uso de *_Copernicus Climate Data Store_* (`cdsapi`) para registrar precipitaciones mensuales acumuladas y modelos de elevación digital (DEM).
++ *Data Acquisition and Integration:*
+  To feed the models, not only will the SOB4ES project's own data be used (available in files and folders such as `EARTHWORMS_RAW/`), but they will also be complemented and completed with European databases and maps of varying resolution. The external sources used are the following:
 
-+ *Procesamiento de la Información:* 
-  El tratamiento masivo de estos datos ambientales se realizará utilizando diversas bibliotecas de Python. Se utilizarán `pandas`, `numpy` y otras librerías para la limpieza, manipulación eficiente de variables tabulares y escritura de archivos CSV/XLSX. Para el manejo de datos geoespaciales y archivos multidimensionales provistos por Copernicus y bases europeas, se hará uso herramientas específicas como `rasterio`, `xarray` y `dbfread`. Dichas librerías se mencionan con más detalle en #link(<arquitectura>)[*Arquitectura empleada*].
+  - Geospatial databases such as the *_European Soil Database_* (ESDAC) and *_CORINE Land Cover_* to classify the soil type, land use, physical properties (sand, clay, density), and chemical properties (pH, heavy metals, organic carbon) of the plots.
 
-+ *Modelado y Evaluación:* 
-  Una vez consolidado el conjunto de datos definitivo, la solución final consistirá en el diseño, entrenamiento e implementación de diferentes modelos de aprendizaje automático, aplicando en cada uno de los diferentes modelos la metodología explicada previamente y cuyas fases/etapas se encuentran en las secciones de Planificación y seguimiento y Arquitectura. Estos modelos mapearán las complejas relaciones entre las variables ambientales y la biodiversidad del suelo. 
+  - Use of APIs such as *_Google Earth Engine_* (`earthengine-api`) to extract daily temperature and relative humidity averages and vegetation indices (NDVI).
 
-Finalmente, los modelos serán evaluados y comparados métricamente para aislar la solución algorítmica más robusta y generalizable para futuras predicciones geográficas, siguiendo el ciclo de evaluación-mejora descrito en las fases de *Ingeniería del modelo* y *Evaluación del modelo* de CRISP-ML(Q).
+  - Use of the *_Copernicus Climate Data Store_* (`cdsapi`) to record accumulated monthly precipitation and digital elevation models (DEM).
+
++ *Information Processing:*
+  The massive processing of this environmental data will be carried out using various Python libraries. `pandas`, `numpy`, and other libraries will be used for cleaning, efficient manipulation of tabular variables, and writing of CSV/XLSX files. For handling geospatial data and multidimensional files provided by Copernicus and European databases, specific tools such as `rasterio`, `xarray`, and `dbfread` will be used. These libraries are mentioned in more detail in #link(<arquitectura>)[*Architecture used*].
+
++ *Modeling and Evaluation:*
+  Once the final dataset has been consolidated, the final solution will consist of the design, training, and implementation of different machine learning models, applying the previously explained methodology to each of the different models, whose phases/stages are found in the Planning and monitoring and Architecture sections. These models will map the complex relationships between environmental variables and soil biodiversity.
+
+Finally, the models will be evaluated and compared metrically in order to isolate the most robust and generalizable algorithmic solution for future geographic predictions, following the evaluation-improvement cycle described in the *Model engineering* and *Model evaluation* phases of CRISP-ML(Q).

@@ -85,9 +85,9 @@
 #set align(top+left)
 // Fin ajustes
 
-#pagebreak()
+//#pagebreak()
 
-#include "chapters/dedicatoria.typ"  
+//#include "chapters/dedicatoria.typ"  
 
 
 // Índice general #############################################################
@@ -113,11 +113,11 @@
   } else { it }
 }
 
-#outline(title: [Índice])
+#outline(title: [Index])
 #show heading.where(level: 1): set text(
   size: 0pt
 )
-#heading(outlined: false, bookmarked: true)[Índice]
+#heading(outlined: false, bookmarked: true)[Index]
 #show heading.where(level: 1): set text(
   size: 20pt
 )
@@ -125,13 +125,13 @@
 
 //Índice de imagenes ##########################################################
 
-#outline(title: [Índice de figuras],
+#outline(title: [Figure Index],
         target: figure.where(kind: image))
 #show heading.where(level: 1): set text(
   size: 0pt
 ) 
 
-#heading(outlined: false, bookmarked: true)[Índice de figuras]
+#heading(outlined: false, bookmarked: true)[Figure Index]
 #show heading.where(level: 1): set text(
   size: 20pt
 )
@@ -139,12 +139,12 @@
 
 // Índice de tablas ###########################################################
 
-#outline(title: [Índice de tablas],
+#outline(title: [Table Index],
 target: figure.where(kind: table))
 #show heading.where(level: 1): set text(
   size: 0pt
 )
-#heading(outlined: false, bookmarked: true)[Índice de tablas]
+#heading(outlined: false, bookmarked: true)[Table Index]
 #show heading.where(level: 1): set text(
   size: 20pt
 )
@@ -165,8 +165,7 @@ target: figure.where(kind: table))
         header: [  // Cabezado de página 
                 #set text(10pt)
                 #set align(center)
-                #h(1fr) _Desarrollo y evaluación de modelos de aprendizaje automático para la predicción de
-la biodiversidad del suelo_
+                #h(1fr) _Development and evaluation of machine learning models for soil biodiversity prediction_
                 ],
         paper: "a4",
         margin: (x: 2.5cm, y: 3cm),
@@ -219,7 +218,7 @@ la biodiversidad del suelo_
 
 #pagebreak()
 
-= Referencias <referencias> 
+= References <referencias> 
 #bibliography("bibliografía.yml", 
               full: true, 
               style: "institute-of-electrical-and-electronics-engineers", 
@@ -227,9 +226,9 @@ la biodiversidad del suelo_
 
 #pagebreak()
 
-= Anexos <anexos>
+= Appendices <anexos>
 
-En los siguientes apartados se introducirán elementos que serán de utilidad para tener un mayor entendimiento sobre las diferentes partes de este TFG.
+In the following sections several elements will be introduced that will be useful to have a better understanding of the different parts of this dissertation.
 
 
 #include "appendices/append1.typ"

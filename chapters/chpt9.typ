@@ -1,17 +1,17 @@
-= Vías de trabajo futuro <vias-de-trabajo-futuro>
+= Future work <vias-de-trabajo-futuro>
 
-A partir del trabajo realizado, se han identificado las siguientes líneas de continuación:
+Based on the work carried out, the following lines of continuation have been identified:
 
-+ *Ampliar la cobertura geográfica y temporal del conjunto de datos* mediante la incorporación de nuevas campañas de muestreo dentro del proyecto SOB4ES a medida que estén disponibles, para reducir la dependencia del modelo de un conjunto de datos reducido.
++ *Expand the geographic and temporal coverage of the dataset* by incorporating new sampling campaigns within the SOB4ES project as they become available, in order to reduce the model's dependence on a small dataset.
 
-+ *Extender la comparación a otros grupos de biodiversidad del suelo* más allá de los ya integrados en los diferentes modelos creados para este trabajo, replicando el mismo _pipeline_ y metodología.
++ *Extend the comparison to other soil biodiversity groups* beyond those already integrated into the different models created for this thesis, replicating the same _pipeline_ and methodology.
 
-+ *Explorar posibles arquitecturas de aprendizaje profundo adicionales* como, por ejemplo, los modelos basados en _embeddings_ de imágenes satelitales descritos previamente en Antecedentes y contexto, una vez que se disponga de un mayor volumen de datos que permita mitigar de forma más eficiente el riesgo de sobreajuste ya existente a causa de la falta de datos.
++ *Explore additional possible deep learning architectures*, such as, for example, the models based on satellite image _embeddings_ previously described in Background and context, once a larger volume of data is available that allows for more effectively mitigating the overfitting risk already present due to the lack of data.
 
-+ *Automatizar el reentrenamiento periódico de los modelos*, cerrando de esta forma la fase de “Monitoreo y mantenimiento” de CRISP-ML(Q), la cual se encuentra descrita en @resumen-de-la-solucion-propuesta, de forma que el sistema pueda incorporar nuevas mediciones sin tener que repetir todo el proceso de forma manual.
++ *Automate the periodic retraining of the models*, thereby closing the "Monitoring and maintenance" phase of CRISP-ML(Q), which is described in @resumen-de-la-solucion-propuesta, so that the system can incorporate new measurements without having to repeat the entire process manually.
 
-+ *Exponer los modelos finales a través de un servicio API* que permita obtener una predicción de biodiversidad para un nuevo punto geográfico a partir de sus variables ambientales, facilitando así el uso por parte de terceros ajenos al desarrollo de este TFG.
++ *Expose the final models through an API service* that allows a biodiversity prediction to be obtained for a new geographic point based on its environmental variables, thereby facilitating use by third parties outside the development of this thesis.
 
-+ *Crear un sistema multi-modelo* que permita realizar las predicciones de todos los _targets_ teniendo en cuenta qué modelos funcionan mejor para cada _target_. Esto permite que todos los _targets_ que se empleen en un futuro puedan ser empleados sin que un modelo en específico los haga inutilizables como _target_.
++ *Create a multi-model system* that allows predictions to be made for all _targets_ while taking into account which models work best for each _target_. This allows all the _targets_ used in the future to be usable, without any specific model rendering them unusable as a _target_.
 
-+ *Desarrollar un índice* que facilite el entrenamiento de los modelos que tengan en cuenta el coste de obtención/procesamiento del dato. Esto permitiría una mayor facilidad a la hora de entrenar modelos similares y tener como resultado mejores predicciones.
++ *Develop an index* that facilitates the training of models taking into account the cost of obtaining/processing the data. This would allow for greater ease when training similar models and would result in better predictions.

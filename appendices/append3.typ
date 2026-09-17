@@ -1,35 +1,35 @@
-== _Notebooks_ de preparación de datos (Anexo III) <preparacion-de-datos>
+== Data preparation _notebooks_ (Appendix III) <preparacion-de-datos>
 
-=== _Notebook_ de ingesta de datos en ficheros <ficheros-locales>
+=== File data ingestion _notebook_ <ficheros-locales>
 
-==== Fundamentos y configuración
+==== Fundamentals and configuration
  
-Es el primer _notebook_ de la #link(<capa-procesamiento>)[*Capa de procesamiento de datos*]: integra las 428 muestras del proyecto SOB4ES (12 países europeos) a partir de más de una decena de ficheros Excel independientes los cuales contienen, entre otros, metadatos de sitio, propiedades físicas y químicas del suelo, comunidades biológicas de 10 grupos taxonómicos distintos (nematodos, macrofauna, lombrices, oribátidos, mesostigmátidos, colémbolos, bacterias, hongos, eucariotas, oomicetos y cercozoos) y una capa de variables _raster_ europeas (`eu_*`) ya extraídas.
+This is the first _notebook_ of the #link(<capa-procesamiento>)[*Data processing layer*]: it integrates the 428 samples of the SOB4ES project (12 European countries) from more than a dozen independent Excel files which contain, among other things, site metadata, physical and chemical soil properties, biological communities from 10 different taxonomic groups (nematodes, macrofauna, earthworms, oribatid mites, mesostigmatids, springtails, bacteria, fungi, eukaryotes, oomycetes, and cercozoans), and an already-extracted layer of European _raster_ variables (`eu_*`).
  
-==== Metodología
+==== Methodology
  
-El proceso sigue cuatro fases: 
+The process follows four phases: 
 
-+ *Normalización de nombres:* Una función `_to_snake()` convierte todos los nombres de columna (incluyendo casos con acrónimos como `pH` o `CN`) a `snake_case` de forma consistente entre las 15 fuentes. 
-+ *Cálculo de índices de diversidad alfa:* se calculan la abundancia total, la riqueza de especies y el índice de diversidad de Shannon $H' = -sum_i p_i ln(p_i)$, de forma independiente para cada grupo taxonómico a partir de su matriz de abundancias por especie. 
-+ *Fusión de fuentes:* se combinan las 15 fuentes sobre la tabla de metadatos de sitio mediante un `left join` por `site_id`, verificando en todo momento que no se pierden ni duplican filas.
-+ *Limpieza de los datos:* cubre valores perdidos, valores fuera de rango físico y duplicados.
++ *Name normalization:* A `_to_snake()` function converts all column names (including cases with acronyms such as `pH` or `CN`) to `snake_case` consistently across the 15 sources. 
++ *Calculation of alpha diversity indices:* total abundance, species richness, and the Shannon diversity index $H' = -sum_i p_i ln(p_i)$ are calculated independently for each taxonomic group from its species abundance matrix. 
++ *Source merging:* the 15 sources are combined onto the site metadata table via a `left join` on `site_id`, verifying at all times that no rows are lost or duplicated.
++ *Data cleaning:* covers missing values, values outside the physical range, and duplicates.
  
-Para uno de los _targets_ prioritarios, `earthworm_shannon_z`, el _notebook_ realiza un tratamiento especialmente cuidadoso: los datos de abundancia de lombrices provienen de *dos institutos distintos* (`NUID/UCD` y UVIGO, cada uno responsable de un subconjunto de países), que se procesan por separado y se combinan al final. Antes de aceptar el resultado, se ejecuta además una *verificación cruzada* frente al archivo oficial combinado (`DD2.2.7_EARTHWORMS_COM.xlsx`) que el propio proyecto SOB4ES distribuye.
+For one of the priority _targets_, `earthworm_shannon_z`, the _notebook_ performs an especially careful treatment: earthworm abundance data come from *two different institutes* (`NUID/UCD` and UVIGO, each responsible for a subset of countries), which are processed separately and combined at the end. Before accepting the result, a *cross-check* is also run against the official combined file (`DD2.2.7_EARTHWORMS_COM.xlsx`) distributed by the SOB4ES project itself.
  
-Para los valores perdidos se sigue una estrategia diferenciada: los conteos ecológicos (prefijos `ew_`, `macro_`, `orib_`, `meso_`, `coll_`) se rellenan con 0, las variables continuas con menos de un 5% de `NaN` se imputan con la mediana sin más y las que tienen entre un 5% y un 50% de `NaN` se imputan con la mediana pero además generan una columna indicadora `_was_missing` (0/1), de forma que el modelo pueda aprender que la propia ausencia del dato ya es informativa. 
+For missing values, a differentiated strategy is followed: ecological counts (prefixes `ew_`, `macro_`, `orib_`, `meso_`, `coll_`) are filled with 0, continuous variables with less than 5% `NaN` are imputed with the median with no further action, and those with between 5% and 50% `NaN` are imputed with the median but also generate a `_was_missing` indicator column (0/1), so the model can learn that the absence of the data itself is informative. 
 
-Los valores fuera de los límites físicos plausibles (por ejemplo, un pH fuera de \[0, 14\] o un porcentaje de textura fuera de \[0, 100\]) se recortan (`clip`) a su límite válido más cercano.
+Values outside plausible physical limits (for example, a pH outside \[0, 14\] or a texture percentage outside \[0, 100\]) are clipped (`clip`) to their nearest valid limit.
 
 #colbreak()
 
-==== Resultados
+==== Results
  
-*Hallazgo de calidad de datos:* la verificación cruzada de lombrices detectó que el archivo oficial combinado (`DD2.2.7`) estaba *inflado o mal calculado en 268 de los 298 sitios comparables (90%)*, con desfases de hasta +3.227 individuos en un mismo sitio (`ES_013`). 
+*Data quality finding:* the earthworm cross-check detected that the official combined file (`DD2.2.7`) was *inflated or miscalculated in 268 of the 298 comparable sites (90%)*, with discrepancies of up to +3,227 individuals at a single site (`ES_013`). 
 
-Ante esta discrepancia, se optó por *descartar el archivo oficial combinado* y quedarse con la matriz de abundancias reconstruida directamente desde los ficheros crudos de `NUID` (218 sitios) y `UVIGO` (162 sitios), consolidados en 380 sitios únicos tras eliminar duplicados. 
+Given this discrepancy, it was decided to *discard the official combined file* and keep the abundance matrix reconstructed directly from the raw files of `NUID` (218 sites) and `UVIGO` (162 sites), consolidated into 380 unique sites after removing duplicates. 
 
-En la #ref(<tab-32>) se pueden ver de forma resumida los resultados obtenidos tras la ejecución de este _notebook_ de preparación de datos.
+#ref(<tab-32>) shows a summary of the results obtained after running this data preparation _notebook_.
 
 #figure(
   align(center)[
@@ -38,33 +38,33 @@ En la #ref(<tab-32>) se pueden ver de forma resumida los resultados obtenidos tr
       align: (left, center),
       fill: (col, row) => if row == 0 or col == 0 { rgb("d6e3da") },
       table.header(
-        table.cell(align: center)[*Etapa*], 
-        [*Resultado*]),
-        [*Fuentes integradas*],                                                                          [15 (13 locales + 2 combinaciones agregadas)],
-        [*Forma tras la fusión*],                                                                        [428 filas × 103 columnas],
-        [*Columnas eliminadas (redundantes / artefactos / EU con \<80% cobertura / taxa individuales)*], [29],
-        [*Forma tras limpieza de columnas*],                                                             [428 filas × 74 columnas],
-        [*Filas eliminadas por falta de coordenadas*],                                                   [0],
-        [*Indicadores `_was_missing` añadidos*],                                                         [32],
-        [*NaN restantes tras imputación*],                                                               [0],
-        [*Valores fuera de rango truncados*],                                                            [`aggregate_stability`: 36 valores],
-        [*Filas con suma de texturas fuera de \[95, 105\]%*],                                            [40 (renormalizadas al 100%)],
-        [*Filas marcadas como _outlier_ (IQR, factor 3)*],                                               [341 (79.7%)],
-        [*Variables escaladas (`_z`)*],                                                                  [61],
+        table.cell(align: center)[*Stage*], 
+        [*Result*]),
+        [*Integrated sources*],                                                                          [15 (13 local + 2 aggregated combinations)],
+        [*Shape after merging*],                                                                        [428 rows × 103 columns],
+        [*Removed columns (redundant / artifacts / EU with \<80% coverage / individual taxa)*], [29],
+        [*Shape after column cleanup*],                                             [428 rows × 74 columns],
+        [*Rows removed for lacking coordinates*],                                                   [0],
+        [*`_was_missing` indicators added*],                                                               [32],
+        [*Remaining NaN after imputation*],                                                               [0],
+        [*Out-of-range values truncated*],                                            [`aggregate_stability`: 36 values],
+        [*Rows with texture sum outside \[95, 105\]%*],                                            [40 (renormalized to 100%)],
+        [*Rows flagged as _outlier_ (IQR, factor 3)*],                                                [341 (79.7%)],
+        [*Scaled variables (`_z`)*],                                                                  [61],
     )
   ],
-  caption: [Resultados de la preparación de datos en ficheros.],
+  caption: [Results of the file-based data preparation.],
   kind: table
 )<tab-32>
  
-La exportación final produce tres ficheros: 
-+ `sob4es_clean_vx.csv` ($428 times 75$, escala original, para inspección), 
-+ `sob4es_model_ready_vx.csv` ($428 times 65$, solo variables `_z` + `outlier_flag`, para el modelado) y 
-+ `sob4es_imputation_flags_vx.csv` ($428 times 33$, los indicadores `_was_missing` por separado). 
+The final export produces three files: 
++ `sob4es_clean_vx.csv` ($428 times 75$, original scale, for inspection), 
++ `sob4es_model_ready_vx.csv` ($428 times 65$, `_z` variables only + `outlier_flag`, for modeling), and 
++ `sob4es_imputation_flags_vx.csv` ($428 times 33$, the `_was_missing` indicators separately). 
 
-#rect[*Nota:*\ La *x* en `nombre_archivo_vx` hace referencia al *número de versión del archivo*, al haber probado con varias iteraciones del procesamiento antes de proceder a la siguiente fase de la preparación de datos.]
+#rect[*Note:*\ The *x* in `filename_vx` refers to the *file version number*, since several iterations of the processing were tested before proceeding to the next data preparation phase.]
 
-El elevado porcentaje de filas marcadas como _outlier_ (79.7%) no implica que se descarten. Se conserva como una columna informativa (`outlier_flag`) para que los propios modelos, o un análisis posterior, puedan tenerlo en cuenta, en vez de eliminar automáticamente cuatro de cada cinco muestras de un _dataset_ ya de por sí reducido.
+The high percentage of rows flagged as _outlier_ (79.7%) does not mean they are discarded. It is kept as an informative column (`outlier_flag`) so that the models themselves, or a later analysis, can take it into account, instead of automatically removing four out of every five samples from an already-small _dataset_.
 
 #let file = "../media/anexos/data-prep.pdf"
 #let total_pages = 19 
@@ -78,24 +78,24 @@ El elevado porcentaje de filas marcadas como _outlier_ (79.7%) no implica que se
 }
 
 
-=== _Notebook_ de ingesta de datos de fuentes remotas <ficheros-remotos>
+=== Remote data source ingestion _notebook_ <ficheros-remotos>
 
-==== Fundamentos y configuración
+==== Fundamentals and configuration
  
-Complementa a `data-prep` con variables que no forman parte de los ficheros locales del proyecto SOB4ES, obtenidas en el momento de la ejecución desde tres servicios remotos descritos en la #link(<capa-ingesta>)[*Capa de ingesta de datos*]: *Google Earth Engine* (clima y vegetación), *Copernicus Climate Data Store* (precipitación) y *Copernicus DEM* (elevación y topografía, vía _tiles_ públicos en AWS, sin autenticación).
+Complements `data-prep` with variables that are not part of the SOB4ES project's local files, obtained at execution time from three remote services described in the #link(<capa-ingesta>)[*Data ingestion layer*]: *Google Earth Engine* (climate and vegetation), *Copernicus Climate Data Store* (precipitation), and *Copernicus DEM* (elevation and topography, via public _tiles_ on AWS, with no authentication required).
  
-Cada fuente se define de forma declarativa mediante un diccionario de registro (`GEE_LAYERS`, `CDS_LAYERS`, `DEM_LAYERS`) que especifica, por variable: la colección o _dataset_ de origen, las bandas necesarias, la unidad y el rango físico válido, de forma que añadir una nueva variable remota en el futuro solo requiera añadir una entrada al diccionario correspondiente, sin tocar el resto del código de extracción.
+Each source is defined declaratively via a registry dictionary (`GEE_LAYERS`, `CDS_LAYERS`, `DEM_LAYERS`) that specifies, per variable: the source collection or _dataset_, the necessary bands, the unit, and the valid physical range, so that adding a new remote variable in the future only requires adding an entry to the corresponding dictionary, without touching the rest of the extraction code.
  
-==== Metodología
+==== Methodology
  
-De *Google Earth Engine* se extraen 3 variables sobre los 428 puntos de muestreo: *temperatura media anual* y *humedad relativa media anual* (ambas de `ECMWF/ERA5_LAND/DAILY_AGGR`, periodo 2015-2020), y el *NDVI medio de verano* (de `COPERNICUS/S2_SR_HARMONIZED`, filtrando imágenes Sentinel-2 con menos de un 20% de nubosidad). 
+From *Google Earth Engine*, 3 variables are extracted over the 428 sampling points: *mean annual temperature* and *mean annual relative humidity* (both from `ECMWF/ERA5_LAND/DAILY_AGGR`, 2015-2020 period), and the *mean summer NDVI* (from `COPERNICUS/S2_SR_HARMONIZED`, filtering Sentinel-2 images with less than 20% cloud cover). 
 
-De *Copernicus DEM* se extraen *elevación*, *pendiente* y *orientación*, leyendo directamente el _tile_ COG correspondiente a cada punto vía `/vsicurl/` (sin descarga previa) y calculando pendiente/orientación mediante el método de diferencias centrales de Horn#sub([@horn1981]) sobre una ventana $3 times 3$ alrededor del punto.
-// TODO: añadir entrada bibliográfica "horn1981" al fichero .bib: Horn, B.K.P. (1981). "Hill shading and the reflectance map". Proceedings of the IEEE, 69(1), 14-47.
+From *Copernicus DEM*, *elevation*, *slope*, and *orientation* are extracted, reading directly from the COG _tile_ corresponding to each point via `/vsicurl/` (with no prior download) and calculating slope/orientation using Horn's central difference method#sub([@horn1981]) over a $3 times 3$ window around the point.
+// TODO: add bibliographic entry "horn1981" to the .bib file: Horn, B.K.P. (1981). "Hill shading and the reflectance map". Proceedings of the IEEE, 69(1), 14-47.
 
-De *Copernicus CDS* se intenta extraer la precipitación mensual media (`reanalysis-era5-land-monthly-means`, 2015-2020).
+From *Copernicus CDS*, an attempt is made to extract mean monthly precipitation (`reanalysis-era5-land-monthly-means`, 2015-2020).
  
-==== Resultados
+==== Results
 
 #figure(
   align(center)[
@@ -105,8 +105,8 @@ De *Copernicus CDS* se intenta extraer la precipitación mensual media (`reanaly
       fill: (col, row) => if row == 0 { rgb("d6e3da") },
       table.header(
         table.cell(align: center)[*Variable*], 
-        [*Fuente*], 
-        [*Cobertura*]),
+        [*Source*], 
+        [*Coverage*]),
       [*`gee_temp_media_C`*],    [GEE / ERA5-Land],  [99.8% (427/428)],
       [*`gee_humedad_rel_pct`*], [GEE / ERA5-Land],  [99.8% (427/428)],
       [*`gee_ndvi_verano`*],     [GEE / Sentinel-2], [97.9% (419/428)],
@@ -116,13 +116,13 @@ De *Copernicus CDS* se intenta extraer la precipitación mensual media (`reanaly
       [*`cds_precip_mm_mes`*],   [Copernicus CDS],   [*0.0% (0/428)*],
     )
   ],
-  caption: [Porcentaje de cobertura de los datos objetivos por fuentes remotas.],
+  caption: [Coverage percentage of the target data by remote source.],
   kind:table
 ) <tab-33>
  
-Como se puede ver en la #ref(<tab-33>), la variable de precipitación (`cds_precip_mm_mes`) obtuvo una cobertura del 0% sobre los 428 sitios, por lo que el propio proceso de limpieza (`_drop_empty_cols`) la descarta antes de exportar: no llega a incorporarse al _dataset_ final ni a `FEATURES_AUTORIZADAS`, de ahí que ninguno de los modelos entrenados use ninguna variable con prefijo `cds_`. 
+As can be seen in #ref(<tab-33>), the precipitation variable (`cds_precip_mm_mes`) obtained 0% coverage across the 428 sites, so the cleaning process itself (`_drop_empty_cols`) discards it before export: it does not make it into the final _dataset_ nor into `FEATURES_AUTORIZADAS`, which is why none of the trained models use any variable with the `cds_` prefix. 
 
-El resto de variables _online_ (GEE y DEM) sí superaron ampliamente el umbral del 80% de cobertura. El archivo exportado, `online_features_vx.csv`, contiene finalmente 428 filas × 7 columnas (`site_id` + 3 GEE + 3 DEM).
+The rest of the online variables (GEE and DEM) comfortably exceeded the 80% coverage threshold. The exported file, `online_features_vx.csv`, ultimately contains 428 rows × 7 columns (`site_id` + 3 GEE + 3 DEM).
 
 #let file = "../media/anexos/data-prep-online.pdf"
 #let total_pages = 9 
@@ -135,21 +135,21 @@ El resto de variables _online_ (GEE y DEM) sí superaron ampliamente el umbral d
   )[]
 }
 
-=== _Notebook_ de integración de fuentes <mixin-de-datos>
+=== Source integration _notebook_ <mixin-de-datos>
 
-==== Fundamentos y configuración
+==== Fundamentals and configuration
  
-Cierra la #link(<capa-procesamiento>)[*Capa de procesamiento de datos*] combinando la salida de `data-prep` (datos locales limpios) con la de `data-prep-online` (variables remotas), y reorganiza el resultado en un orden lógico por bloques temáticos antes de producir los dos ficheros finales que consume el resto del proyecto.
+Closes out the #link(<capa-procesamiento>)[*Data processing layer*] by combining the output of `data-prep` (clean local data) with that of `data-prep-online` (remote variables), and reorganizes the result into a logical order by thematic blocks before producing the two final files consumed by the rest of the project.
  
-==== Metodología
+==== Methodology
  
-Tras verificar la integridad de las claves `site_id` en los tres ficheros de entrada (`sob4es_clean_vx.csv`, `sob4es_model_ready_vx.csv`, `online_features_vx.csv`) y comprobar que no quedan nombres de columna con patrones de fusión rotos, se realiza un `left join` de `clean` con `online` por `site_id`. 
+After verifying the integrity of the `site_id` keys across the three input files (`sob4es_clean_vx.csv`, `sob4es_model_ready_vx.csv`, `online_features_vx.csv`) and checking that no column names with broken merge patterns remain, a `left join` of `clean` with `online` is performed on `site_id`. 
 
-Las variables _online_ numéricas siguen la misma política de imputación por tramos ya usada en `data-prep` (indicador `_was_missing` para 5-50% de NaN, mediana para el resto) y se escalan con un `StandardScaler` *independiente* del usado para las variables locales (`scaler_online.pkl`, separado de `scaler.pkl`), antes de reordenar todas las columnas en bloques lógicos (geografía → descripción del sitio → abiótico → diversidad alfa → fauna → microbioma → teledetección/DEM → _rasters_ EU → metadatos).
+The numeric online variables follow the same tiered imputation policy already used in `data-prep` (`_was_missing` indicator for 5-50% NaN, median for the rest) and are scaled with an *independent* `StandardScaler` from the one used for the local variables (`scaler_online.pkl`, separate from `scaler.pkl`), before reordering all columns into logical blocks (geography → site description → abiotic → alpha diversity → fauna → microbiome → remote sensing/DEM → EU _rasters_ → metadata).
  
-==== Resultados
+==== Results
 
-En la #ref(<tab-34>) se pueden ver los _datasets_ resultantes tras ejecutar el _notebook_.
+#ref(<tab-34>) shows the resulting _datasets_ after running the _notebook_.
  
 #figure(
   align(center)[
@@ -158,30 +158,30 @@ En la #ref(<tab-34>) se pueden ver los _datasets_ resultantes tras ejecutar el _
       align: (left, center),
       fill: (col, row) => if row == 0 or col == 0{ rgb("d6e3da") },
       table.header(
-        table.cell(align: center)[*Fichero de salida*], 
-        [*Tamaño*]
+        table.cell(align: center)[*Output file*], 
+        [*Size*]
         ),
-      [*`sob4es_final_clean.csv`*],       [428 filas × 84 columnas],
-      [*`sob4es_final_model_ready.csv`*], [428 filas × 71 columnas (67 `_z`)],
+      [*`sob4es_final_clean.csv`*],       [428 rows × 84 columns],
+      [*`sob4es_final_model_ready.csv`*], [428 rows × 71 columns (67 `_z`)],
     )
   ],
-  caption: [Resultados de la ejecución del _notebook_ de combinación de datos.],
+  caption: [Results of running the data combination _notebook_.],
   kind: table
 )<tab-34> 
 
-La imputación de las variables _online_ no necesitó generar ningún indicador `_was_missing` nuevo (0 columnas), al quedar todas las variables restantes (una vez descartada `cds_precip_mm_mes`) por debajo del umbral del 5% de valores perdidos. 
+Imputation of the online variables did not need to generate any new `_was_missing` indicators (0 columns), since all remaining variables (once `cds_precip_mm_mes` was discarded) fell below the 5% missing-value threshold. 
 
-El NaN total en ambos ficheros de salida es 0. 
+Total NaN in both output files is 0. 
 
-El desglose final por fuente confirma la composición del _dataset_ que efectivamente llega a los _notebooks_ de modelado: 
-- 15 columnas de _rasters_ EU. 
-- 12 de metadatos de sitio. 
-- 9 abióticas químicas. 
-- 6 abióticas físicas.  
-- Entre 3 y 4 columnas por cada uno de los 10 grupos taxonómicos.
-- 6 variables _online_ (3 GEE + 3 DEM).  
+The final breakdown by source confirms the composition of the _dataset_ that actually reaches the modeling _notebooks_: 
+- 15 EU _raster_ columns. 
+- 12 site metadata columns. 
+- 9 chemical abiotic columns. 
+- 6 physical abiotic columns.  
+- Between 3 and 4 columns for each of the 10 taxonomic groups.
+- 6 online variables (3 GEE + 3 DEM).  
 
-Este `sob4es_final_model_ready.csv` es, precisamente, el fichero del que parte el _notebook_ `data-prep-div` (véase #link(<data-div-notebook>)[*_Notebook_ de división de datos*]) para generar `train.csv`, `test.csv` y `eval.csv`.
+This `sob4es_final_model_ready.csv` is precisely the file from which the `data-prep-div` _notebook_ (see #link(<data-div-notebook>)[*Data splitting notebook*]) starts in order to generate `train.csv`, `test.csv`, and `eval.csv`.
 
 #let file = "../media/anexos/data-prep-combination.pdf"
 #let total_pages = 5 
@@ -194,32 +194,32 @@ Este `sob4es_final_model_ready.csv` es, precisamente, el fichero del que parte e
   )[]
 }
 
-=== _Notebook_ de división de datos <data-div-notebook>
+=== Data splitting _notebook_ <data-div-notebook>
 
-==== Fundamentos y configuración
+==== Fundamentals and configuration
 
-Una vez `data-prep`, `data-prep-online` y `data-prep-combination` (véase #link(<notebooks-empleados>)[*Anexo V*]) generan el _dataset_ final armonizado (`sob4es_final_model_ready.csv`), este _notebook_ es responsable de dividirlo en los tres subconjuntos empleados por el resto del proyecto: *entrenamiento, `test` y evaluación*. Es, por tanto, el último eslabón de la #link(<capa-procesamiento>)[*Capa de procesamiento de datos*] antes de entrar en la #link(<capa-modelado>)[*Capa de modelado predictivo*].
+Once `data-prep`, `data-prep-online`, and `data-prep-combination` (see #link(<notebooks-empleados>)[*Appendix V*]) generate the final harmonized _dataset_ (`sob4es_final_model_ready.csv`), this _notebook_ is responsible for splitting it into the three subsets used by the rest of the project: *training, `test`, and evaluation*. It is, therefore, the last link of the #link(<capa-procesamiento>)[*Data processing layer*] before entering the #link(<capa-modelado>)[*Predictive modeling layer*].
 
-El _dataset_ de entrada contiene 428 filas y 71 columnas, sin ningún valor nulo. La partición se configura con `TEST_SIZE=0.30` (fracción reservada para `test`+eval conjuntamente), `EVAL_FRAC=0.50` (mitad de esa reserva para eval, mitad para `test`) y `RANDOM_SEED=42`.
+The input _dataset_ contains 428 rows and 71 columns, with no null values whatsoever. The split is configured with `TEST_SIZE=0.30` (fraction reserved jointly for `test`+eval), `EVAL_FRAC=0.50` (half of that reserve for eval, half for `test`), and `RANDOM_SEED=42`.
 
-==== Metodología
+==== Methodology
 
-La partición se realiza en dos pasos sucesivos con `train_test_split` de `scikit-learn` estratificando por país de origen de la muestra (extraído del prefijo de `site_id`, por ejemplo BE, IL, RO) para asegurar que los tres subconjuntos mantengan una representación proporcional de cada país.
-// TODO: añadir entrada bibliográfica "pedregosa2011" al fichero .bib: Pedregosa et al. (2011). "Scikit-learn: Machine Learning in Python". Journal of Machine Learning Research, 12, 2825-2830.
+The split is performed in two successive steps with scikit-learn's `train_test_split`, stratifying by sample origin country (extracted from the `site_id` prefix, for example BE, IL, RO) to ensure that the three subsets maintain proportional representation of each country.
+// TODO: add bibliographic entry "pedregosa2011" to the .bib file: Pedregosa et al. (2011). "Scikit-learn: Machine Learning in Python". Journal of Machine Learning Research, 12, 2825-2830.
 
-Italia (IT), con solo 2 filas en todo el _dataset_, se agrupa con Alemania (DE) únicamente a efectos de estratificación, al no ser posible estratificar un país con menos de 2 muestras por _split_.
+Italy (IT), with only 2 rows in the whole _dataset_, is grouped with Germany (DE) solely for stratification purposes, since it is not possible to stratify a country with fewer than 2 samples per _split_.
 
-Las particiones resultantes son las siguientes:
-- *Primera partición:* `train` (70%) frente a un conjunto temporal (`temp`, 30%).
-- *Segunda partición:* `temp` se divide a su vez al 50% entre `test` y `eval`.
+The resulting splits are as follows:
+- *First split:* `train` (70%) versus a temporary set (`temp`, 30%).
+- *Second split:* `temp` is in turn split 50/50 between `test` and `eval`.
 
-Tras la partición se verifica que la proporción de `outlier_flag` (una bandera de calidad de dato ya calculada en fases anteriores) se mantiene similar entre los tres subconjuntos, como comprobación adicional de que la partición no ha introducido un sesgo de calidad entre _splits_.
+After the split, it is verified that the proportion of `outlier_flag` (a data quality flag already calculated in earlier phases) remains similar across the three subsets, as an additional check that the split did not introduce a quality bias between _splits_.
 
 #colbreak()
 
-==== Resultados
+==== Results
 
-En la #ref(<tab-35>) y en la #ref(<fig-17>) se pueden ver los subconjuntos resultantes tras ejecutar el _notebook_ de división de datos, así como la estratificación de estos por país.
+#ref(<tab-35>) and #ref(<fig-17>) show the resulting subsets after running the data splitting _notebook_, as well as their stratification by country.
 
 #figure(
     align(center)[
@@ -227,24 +227,24 @@ En la #ref(<tab-35>) y en la #ref(<fig-17>) se pueden ver los subconjuntos resul
             columns: (auto, auto, auto), 
             align: (center, center, center), 
             fill: (col, row) => if row == 0 or col == 0{ rgb("d6e3da") }, 
-            table.header([*Subconjunto*], [*Filas*], [*% del total*]), 
+            table.header([*Subset*], [*Rows*], [*% of total*]), 
                 [*`train.csv`*], [299], [69.9%],
                 [*`test.csv`*],  [64],  [15.0%], 
                 [*`eval.csv`*],  [65],  [15.2%] 
         )
     ],
-    caption: [Subconjuntos resultantes de la división del _dataset_ original.]
+    caption: [Subsets resulting from the split of the original _dataset_.]
 )<tab-35>
 
 #figure(
     align(center)[
         #image("../media/pie-chart-data.png")
     ],
-    caption: [División de los datos, estratificado por país.],
+    caption: [Data split, stratified by country.],
     kind: image
 )<fig-17>
 
-La distribución de `outlier_flag` se mantiene prácticamente idéntica entre subconjuntos, confirmando que la estratificación por país no ha desequilibrado esta variable de calidad. De igual forma, la proporción de muestras por país se mantiene estable en los tres _splits_, con la única excepción esperable de Italia, cuyas 2 únicas muestras se reparten una a `test` y otra a `eval`, sin ninguna en `train`.
+The distribution of `outlier_flag` remains practically identical across subsets, confirming that stratification by country has not unbalanced this quality variable. Likewise, the proportion of samples per country remains stable across the three _splits_, with the expected sole exception of Italy, whose 2 unique samples are split one to `test` and one to `eval`, with none in `train`.
 
 #let file = "../media/anexos/data-prep-div.pdf"
 #let total_pages = 3 
